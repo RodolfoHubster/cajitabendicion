@@ -5,6 +5,7 @@ import { SiGofundme } from 'react-icons/si'
 import { Link, useLocation } from 'react-router-dom'
 import { ORGANIZACION } from '../datos/organizacion'
 import { anchoPagina } from '../rutas/anchoPagina'
+import BotonInstalar from './BotonInstalar'
 import BotonTema from './BotonTema'
 import SelectorLetra from './SelectorLetra'
 import { LogoIglesia } from './Logo'
@@ -33,6 +34,7 @@ export default function Pie() {
         {/* Tambien en el panel: el que escanea al anochecer lo agradece. */}
         <SelectorLetra variante="borde" />
         <BotonTema variante="borde" />
+        <BotonInstalar variante="borde" />
       </footer>
     )
   }
@@ -182,6 +184,7 @@ export default function Pie() {
         <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-4">
           <SelectorLetra />
           <BotonTema />
+          <BotonInstalar variante="claro" />
         </div>
       </div>
 

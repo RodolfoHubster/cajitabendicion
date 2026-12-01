@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaCarSide, FaPersonWalking } from 'react-icons/fa6'
-import { LuLayers, LuPlus } from 'react-icons/lu'
+import { LuCopy, LuLayers, LuPlus } from 'react-icons/lu'
 import Boton from '../../componentes/Boton'
 import CamposApertura from '../../componentes/CamposApertura'
 import Campo from '../../componentes/Campo'
@@ -12,6 +12,7 @@ import InterruptorSuscriptores from '../../componentes/InterruptorSuscriptores'
 import Tarjeta from '../../componentes/Tarjeta'
 import {
   accesoSuscriptoresActivo,
+  bloquesDelDia,
   calcularAnticipado,
   crearDiaEntrega,
   listarDiasEntrega,
@@ -19,8 +20,13 @@ import {
   totalDeLugares,
 } from '../../datos/diasEntrega'
 import { ahoraSanDiego, sumarDias } from '../../datos/disponibilidad'
+import { fechaLarga } from '../../datos/incidencias'
+import { hoyLocal } from '../../datos/panel'
+import { aplicarPlantilla, fechaBase, plantillaDeDia } from '../../datos/plantilla'
 import {
   camposFilaAPie,
+  codigoHastaAPie,
+  codigoTurnoAPie,
   crearDiaAPie,
   filaAPieParaGuardar,
   guardarFilaAPie,
@@ -45,8 +51,11 @@ const OPCIONES_FILAS = [
   { valor: 'ambas', Icono: LuLayers },
 ]
 
+const BOTON_COPIAR =
+  'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-marca px-4 text-center text-base font-bold text-white transition hover:brightness-110 disabled:opacity-60 sm:w-auto'
+
 function NuevoDia({ alCrear, alCancelar, suscriptores }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const [fecha, setFecha] = useState('')
   const [horaInicio, setHoraInicio] = useState('14:00')
@@ -64,16 +73,80 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
   const [error, setError] = useState(null)
 
   //  Carros, a pie o las dos. La fila a pie va por turnos, sin horarios.
-  const [filas, setFilas] = useState('carro')
+  //  Empieza con las dos (30 de noviembre de 2026): cada entrega tiene las
+  //  dos filas, y empezando en "Solo carros" la fila a pie se olvidaba.
+  const [filas, setFilas] = useState('ambas')
   const [aPie, setAPie] = useState(() => camposFilaAPie())
   const conCarros = filas !== 'a_pie'
   const conAPie = filas !== 'carro'
+
+  //  "Copiar lo de la fecha anterior" (datos/plantilla.js): las fechas de
+  //  las ultimas semanas, para tomar la del mismo dia de la semana.
+  const [recientes, setRecientes] = useState([])
+  const [plantilla, setPlantilla] = useState(null)
+  const [copiando, setCopiando] = useState(false)
+  //  null: nada que decir. 'error': no se pudo. Si no, la fecha copiada.
+  const [copia, setCopia] = useState(null)
+  const base = fechaBase(recientes, fecha)
+  const fechaDe = (f) => fechaLarga(f, i18n.language)
+
+  useEffect(() => {
+    let vigente = true
+    listarDiasEntrega(sumarDias(hoyLocal(), -35))
+      .then((dias) => {
+        if (vigente) setRecientes(dias)
+      })
+      .catch(() => {})
+    return () => {
+      vigente = false
+    }
+  }, [])
+
+  async function copiarAnterior() {
+    if (!base) return
+    setCopiando(true)
+    setCopia(null)
+    setError(null)
+    try {
+      const bloques = await bloquesDelDia(base.fecha)
+      //  El codigo del dia solo se lee (si se pedia y hasta que hora): la
+      //  fecha nueva saca el suyo al crearse.
+      const [codigo, hasta] = base.a_pie_bloque_id
+        ? await Promise.all([
+            codigoTurnoAPie(base.fecha).catch(() => null),
+            codigoHastaAPie(base.fecha).catch(() => null),
+          ])
+        : [null, null]
+      const nueva = plantillaDeDia(base, bloques ?? [], { codigo, hasta })
+      const valores = aplicarPlantilla(nueva, fecha)
+      setPlantilla(nueva)
+      setFilas(valores.filas)
+      setHoraInicio(valores.horaInicio)
+      setHoraFin(valores.horaFin)
+      setCapacidad(valores.capacidad)
+      setCuando('programar')
+      if (valores.abreEn) setAbreEn(valores.abreEn)
+      if (valores.aPie) setAPie(valores.aPie)
+      setCopia(base.fecha)
+    } catch {
+      setCopia('error')
+    }
+    setCopiando(false)
+  }
 
   // Al escoger la fecha se propone abrir 3 dias antes a las 12:00 PM (el
   // formulario del lunes se arma el viernes). Se puede cambiar.
   function elegirFecha(valor) {
     setFecha(valor)
-    if (valor) setAbreEn(`${sumarDias(valor, -3)}T12:00`)
+    if (!valor) return
+    //  Con lo de la fecha anterior, las aperturas caen igual de antes.
+    if (plantilla) {
+      const valores = aplicarPlantilla(plantilla, valor)
+      setAbreEn(valores.abreEn)
+      if (valores.aPie) setAPie((antes) => ({ ...antes, otraHora: valores.aPie.otraHora, abreEn: valores.aPie.abreEn }))
+      return
+    }
+    setAbreEn(`${sumarDias(valor, -3)}T12:00`)
   }
 
   //  Con el registro para suscriptores apagado la casilla no se ve.
@@ -169,6 +242,32 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
           value={fecha}
         />
 
+        {/* Lo mismo de cada semana, de un toque (30 de noviembre de 2026):
+            el pastor lo capturaba a mano y la fila a pie se le pasaba. */}
+        {base && (
+          <div className="space-y-3 rounded-xl bg-accion/10 p-4">
+            <p className="text-base text-principal">
+              {t('diasAdmin.plantilla.texto', { fecha: fechaDe(base.fecha) })}
+            </p>
+            <button className={BOTON_COPIAR} disabled={copiando} onClick={copiarAnterior} type="button">
+              <LuCopy aria-hidden="true" className="h-5 w-5 shrink-0" />
+              <span className="min-w-0">
+                {copiando ? t('diasAdmin.plantilla.copiando') : t('diasAdmin.plantilla.boton', { fecha: fechaDe(base.fecha) })}
+              </span>
+            </button>
+            {copia === 'error' && (
+              <p className="text-base font-semibold text-ya-recibio" role="alert">
+                {t('diasAdmin.plantilla.error')}
+              </p>
+            )}
+            {copia && copia !== 'error' && (
+              <p className="text-base font-semibold text-puede-pasar" role="status">
+                {t('diasAdmin.plantilla.listo', { fecha: fechaDe(copia) })}
+              </p>
+            )}
+          </div>
+        )}
+
         <fieldset>
           <legend className="text-base font-semibold text-principal">{t('diasAdmin.filas.pregunta')}</legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -198,7 +297,7 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
         </fieldset>
 
         {conCarros && (
-          <section className="space-y-4 rounded-xl border-2 border-principal/25 p-4">
+          <section className="space-y-4 border-t border-principal/10 pt-4">
             <h3 className="flex items-center gap-2 text-lg font-bold text-principal">
               <FaCarSide aria-hidden="true" className="h-5 w-5 text-accion" />
               <span className="min-w-0">{t('filas.nombre.carro')}</span>
@@ -432,8 +531,10 @@ export default function HorariosAdmin() {
         <NuevoDia alCancelar={() => setCreando(false)} alCrear={alCrear} suscriptores={conSuscriptores} />
       )}
 
-      <Tarjeta>
-        <h2 className="mb-2 text-xl font-bold">{t('diasAdmin.lista')}</h2>
+      {/* Sin tarjeta alrededor (30 de noviembre de 2026): cada fecha ya es
+          su tarjeta, y una dentro de otra dejaba poco espacio en el celular. */}
+      <section className="space-y-3">
+        <h2 className="px-1 text-xl font-bold">{t('diasAdmin.lista')}</h2>
 
         {error && (
           <p className="rounded-xl bg-ya-recibio/10 p-3 text-base text-ya-recibio" role="alert">
@@ -457,7 +558,7 @@ export default function HorariosAdmin() {
             ))}
           </ul>
         )}
-      </Tarjeta>
+      </section>
 
       {/* Al final: el pastor lo apago y casi nunca se mueve. */}
       <InterruptorSuscriptores

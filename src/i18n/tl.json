@@ -866,5 +866,11 @@
         "2": "Kung may tanong ka, tingnan ang mga madalas itanong o tawagan ang simbahan."
       }
     }
+  },
+  "instalar": {
+    "boton": "Idagdag sa home screen",
+    "titulo": "Laging handa",
+    "texto": "Idagdag ito sa home screen ng iyong telepono at buksan na parang app, nang hindi na hinahanap.",
+    "ahoraNo": "Mamaya na"
   }
 }

@@ -5,7 +5,9 @@ import Video from './paginas/publico/Video'
 import Encabezado from './componentes/Encabezado'
 import Pie from './componentes/Pie'
 import RedDeSeguridad from './componentes/RedDeSeguridad'
+import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { ponerManifiesto } from './datos/instalar'
 import AppRouter from './rutas/AppRouter'
 import IrArriba from './rutas/IrArriba'
 import { useAnchoPagina } from './rutas/anchoPagina'
@@ -16,6 +18,9 @@ export default function App() {
   const { pathname } = useLocation()
   // En el panel se anima solo la pagina, no el menu (DisenoAdmin.jsx).
   const enPanel = (pathname.startsWith('/admin') && pathname !== '/admin/login') || pathname === '/escanear'
+
+  //  En el panel se instala la app del equipo; en lo demas, la de la gente.
+  useEffect(() => ponerManifiesto(pathname), [pathname])
 
   //  El video para la pagina de la iglesia: a pantalla completa, sin el
   //  encabezado ni el pie (se ve encima de otra pagina).

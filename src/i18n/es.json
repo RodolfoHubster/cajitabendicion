@@ -872,6 +872,14 @@
       "si": "Prendido",
       "no": "Apagado",
       "leyendo": "Revisando…"
+    },
+    "sinFilaAPie": "Falta la fila a pie",
+    "plantilla": {
+      "texto": "¿Igual que la vez pasada? Copia los horarios, los lugares, la apertura y la fila a pie del {{fecha}}.",
+      "boton": "Copiar lo del {{fecha}}",
+      "copiando": "Copiando…",
+      "listo": "Listo: se copió lo del {{fecha}}. Revisa y toca «Crear fecha».",
+      "error": "No se pudo copiar. Llénala a mano o vuelve a intentar."
     }
   },
   "incidencias": {
@@ -3121,5 +3129,11 @@
         "2": "Si tienes dudas, revisa las preguntas frecuentes o llama a la iglesia."
       }
     }
+  },
+  "instalar": {
+    "boton": "Agregar a la pantalla de inicio",
+    "titulo": "Tenla a la mano",
+    "texto": "Agrégala a la pantalla de inicio de tu celular y ábrela como una app, sin buscarla.",
+    "ahoraNo": "Ahora no"
   }
 }

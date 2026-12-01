@@ -74,8 +74,9 @@ async function llamar(funcion, parametros) {
   return data
 }
 
-export async function listarDiasEntrega() {
-  return (await llamar('listar_dias_entrega', { p_desde: null })) ?? []
+/** Las fechas de hoy en adelante; con `desde` ('2026-11-01'), tambien las de antes. */
+export async function listarDiasEntrega(desde = null) {
+  return (await llamar('listar_dias_entrega', { p_desde: desde })) ?? []
 }
 
 /** Crea la fecha y sus horarios. Devuelve el codigo de suscriptores. */

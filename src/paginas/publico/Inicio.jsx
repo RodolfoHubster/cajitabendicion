@@ -3,6 +3,7 @@ import { FaCarSide, FaPersonWalking } from 'react-icons/fa6'
 import { LuArrowRight, LuHeart, LuHeartHandshake, LuListChecks } from 'react-icons/lu'
 import { Link, useNavigate } from 'react-router-dom'
 import AvisoIncidencias from '../../componentes/AvisoIncidencias'
+import { TarjetaInstalar } from '../../componentes/BotonInstalar'
 import ListaAvisos from '../../componentes/ListaAvisos'
 import { LogoCompleto } from '../../componentes/Logo'
 import MisCitas from '../../componentes/MisCitas'
@@ -145,6 +146,9 @@ export default function Inicio() {
           </p>
         </div>
       </section>
+
+      {/* Solo en Android, cuando Chrome deja instalarla: tenerla a la mano. */}
+      <TarjetaInstalar />
 
       {/* Las reglas van antes del registro, no escondidas en el formulario:
           se aceptan mejor cuando se entienden desde el principio. */}

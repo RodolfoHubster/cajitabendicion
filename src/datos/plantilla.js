@@ -1,0 +1,131 @@
+import { sumarDias } from './disponibilidad'
+import { aperturaRecomendada, esSinLimite } from './filaAPie'
+
+/**
+ * "Copiar lo de la fecha anterior" al crear una fecha (30 de noviembre de
+ * 2026). El pastor capturaba a mano lo mismo cada semana, y la fila a pie
+ * se le pasaba: con un toque se llena el formulario con lo de la ultima
+ * fecha del mismo dia de la semana (lunes con lunes, jueves con jueves).
+ *
+ * Se copian los horarios, los carros por horario, cuantos dias antes y a
+ * que hora se abren los registros, y la fila a pie: su hora, sus turnos,
+ * su apertura y si pide el codigo del dia (y hasta que hora). El codigo en
+ * si no se copia: cada fecha saca uno nuevo al crearse.
+ */
+
+const dos = (n) => String(n).padStart(2, '0')
+
+//  'YYYY-MM-DD' y 'YYYY-MM-DDTHH:MM' como minutos, sin zona horaria: solo
+//  se comparan entre si.
+function aMinutos(marca) {
+  const [dia, hora = '00:00'] = String(marca).split('T')
+  const [a, m, d] = dia.split('-').map(Number)
+  const [h, mi] = hora.slice(0, 5).split(':').map(Number)
+  return Date.UTC(a, m - 1, d, h, mi) / 60000
+}
+
+function deMinutos(minutos) {
+  const f = new Date(minutos * 60000)
+  return `${f.getUTCFullYear()}-${dos(f.getUTCMonth() + 1)}-${dos(f.getUTCDate())}T${dos(f.getUTCHours())}:${dos(f.getUTCMinutes())}`
+}
+
+const diaDeLaSemana = (fecha) => new Date(aMinutos(fecha) * 60000).getUTCDay()
+
+/**
+ * De que fecha se copia: la mas reciente del mismo dia de la semana que la
+ * nueva; si no hay, la mas reciente de todas. Sin fecha escogida, la mas
+ * reciente. null si no hay ninguna.
+ */
+export function fechaBase(dias, fecha = '') {
+  const lista = (dias ?? [])
+    .filter((d) => d?.fecha && d.fecha !== fecha)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha))
+  if (lista.length === 0) return null
+  if (fecha) {
+    const mismoDia = lista.find((d) => diaDeLaSemana(d.fecha) === diaDeLaSemana(fecha))
+    if (mismoDia) return mismoDia
+  }
+  return lista[0]
+}
+
+//  El numero que mas se repite (los carros por horario de casi todos).
+function masComun(numeros) {
+  const cuenta = new Map()
+  for (const n of numeros) cuenta.set(n, (cuenta.get(n) ?? 0) + 1)
+  let mejor = null
+  for (const [n, veces] of cuenta) if (mejor === null || veces > cuenta.get(mejor)) mejor = n
+  return mejor
+}
+
+/**
+ * Lo que se copia de una fecha (una fila de listar_dias_entrega), con sus
+ * horarios (bloques_del_dia) y su codigo del dia (codigo_turno_a_pie y
+ * codigo_turno_a_pie_hasta, de solo lectura).
+ */
+export function plantillaDeDia(dia, bloques = [], { codigo = null, hasta = null } = {}) {
+  const deCarro = (bloques ?? []).filter((b) => (b.fila ?? 'carro') === 'carro')
+  const horas = deCarro.map((b) => String(b.hora).slice(0, 5)).sort()
+  const conCarros = horas.length > 0
+  const conAPie = Boolean(dia.a_pie_bloque_id)
+
+  const abre = dia.abre_en ? String(dia.abre_en).slice(0, 16) : ''
+
+  let aPie = null
+  if (conAPie) {
+    const hora = String(dia.a_pie_hora ?? '').slice(0, 5)
+    const abreAPie = dia.a_pie_abre_en ? String(dia.a_pie_abre_en).slice(0, 16) : ''
+    const sinLimite = esSinLimite(dia.a_pie_capacidad)
+    aPie = {
+      hora,
+      sinLimite,
+      cupo: sinLimite ? '100' : String(dia.a_pie_capacidad),
+      minutosAntes: abreAPie && hora ? aMinutos(`${dia.fecha}T${hora}`) - aMinutos(abreAPie) : null,
+      codigo: Boolean(codigo),
+      hasta: codigo && hasta ? String(hasta).slice(0, 5) : '',
+    }
+  }
+
+  return {
+    fecha: dia.fecha,
+    filas: conCarros && conAPie ? 'ambas' : conAPie ? 'a_pie' : 'carro',
+    horaInicio: horas[0] ?? '14:00',
+    horaFin: horas.at(-1) ?? '18:30',
+    capacidad: String(masComun(deCarro.map((b) => b.capacidad)) ?? 20),
+    abreDiasAntes: abre ? Math.round((aMinutos(dia.fecha) - aMinutos(abre.slice(0, 10))) / 1440) : 3,
+    abreHora: abre ? abre.slice(11, 16) : '12:00',
+    aPie,
+  }
+}
+
+/**
+ * Los valores del formulario para la fecha nueva. Sin fecha todavia, las
+ * aperturas quedan vacias y se calculan al escogerla (con esta misma funcion).
+ */
+export function aplicarPlantilla(plantilla, fecha = '') {
+  const p = plantilla.aPie
+  let aPie = null
+  if (p) {
+    const recomendada = fecha && p.hora ? aperturaRecomendada(fecha, p.hora) : ''
+    const propia = fecha && p.hora && p.minutosAntes !== null ? deMinutos(aMinutos(`${fecha}T${p.hora}`) - p.minutosAntes) : ''
+    const otraHora = Boolean(propia && propia !== recomendada)
+    aPie = {
+      hora: p.hora,
+      sinLimite: p.sinLimite,
+      cupo: p.cupo,
+      otraHora,
+      abreEn: otraHora ? propia : '',
+      codigo: p.codigo,
+      codigoConHora: Boolean(p.codigo && p.hasta),
+      codigoHasta: p.codigo ? p.hasta : '',
+    }
+  }
+
+  return {
+    filas: plantilla.filas,
+    horaInicio: plantilla.horaInicio,
+    horaFin: plantilla.horaFin,
+    capacidad: plantilla.capacidad,
+    abreEn: fecha ? `${sumarDias(fecha, -plantilla.abreDiasAntes)}T${plantilla.abreHora}` : '',
+    aPie,
+  }
+}

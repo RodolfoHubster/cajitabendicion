@@ -872,6 +872,14 @@
       "si": "On",
       "no": "Off",
       "leyendo": "Checking…"
+    },
+    "sinFilaAPie": "No walk-up line yet",
+    "plantilla": {
+      "texto": "Same as last time? Copy the times, spots, opening and walk-up line from {{fecha}}.",
+      "boton": "Copy from {{fecha}}",
+      "copiando": "Copying…",
+      "listo": "Done: copied from {{fecha}}. Check it and tap “Create date”.",
+      "error": "Couldn't copy. Fill it in by hand or try again."
     }
   },
   "incidencias": {
@@ -3121,5 +3129,11 @@
         "2": "If you have questions, check the frequently asked questions or call the church."
       }
     }
+  },
+  "instalar": {
+    "boton": "Add to home screen",
+    "titulo": "Keep it handy",
+    "texto": "Add it to your phone's home screen and open it like an app, without searching for it.",
+    "ahoraNo": "Not now"
   }
 }

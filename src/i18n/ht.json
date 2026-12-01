@@ -866,5 +866,11 @@
         "2": "Si ou gen kesyon, gade kesyon moun poze souvan yo oswa rele legliz la."
       }
     }
+  },
+  "instalar": {
+    "boton": "Ajoute sou ekran dakèy la",
+    "titulo": "Kenbe l toupre",
+    "texto": "Ajoute l sou ekran dakèy telefòn ou epi louvri l tankou yon aplikasyon, san w pa bezwen chèche l.",
+    "ahoraNo": "Pa kounye a"
   }
 }

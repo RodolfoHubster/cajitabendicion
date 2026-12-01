@@ -867,6 +867,14 @@
       "si": "Bật",
       "no": "Tắt",
       "leyendo": "Đang kiểm tra…"
+    },
+    "sinFilaAPie": "Chưa có hàng đi bộ",
+    "plantilla": {
+      "texto": "Giống lần trước? Sao chép giờ, số chỗ, giờ mở đăng ký và hàng đi bộ của {{fecha}}.",
+      "boton": "Sao chép từ {{fecha}}",
+      "copiando": "Đang sao chép…",
+      "listo": "Xong: đã sao chép từ {{fecha}}. Kiểm tra lại rồi bấm «Tạo ngày».",
+      "error": "Không sao chép được. Hãy điền tay hoặc thử lại."
     }
   },
   "incidencias": {
@@ -3070,5 +3078,11 @@
         "2": "Nếu có thắc mắc, xem phần câu hỏi thường gặp hoặc gọi cho nhà thờ."
       }
     }
+  },
+  "instalar": {
+    "boton": "Thêm vào màn hình chính",
+    "titulo": "Luôn có sẵn",
+    "texto": "Thêm vào màn hình chính của điện thoại và mở như một ứng dụng, không cần tìm kiếm.",
+    "ahoraNo": "Để sau"
   }
 }

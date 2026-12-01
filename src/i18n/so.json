@@ -866,5 +866,11 @@
         "2": "Haddii aad su'aalo qabto, eeg su'aalaha badanaa la is weydiiyo ama wac kaniisadda."
       }
     }
+  },
+  "instalar": {
+    "boton": "Ku dar shaashadda hore",
+    "titulo": "Gacanta ku hay",
+    "texto": "Ku dar shaashadda hore ee taleefankaaga oo u fur sidii app, adigoon raadin.",
+    "ahoraNo": "Hadda maya"
   }
 }

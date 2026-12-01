@@ -874,5 +874,11 @@
         "2": "Si vous avez des questions, consultez les questions fréquentes ou appelez l'église."
       }
     }
+  },
+  "instalar": {
+    "boton": "Ajouter à l'écran d'accueil",
+    "titulo": "Toujours à portée de main",
+    "texto": "Ajoutez-la à l'écran d'accueil de votre téléphone et ouvrez-la comme une appli, sans la chercher.",
+    "ahoraNo": "Pas maintenant"
   }
 }

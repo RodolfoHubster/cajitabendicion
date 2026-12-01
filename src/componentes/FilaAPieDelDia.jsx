@@ -69,7 +69,7 @@ export default function FilaAPieDelDia({ dia, ejecutar, ocupado, mensaje }) {
   const yaAbrio = existe && dia.a_pie_abre_en && aCampo(dia.a_pie_abre_en) <= ahoraSanDiego()
 
   return (
-    <section className="rounded-xl border-2 border-accion/50 bg-superficie p-4">
+    <section className="py-4">
       <h4 className="mb-1 flex items-center gap-2 text-lg font-bold text-principal">
         <FaPersonWalking aria-hidden="true" className="h-5 w-5 text-accion" />
         <span className="min-w-0">{t('filaAPieAdmin.titulo')}</span>

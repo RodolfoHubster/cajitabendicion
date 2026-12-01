@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FaPersonWalking } from 'react-icons/fa6'
 import { LuChevronDown, LuCircleCheck, LuLock, LuRefreshCw, LuTrash2, LuTriangleAlert } from 'react-icons/lu'
 import CamposApertura from './CamposApertura'
 import CodigoCopiable from './CodigoCopiable'
@@ -42,7 +43,9 @@ const aCampo = (marca) => (marca ? marca.slice(0, 16) : '')
 
 function Seccion({ titulo, children }) {
   return (
-    <section className="rounded-xl border border-principal/15 bg-superficie p-4">
+    //  Sin recuadro propio (30 de noviembre de 2026): cuadro dentro de cuadro
+    //  dentro de cuadro dejaba los campos angostos en el celular.
+    <section className="py-4">
       <h4 className="mb-3 text-lg font-bold text-principal">{titulo}</h4>
       {children}
     </section>
@@ -381,13 +384,13 @@ export default function DiaEntregaAdmin({ dia, abierta, alAlternar, alCambiar, s
 
   return (
     <li
-      className={`rounded-2xl border bg-superficie p-1 transition ${
-        abierta ? 'border-principal/40 shadow-tarjeta' : 'border-principal/15'
+      className={`rounded-2xl border bg-superficie shadow-tarjeta transition ${
+        abierta ? 'border-principal/40' : 'border-principal/15'
       }`}
     >
       <button
         aria-expanded={abierta}
-        className="flex min-h-16 w-full items-center gap-3 rounded-xl px-2 py-3 text-left transition hover:bg-principal/5"
+        className="flex min-h-16 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition hover:bg-principal/5"
         onClick={alAlternar}
         type="button"
       >
@@ -403,6 +406,13 @@ export default function DiaEntregaAdmin({ dia, abierta, alAlternar, alCambiar, s
               {t('filaAPieAdmin.resumen', { count: dia.a_pie_ocupados ?? 0 })}
             </span>
           )}
+          {/* Para que no se pase: la fila a pie se arma en cada fecha. */}
+          {!dia.a_pie_bloque_id && dia.fecha >= hoyLocal() && (
+            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-accion/15 px-2.5 py-0.5 text-base font-semibold text-principal">
+              <FaPersonWalking aria-hidden="true" className="h-4 w-4 shrink-0 text-accion" />
+              <span className="min-w-0">{t('diasAdmin.sinFilaAPie')}</span>
+            </span>
+          )}
         </span>
         <span className={`shrink-0 rounded-full px-3 py-1 text-base font-semibold ${ESTILO_ESTADO[estado]}`}>
           {t(`diasAdmin.estado.${estado}`)}
@@ -414,7 +424,7 @@ export default function DiaEntregaAdmin({ dia, abierta, alAlternar, alCambiar, s
       </button>
 
       {abierta && (
-        <div className="mb-3 space-y-3 rounded-xl bg-principal/5 p-3">
+        <div className="divide-y divide-principal/10 border-t border-principal/10 px-4">
           {/* La llave reinicia el formulario con lo guardado despues de cada
               cambio. Solo a pie no hay registros de carro que abrir: los
               turnos abren en la seccion de la fila a pie. */}
@@ -432,17 +442,18 @@ export default function DiaEntregaAdmin({ dia, abierta, alAlternar, alCambiar, s
           )}
 
           {/* El camion llega tarde, llueve, dia festivo: de hoy en adelante. */}
-          {dia.fecha >= hoyLocal() && <IncidenciaDelDia alCambiar={alCambiar} dia={dia} />}
+          {dia.fecha >= hoyLocal() && (
+            <div className="py-4">
+              <IncidenciaDelDia alCambiar={alCambiar} dia={dia} />
+            </div>
+          )}
 
           <Seccion titulo={t('diasAdmin.seccionLugares')}>
             {deCarro === null ? (
               <EsqueletoLista filas={3} texto={t('diasAdmin.cargandoHorarios')} />
             ) : (
               <>
-                <form
-                  className="flex flex-wrap items-end gap-2 rounded-xl bg-principal/5 p-3"
-                  onSubmit={aplicarATodos}
-                >
+                <form className="flex flex-wrap items-end gap-2" onSubmit={aplicarATodos}>
                   <label className="flex flex-col gap-1" htmlFor={`todos-${dia.fecha}`}>
                     <span className="text-base font-semibold">{t('diasAdmin.todos')}</span>
                     <input
@@ -540,6 +551,7 @@ export default function DiaEntregaAdmin({ dia, abierta, alAlternar, alCambiar, s
 
           {/* Solo sin registros. Con registros se cierra, no se borra:
               borrarla le quitaria la cita a alguien sin que se entere. */}
+          <div className="py-4">
           {conCitas > 0 ? (
             <p className="rounded-xl bg-principal/5 p-3 text-base text-principal/80">
               {t('diasAdmin.noSeElimina', { count: conCitas })}
@@ -584,6 +596,7 @@ export default function DiaEntregaAdmin({ dia, abierta, alAlternar, alCambiar, s
             </button>
           )}
           {mensajeDe('eliminar')}
+          </div>
         </div>
       )}
     </li>

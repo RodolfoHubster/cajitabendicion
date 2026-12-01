@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuChevronDown, LuCircleHelp, LuMenu } from 'react-icons/lu'
 import { NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import BotonInstalar from '../componentes/BotonInstalar'
 import GuiaDelPanel from '../componentes/guia/GuiaDelPanel'
 import {
   EVENTO_ABRIR_GUIA,
@@ -203,6 +204,9 @@ export default function DisenoAdmin() {
             <LuCircleHelp aria-hidden="true" className="h-5 w-5 shrink-0 text-accion" />
             <span className="min-w-0">{t('guia.abrir')}</span>
           </button>
+
+          {/* Solo en Android: el panel como app en la pantalla de inicio. */}
+          <BotonInstalar alInstalar={() => setAbierto(false)} variante="menu" />
         </div>
 
         <div className="mt-3 hidden rounded-xl bg-principal/5 p-3 lg:block">{cuenta}</div>
