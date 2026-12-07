@@ -89,6 +89,25 @@ El certificado se emitió solo, en unos dos minutos.
 Comprobado después del cambio: el MX, el SPF y el `autodiscover` del dominio
 principal siguen intactos, y el sitio de la iglesia responde con normalidad.
 
+### Registro agregado (2026-12-07)
+
+| Campo | Valor |
+|---|---|
+| Type | `TXT` |
+| Name | `@` |
+| Value | `google-site-verification=…` (el que dio Search Console) |
+| TTL | 1 Hour |
+
+Para comprobar en Google Search Console que el dominio es de la iglesia
+(propiedad tipo **Dominio**), lo que pide Google para verificar la marca del
+acceso con Google (ver "Acceso del personal con Google"). Se agregó a mano,
+sin "Iniciar verificación" de GoDaddy. Si se borra, Search Console deja de
+reconocer el dominio; no afecta el correo ni el sitio.
+
+Comprobado después del cambio: los dos TXT `NETORGFT…onmicrosoft.com`, el
+SPF (`v=spf1 include:secureserver.net -all`) y el MX de Outlook siguen
+igual; el sitio de la iglesia y `citas.` responden con normalidad.
+
 Dos errores comunes al capturarlo:
 
 - En **Name** va solo la palabra `citas`. GoDaddy le agrega el dominio solo.
@@ -216,19 +235,22 @@ Google solo confirma quién es; el permiso lo da la tabla `personal`.
     Supabase.
   - **Publicarla quita el paso de Google** (*Público → Publicar app*). La
     app solo pide nombre y correo (`openid`, `email`, `profile`) y, según
-    la documentación de Google, con eso no hace falta revisión. **Sin subir
-    logo**: el logo sí pide revisión. Publicada, cualquier cuenta de Google
-    puede *intentar* entrar, pero el permiso lo sigue dando la tabla
-    `personal`: quien no está ahí ve "sin acceso".
-  - **La verificación de la marca no se hizo, y no hace falta.** Solo sirve
-    para que la pantalla de Google diga "Cajita de Bendición" con su logo en
-    lugar del dominio de Supabase; sin ella se entra igual. Google la negó
-    el 7 de diciembre por dos cosas: el aviso de privacidad estaba vacío en
-    la base real, y pide comprobar en Search Console el dominio principal
-    `casadealabanzasd.com` con un **TXT en GoDaddy** (no acepta solo
-    `citas.`). Ese TXT **no se pone** sin que lo decida el pastor (ver
-    "Regla absoluta"). Si algún día se quiere: el TXT de Search Console, el
-    aviso en `/privacidad` con texto, y volver a pedir la verificación.
+    la documentación de Google, con eso no hace falta revisión. Publicada,
+    cualquier cuenta de Google puede *intentar* entrar, pero el permiso lo
+    sigue dando la tabla `personal`: quien no está ahí ve "sin acceso".
+  - **Marca verificada el 7 de diciembre de 2026**: la pantalla de Google
+    dice "Cajita de Bendición", con el logo. Antes la negó por el aviso de
+    privacidad vacío en la base real y por el dominio sin comprobar. El
+    dominio principal `casadealabanzasd.com` se comprobó en Search Console
+    (propiedad tipo Dominio, con la cuenta dueña del proyecto) con un TXT
+    nuevo en GoDaddy (ver "Registro agregado (2026-12-07)").
+  - **Cambiar el nombre, el logo, el correo de asistencia, la página
+    principal, el aviso de privacidad o los dominios autorizados** deja el
+    cambio como borrador hasta volver a verificar y publicar la marca. Sin
+    borrar el TXT del dominio ni dejar vacío `/privacidad`, la verificación
+    vuelve a pasar.
+  - **No quitar** el dominio de Supabase de "Dominios autorizados": sin él
+    se rompe el inicio de sesión.
 - **Supabase → Authentication → Sign In / Providers → Google**: activado con
   el ID y el secreto del cliente. El secreto vive solo ahí, nunca en el repo.
 - **Supabase → Authentication → URL Configuration**: Site URL
