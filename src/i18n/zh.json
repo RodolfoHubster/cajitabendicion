@@ -206,7 +206,8 @@
     "cambiarFecha": "更改日期",
     "cambiarHorario": "更改时间",
     "accesoPersonal": "工作人员入口",
-    "verSitio": "查看公开网站"
+    "verSitio": "查看公开网站",
+    "privacidad": "隐私声明"
   },
   "pie": {
     "bienvenidos": "欢迎来到",
@@ -864,5 +865,10 @@
     "titulo": "随时方便打开",
     "texto": "把它添加到手机主屏幕，像应用一样直接打开，不用再找。",
     "ahoraNo": "以后再说"
+  },
+  "privacidadPagina": {
+    "titulo": "隐私声明",
+    "cargando": "正在加载…",
+    "sinTexto": "这里暂时还没有信息。"
   }
 }

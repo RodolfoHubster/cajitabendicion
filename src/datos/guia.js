@@ -45,7 +45,9 @@ export const PASOS_GUIA = [
   //  Seccion 61: dentro de Personas ("Agregar persona").
   { clave: 'registrar', desde: 10, seccion: 'personas', permiso: 'registrar_personas' },
   { clave: 'pases', desde: 10, seccion: 'pases' },
-  { clave: 'horarios', desde: 10, seccion: 'horarios' },
+  //  7 de diciembre de 2026 (version 11): las plantillas arriba de "Nueva
+  //  fecha" y "Guardar tambien como plantilla" al crearla.
+  { clave: 'horarios', desde: 11, seccion: 'horarios' },
   { clave: 'filaAPie', desde: 5, seccion: 'horarios' },
   { clave: 'reportes', desde: 5, seccion: 'reportes' },
   { clave: 'avisos', desde: 5, seccion: 'avisos' },

@@ -7,16 +7,18 @@ import { borrarPlantillaDia, listarPlantillasDia } from '../datos/diasEntrega'
 import { plantillaValida } from '../datos/plantilla'
 
 /**
- * En "Nueva fecha" (seccion 61, 4 de diciembre de 2026): las plantillas
- * guardadas, cada una con su nombre, su descripcion y lo que trae. Con un
- * toque se llena el formulario; se revisa y se crea la fecha.
+ * Arriba de "Nueva fecha" (4 y 7 de diciembre de 2026): las plantillas
+ * guardadas, chiquitas, un boton con el nombre de cada una. Con un toque se
+ * llena el formulario y abajo se cambia lo que haga falta. La escogida
+ * ensena su descripcion, lo que trae y "Borrar plantilla".
  *
- * Sin plantillas todavia, una linea que dice de donde salen. Si no se
+ * Sin plantillas todavia, una linea que dice como se guardan. Si no se
  * pudieron leer (la base todavia no las tiene), no se pinta nada.
  *
- * usada: el id de la que se uso. alUsar(plantilla).
+ * usada: el id de la que se uso. alUsar(plantilla). alCargar(lista): todas
+ * las guardadas, para avisar si el nombre de una nueva se repite.
  */
-export default function PlantillasGuardadas({ usada = null, alUsar }) {
+export default function PlantillasGuardadas({ usada = null, alUsar, alCargar }) {
   const { t } = useTranslation()
   //  undefined: preguntando. false: no se pudieron leer.
   const [plantillas, setPlantillas] = useState(undefined)
@@ -27,7 +29,9 @@ export default function PlantillasGuardadas({ usada = null, alUsar }) {
     let vigente = true
     listarPlantillasDia()
       .then((lista) => {
-        if (vigente) setPlantillas(lista.filter((p) => plantillaValida(p.datos)))
+        if (!vigente) return
+        setPlantillas(lista.filter((p) => plantillaValida(p.datos)))
+        alCargar?.(lista)
       })
       .catch(() => {
         if (vigente) setPlantillas(false)
@@ -35,7 +39,7 @@ export default function PlantillasGuardadas({ usada = null, alUsar }) {
     return () => {
       vigente = false
     }
-  }, [recarga])
+  }, [recarga, alCargar])
 
   async function borrar(plantilla) {
     if (!window.confirm(t('diasAdmin.plantillas.confirmarBorrar', { nombre: plantilla.nombre }))) return
@@ -51,64 +55,65 @@ export default function PlantillasGuardadas({ usada = null, alUsar }) {
   if (plantillas === undefined) {
     return (
       <Cargando texto={t('diasAdmin.plantillas.cargando')}>
-        <EsqueletoLineas lineas={2} />
+        <EsqueletoLineas lineas={1} />
       </Cargando>
     )
   }
 
   if (plantillas === false) return null
 
-  if (plantillas.length === 0) {
-    return <p className="text-base text-principal/70">{t('diasAdmin.plantillas.ninguna')}</p>
-  }
-
   const elegida = plantillas.find((p) => p.id === usada)
 
   return (
-    <div className="space-y-3 rounded-xl border-2 border-principal/20 p-4">
+    <div className="space-y-2 rounded-xl bg-principal/5 p-3">
       <p className="flex items-center gap-2 text-base font-semibold text-principal">
         <LuBookmark aria-hidden="true" className="h-5 w-5 shrink-0 text-accion" />
         <span className="min-w-0">{t('diasAdmin.plantillas.usar')}</span>
       </p>
-      <ul className="grid gap-2 sm:grid-cols-2">
-        {plantillas.map((plantilla) => (
-          <li
-            className={`flex flex-col rounded-xl border-2 ${
-              usada === plantilla.id ? 'border-accion bg-accion/10' : 'border-principal/20 bg-superficie'
-            }`}
-            key={plantilla.id}
-          >
+
+      {plantillas.length === 0 ? (
+        <p className="text-base text-principal/80">{t('diasAdmin.plantillas.ninguna')}</p>
+      ) : (
+        <div aria-label={t('diasAdmin.plantillas.usar')} className="flex flex-wrap gap-2" role="group">
+          {plantillas.map((plantilla) => (
             <button
               aria-pressed={usada === plantilla.id}
-              className="min-h-14 flex-1 rounded-xl p-3 text-left transition hover:bg-principal/5"
+              className={`inline-flex min-h-14 items-center gap-2 rounded-xl border-2 px-4 text-base font-bold text-principal transition ${
+                usada === plantilla.id
+                  ? 'border-accion bg-accion/15'
+                  : 'border-principal/20 bg-superficie hover:border-principal/50'
+              }`}
+              key={plantilla.id}
               onClick={() => alUsar?.(plantilla)}
               type="button"
             >
-              <span className="flex items-center gap-2 text-lg font-bold text-principal">
-                {usada === plantilla.id && <LuCircleCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-puede-pasar" />}
-                <span className="min-w-0">{plantilla.nombre}</span>
-              </span>
-              {plantilla.descripcion && (
-                <span className="mb-1 block text-base text-principal">{plantilla.descripcion}</span>
+              {usada === plantilla.id && (
+                <LuCircleCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-puede-pasar" />
               )}
-              <ResumenPlantilla datos={plantilla.datos} />
+              <span className="min-w-0">{plantilla.nombre}</span>
             </button>
-            <button
-              className="inline-flex min-h-12 items-center gap-1.5 self-end px-3 text-base font-semibold text-ya-recibio underline underline-offset-4"
-              onClick={() => borrar(plantilla)}
-              type="button"
-            >
-              <LuTrash2 aria-hidden="true" className="h-4 w-4 shrink-0" />
-              <span className="min-w-0">{t('diasAdmin.plantillas.borrar')}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      {elegida && (
-        <p className="text-base font-semibold text-puede-pasar" role="status">
-          {t('diasAdmin.plantillas.usada', { nombre: elegida.nombre })}
-        </p>
+          ))}
+        </div>
       )}
+
+      {elegida && (
+        <div className="aparecer space-y-1 border-t border-principal/10 pt-2">
+          <p className="text-base font-semibold text-puede-pasar" role="status">
+            {t('diasAdmin.plantillas.usada', { nombre: elegida.nombre })}
+          </p>
+          {elegida.descripcion && <p className="text-base text-principal">{elegida.descripcion}</p>}
+          <ResumenPlantilla datos={elegida.datos} />
+          <button
+            className="inline-flex min-h-12 items-center gap-1.5 text-base font-semibold text-ya-recibio underline underline-offset-4"
+            onClick={() => borrar(elegida)}
+            type="button"
+          >
+            <LuTrash2 aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span className="min-w-0">{t('diasAdmin.plantillas.borrar')}</span>
+          </button>
+        </div>
+      )}
+
       {error && (
         <p className="text-base font-semibold text-ya-recibio" role="alert">
           {t(`diasAdmin.errores.${error}`, { defaultValue: t('diasAdmin.errores.ERROR_DESCONOCIDO') })}

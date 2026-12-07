@@ -207,7 +207,8 @@
     "cambiarFecha": "Chanje dat",
     "cambiarHorario": "Chanje lè",
     "accesoPersonal": "Pou anplwaye yo",
-    "verSitio": "Gade sit piblik la"
+    "verSitio": "Gade sit piblik la",
+    "privacidad": "Avi sou vi prive"
   },
   "pie": {
     "bienvenidos": "Byenveni nan",
@@ -872,5 +873,10 @@
     "titulo": "Kenbe l toupre",
     "texto": "Ajoute l sou ekran dakèy telefòn ou epi louvri l tankou yon aplikasyon, san w pa bezwen chèche l.",
     "ahoraNo": "Pa kounye a"
+  },
+  "privacidadPagina": {
+    "titulo": "Avi sou vi prive",
+    "cargando": "N ap chaje…",
+    "sinTexto": "Poko gen enfòmasyon isit la."
   }
 }

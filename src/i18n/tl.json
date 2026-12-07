@@ -207,7 +207,8 @@
     "cambiarFecha": "Palitan ang petsa",
     "cambiarHorario": "Palitan ang oras",
     "accesoPersonal": "Para sa staff",
-    "verSitio": "Tingnan ang public site"
+    "verSitio": "Tingnan ang public site",
+    "privacidad": "Abiso sa privacy"
   },
   "pie": {
     "bienvenidos": "Maligayang pagdating sa",
@@ -872,5 +873,10 @@
     "titulo": "Laging handa",
     "texto": "Idagdag ito sa home screen ng iyong telepono at buksan na parang app, nang hindi na hinahanap.",
     "ahoraNo": "Mamaya na"
+  },
+  "privacidadPagina": {
+    "titulo": "Abiso sa privacy",
+    "cargando": "Nilo-load…",
+    "sinTexto": "Wala pang impormasyon dito."
   }
 }

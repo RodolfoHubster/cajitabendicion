@@ -208,7 +208,8 @@
     "cambiarFecha": "Changer de date",
     "cambiarHorario": "Changer d'heure",
     "accesoPersonal": "Accès du personnel",
-    "verSitio": "Voir le site"
+    "verSitio": "Voir le site",
+    "privacidad": "Avis de confidentialité"
   },
   "pie": {
     "bienvenidos": "Bienvenue à",
@@ -880,5 +881,10 @@
     "titulo": "Toujours à portée de main",
     "texto": "Ajoutez-la à l'écran d'accueil de votre téléphone et ouvrez-la comme une appli, sans la chercher.",
     "ahoraNo": "Pas maintenant"
+  },
+  "privacidadPagina": {
+    "titulo": "Avis de confidentialité",
+    "cargando": "Chargement…",
+    "sinTexto": "Il n'y a pas encore d'informations ici."
   }
 }

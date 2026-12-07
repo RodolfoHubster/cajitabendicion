@@ -70,7 +70,7 @@ describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
       'horarios',
       'filaAPie',
     ])
-    expect(VERSION_GUIA).toBe(10)
+    expect(VERSION_GUIA).toBe(11)
   })
 
   it('quien ya vio la versión 4 solo ve lo del 6 de octubre, si puede entrar ahí', () => {
@@ -107,6 +107,16 @@ describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
     expect(claves(pasosPendientes(conVoluntarios, 9))).toEqual(['buscar', 'voluntarios'])
     expect(claves(pasosPendientes(voluntario, 8))).toEqual(['buscar', 'turnos'])
     expect(claves(pasosPendientes(voluntario, 9))).toEqual(['buscar'])
+    expect(claves(pasosPendientes(voluntario, 10))).toEqual([])
+  })
+
+  //  7 de diciembre (versión 11): las plantillas de "Nueva fecha". Solo a
+  //  quien entra a Horarios, y a nadie más.
+  it('quien ya vio la versión 10 solo ve lo de las plantillas, si entra a Horarios', () => {
+    const conHorarios = pasosDeGuia({ rol: 'admin', permisos: [], secciones: ['escanear', 'horarios'] })
+    expect(claves(pasosPendientes(conHorarios, 10))).toEqual(['horarios'])
+    expect(claves(pasosPendientes(conHorarios, 11))).toEqual([])
+    const voluntario = pasosDeGuia({ rol: 'voluntario', permisos: [], secciones: ['escanear'] })
     expect(claves(pasosPendientes(voluntario, 10))).toEqual([])
   })
 

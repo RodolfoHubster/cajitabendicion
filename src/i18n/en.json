@@ -705,7 +705,8 @@
     "cambiarFecha": "Change date",
     "cambiarHorario": "Change time",
     "accesoPersonal": "Staff access",
-    "verSitio": "View public site"
+    "verSitio": "View public site",
+    "privacidad": "Privacy notice"
   },
   "construccion": {
     "aviso": "This section is still under construction.",
@@ -908,19 +909,12 @@
       "leyendo": "Checking…"
     },
     "sinFilaAPie": "No walk-up line yet",
-    "plantilla": {
-      "texto": "Same as last time? Copy the times, spots, opening and walk-up line from {{fecha}}.",
-      "boton": "Copy from {{fecha}}",
-      "copiando": "Copying…",
-      "listo": "Done: copied from {{fecha}}. Check it and tap “Create date”.",
-      "error": "Couldn't copy. Fill it in by hand or try again."
-    },
     "codigoDelDiaCreado": "Day code for the walk-up line:",
     "codigoDelDiaCartel": "It is also in the date, under «Walk-up line», with the poster to print.",
     "plantillas": {
-      "usar": "Use a saved template",
-      "usada": "Done: «{{nombre}}» was used. Pick the date, check everything and tap «Create date».",
-      "ninguna": "Always the same? Open a date in the list and tap «Save as template»: then you use it here with one tap.",
+      "usar": "Start from a template",
+      "usada": "Done: filled in with «{{nombre}}». Pick the date, change anything you need and tap «Create date».",
+      "ninguna": "No templates yet. When you create the date, check «Also save as a template» at the bottom.",
       "borrar": "Delete template",
       "confirmarBorrar": "Delete the template «{{nombre}}»? Dates you already created with it do not change.",
       "guardarComo": "Save as template",
@@ -943,7 +937,10 @@
       "resumenAPieSinLimite": "Walk-up from {{hora}}, no limit on numbers",
       "resumenCodigo": "With the day code",
       "resumenCodigoHasta": "With the day code until {{hora}}",
-      "cargando": "Looking for templates…"
+      "cargando": "Looking for templates…",
+      "alCrear": "Also save as a template",
+      "alCrearAyuda": "For next time: pick it at the top with one tap and change anything you need.",
+      "tambienGuardada": "The template «{{nombre}}» was saved too."
     }
   },
   "incidencias": {
@@ -1083,7 +1080,7 @@
       },
       "horarios": {
         "titulo": "Slots and capacity",
-        "texto": "Here you create delivery dates, their time slots and how many fit in each. Open a date and tap “Save as template”: then, in “New date”, you use it with one tap. If the truck is late or a day must be moved or cancelled, use “There is a problem this day”."
+        "texto": "Here you create delivery dates, their time slots and how many fit in each. In “New date”, pick a template at the top with one tap and change anything you need. To save one, check “Also save as a template” at the bottom when you create the date. If the truck is late or a day must be moved or cancelled, use “There is a problem this day”."
       },
       "reportes": {
         "titulo": "Reports",
@@ -1758,25 +1755,29 @@
     "tituloAyuda": "Below, the same heading in English and Vietnamese. If you leave them empty, the Spanish one is shown.",
     "cuerpo": {
       "preguntas": "The answer, in Spanish (required)",
-      "quienes": "The paragraph, in Spanish (required)"
+      "quienes": "The paragraph, in Spanish (required)",
+      "privacidad": "The paragraph, in Spanish (required)"
     },
     "tituloCampo": {
       "preguntas": "The question (required)",
-      "quienes": "Heading (optional)"
+      "quienes": "Heading (optional)",
+      "privacidad": "Heading (optional)"
     },
     "pista": "Drag from ⠿ to change the order. The eye hides it without deleting it.",
     "pestana": {
       "reglas": "Appointment rules",
       "inicio": "Home page",
       "preguntas": "Questions",
-      "quienes": "About us"
+      "quienes": "About us",
+      "privacidad": "Privacy"
     },
     "agregarEn": {
       "inicio": "Add to the home page",
       "registro": "Add a car rule",
       "registro_a_pie": "Add a walk-up rule",
       "preguntas": "Add a question",
-      "quienes": "Add a paragraph"
+      "quienes": "Add a paragraph",
+      "privacidad": "Add a paragraph"
     },
     "arrastrar": "Drag to change the order (or use the arrow keys)",
     "tocarParaEditar": "Tap to edit",
@@ -1792,7 +1793,8 @@
       "inicio": "Shown on the home page, under “Before you start”, below the buttons.",
       "reglas": "Shown while signing up, right before the “I read and accept these instructions” box. Each line has its own.",
       "preguntas": "Shown on the “Frequently asked questions” page.",
-      "quienes": "Shown on the “About us” page."
+      "quienes": "Shown on the “About us” page.",
+      "privacidad": "Shown on the “Privacy notice” page, linked at the bottom of every page. Google requires it so the team can sign in with their account: do not leave it empty."
     },
     "verComoLaGente": "See it as people do",
     "traduccionVieja": "You changed the Spanish, but the English and Vietnamese still say the old text: anyone viewing the page in those languages will not see the change. Fix them below in «Translations», or remove them so the Spanish shows.",
@@ -3246,5 +3248,10 @@
     "titulo": "Keep it handy",
     "texto": "Add it to your phone's home screen and open it like an app, without searching for it.",
     "ahoraNo": "Not now"
+  },
+  "privacidadPagina": {
+    "titulo": "Privacy notice",
+    "cargando": "Loading the notice…",
+    "sinTexto": "There is no information here yet."
   }
 }

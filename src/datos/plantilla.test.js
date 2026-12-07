@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   aplicarPlantilla,
   datosDePlantilla,
-  fechaBase,
   plantillaDeDia,
+  plantillaDeFormulario,
   plantillaValida,
   resumenPlantilla,
 } from './plantilla'
@@ -27,22 +27,90 @@ const bloques = [
   { hora: '14:30:00', capacidad: 150, fila: 'a_pie' },
 ]
 
-describe('de que fecha se copia', () => {
-  it('la mas reciente del mismo dia de la semana', () => {
-    const dias = [jueves, lunes, { fecha: '2026-11-23' }, { fecha: '2026-12-03' }]
-    expect(fechaBase(dias, '2026-12-07').fecha).toBe('2026-11-30')
-    expect(fechaBase(dias, '2026-12-10').fecha).toBe('2026-12-03')
+//  7 de diciembre de 2026: "Guardar tambien como plantilla" al crear una
+//  fecha. Lo que se guarda, al usarse, llena el formulario igual.
+describe('guardar el formulario de la fecha nueva como plantilla', () => {
+  const formulario = {
+    fecha: '2026-12-07',
+    filas: 'ambas',
+    horaInicio: '14:45',
+    horaFin: '18:30',
+    capacidad: '25',
+    cuando: 'programar',
+    abreEn: '2026-12-04T12:00',
+    aPie: {
+      hora: '14:30',
+      sinLimite: false,
+      cupo: '150',
+      otraHora: true,
+      abreEn: '2026-12-07T13:00',
+      codigo: true,
+      codigoConHora: true,
+      codigoHasta: '15:00',
+    },
+  }
+
+  it('guarda los horarios, la apertura en dias antes y la fila a pie con su codigo', () => {
+    expect(plantillaDeFormulario(formulario)).toEqual({
+      filas: 'ambas',
+      horaInicio: '14:45',
+      horaFin: '18:30',
+      capacidad: '25',
+      abreDiasAntes: 3,
+      abreHora: '12:00',
+      aPie: { hora: '14:30', sinLimite: false, cupo: '150', minutosAntes: 90, codigo: true, hasta: '15:00' },
+    })
+    expect(plantillaValida(plantillaDeFormulario(formulario))).toBe(true)
   })
 
-  it('sin ese dia de la semana, o sin fecha escogida, la mas reciente', () => {
-    expect(fechaBase([jueves, lunes], '2026-12-05').fecha).toBe('2026-11-30')
-    expect(fechaBase([jueves, lunes]).fecha).toBe('2026-11-30')
+  it('al usarla en otra fecha llena el formulario igual', () => {
+    const valores = aplicarPlantilla(plantillaDeFormulario(formulario), '2026-12-14')
+    expect(valores).toMatchObject({
+      filas: 'ambas',
+      horaInicio: '14:45',
+      horaFin: '18:30',
+      capacidad: '25',
+      abreEn: '2026-12-11T12:00',
+    })
+    expect(valores.aPie).toMatchObject({
+      hora: '14:30',
+      sinLimite: false,
+      cupo: '150',
+      otraHora: true,
+      abreEn: '2026-12-14T13:00',
+      codigo: true,
+      codigoConHora: true,
+      codigoHasta: '15:00',
+    })
   })
 
-  it('nunca la misma fecha que se esta creando, y null si no hay', () => {
-    expect(fechaBase([lunes], '2026-11-30')).toBeNull()
-    expect(fechaBase([], '2026-12-07')).toBeNull()
-    expect(fechaBase(null)).toBeNull()
+  it('la fila a pie con la hora recomendada no guarda minutos, y sin "hasta" no guarda hora', () => {
+    const datos = plantillaDeFormulario({
+      ...formulario,
+      aPie: { ...formulario.aPie, otraHora: false, abreEn: '', codigoConHora: false },
+    })
+    expect(datos.aPie.minutosAntes).toBeNull()
+    expect(datos.aPie.hasta).toBe('')
+    expect(aplicarPlantilla(datos, '2026-12-14').aPie.otraHora).toBe(false)
+  })
+
+  it('solo carros no guarda la fila a pie', () => {
+    const datos = plantillaDeFormulario({ ...formulario, filas: 'carro' })
+    expect(datos.aPie).toBeNull()
+    expect(plantillaValida(datos)).toBe(true)
+  })
+
+  it('sin fecha, o con "abrir ahora", los registros quedan 3 dias antes a las 12:00', () => {
+    for (const cambio of [{ fecha: '' }, { cuando: 'ahora' }, { abreEn: '' }]) {
+      const datos = plantillaDeFormulario({ ...formulario, ...cambio })
+      expect(datos.abreDiasAntes).toBe(3)
+      expect(datos.abreHora).toBe('12:00')
+    }
+  })
+
+  it('una fila a pie con cupo sin escribir no se puede guardar', () => {
+    const datos = plantillaDeFormulario({ ...formulario, aPie: { ...formulario.aPie, cupo: '' } })
+    expect(plantillaValida(datos)).toBe(false)
   })
 })
 

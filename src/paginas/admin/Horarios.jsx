@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaCarSide, FaPersonWalking } from 'react-icons/fa6'
-import { LuCopy, LuKeyRound, LuLayers, LuPlus } from 'react-icons/lu'
+import { LuKeyRound, LuLayers, LuPlus } from 'react-icons/lu'
 import Boton from '../../componentes/Boton'
 import CamposApertura from '../../componentes/CamposApertura'
 import Campo from '../../componentes/Campo'
@@ -9,25 +9,22 @@ import CamposFilaAPie from '../../componentes/CamposFilaAPie'
 import CodigoCopiable from '../../componentes/CodigoCopiable'
 import DiaEntregaAdmin from '../../componentes/DiaEntregaAdmin'
 import InterruptorSuscriptores from '../../componentes/InterruptorSuscriptores'
+import PlantillaAlCrear from '../../componentes/PlantillaAlCrear'
 import PlantillasGuardadas from '../../componentes/PlantillasGuardadas'
 import Tarjeta from '../../componentes/Tarjeta'
 import {
   accesoSuscriptoresActivo,
-  bloquesDelDia,
   calcularAnticipado,
   crearDiaEntrega,
+  guardarPlantillaDia,
   listarDiasEntrega,
   suscriptoresSinEfecto,
   totalDeLugares,
 } from '../../datos/diasEntrega'
 import { ahoraSanDiego, sumarDias } from '../../datos/disponibilidad'
-import { fechaLarga } from '../../datos/incidencias'
-import { hoyLocal } from '../../datos/panel'
-import { aplicarPlantilla, fechaBase, plantillaDeDia } from '../../datos/plantilla'
+import { aplicarPlantilla, plantillaDeFormulario, plantillaValida } from '../../datos/plantilla'
 import {
   camposFilaAPie,
-  codigoHastaAPie,
-  codigoTurnoAPie,
   crearDiaAPie,
   filaAPieParaGuardar,
   guardarFilaAPie,
@@ -52,11 +49,8 @@ const OPCIONES_FILAS = [
   { valor: 'ambas', Icono: LuLayers },
 ]
 
-const BOTON_COPIAR =
-  'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-marca px-4 text-center text-base font-bold text-white transition hover:brightness-110 disabled:opacity-60 sm:w-auto'
-
 function NuevoDia({ alCrear, alCancelar, suscriptores }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
 
   const [fecha, setFecha] = useState('')
   const [horaInicio, setHoraInicio] = useState('14:00')
@@ -81,31 +75,16 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
   const conCarros = filas !== 'a_pie'
   const conAPie = filas !== 'carro'
 
-  //  "Copiar lo de la fecha anterior" (datos/plantilla.js): las fechas de
-  //  las ultimas semanas, para tomar la del mismo dia de la semana.
-  const [recientes, setRecientes] = useState([])
+  //  Las plantillas (datos/plantilla.js, 7 de diciembre de 2026): la que se
+  //  escogio arriba (para recalcular las aperturas al escoger la fecha) y su
+  //  id, y las que ya hay, para avisar si el nombre de una nueva se repite.
   const [plantilla, setPlantilla] = useState(null)
-  const [copiando, setCopiando] = useState(false)
-  //  null: nada que decir. 'error': no se pudo. Si no, la fecha copiada.
-  const [copia, setCopia] = useState(null)
-  //  La plantilla guardada que se uso (seccion 61), por su id.
   const [usada, setUsada] = useState(null)
-  const base = fechaBase(recientes, fecha)
-  const fechaDe = (f) => fechaLarga(f, i18n.language)
+  const [existentes, setExistentes] = useState([])
+  //  "Guardar tambien como plantilla", abajo del formulario.
+  const [guardarComo, setGuardarComo] = useState({ activa: false, nombre: '', descripcion: '' })
 
-  useEffect(() => {
-    let vigente = true
-    listarDiasEntrega(sumarDias(hoyLocal(), -35))
-      .then((dias) => {
-        if (vigente) setRecientes(dias)
-      })
-      .catch(() => {})
-    return () => {
-      vigente = false
-    }
-  }, [])
-
-  //  Llena el formulario con una plantilla (la fecha anterior o una guardada).
+  //  Llena el formulario con una plantilla guardada.
   function llenar(nueva) {
     const valores = aplicarPlantilla(nueva, fecha)
     setPlantilla(nueva)
@@ -118,36 +97,11 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
     if (valores.aPie) setAPie(valores.aPie)
   }
 
-  //  Seccion 61: una plantilla guardada, de un toque.
+  //  Una plantilla guardada, de un toque: luego se cambia lo que haga falta.
   function usarPlantilla(registro) {
     setError(null)
-    setCopia(null)
     llenar(registro.datos)
     setUsada(registro.id)
-  }
-
-  async function copiarAnterior() {
-    if (!base) return
-    setCopiando(true)
-    setCopia(null)
-    setUsada(null)
-    setError(null)
-    try {
-      const bloques = await bloquesDelDia(base.fecha)
-      //  El codigo del dia solo se lee (si se pedia y hasta que hora): la
-      //  fecha nueva saca el suyo al crearse.
-      const [codigo, hasta] = base.a_pie_bloque_id
-        ? await Promise.all([
-            codigoTurnoAPie(base.fecha).catch(() => null),
-            codigoHastaAPie(base.fecha).catch(() => null),
-          ])
-        : [null, null]
-      llenar(plantillaDeDia(base, bloques ?? [], { codigo, hasta }))
-      setCopia(base.fecha)
-    } catch {
-      setCopia('error')
-    }
-    setCopiando(false)
   }
 
   // Al escoger la fecha se propone abrir 3 dias antes a las 12:00 PM (el
@@ -155,7 +109,7 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
   function elegirFecha(valor) {
     setFecha(valor)
     if (!valor) return
-    //  Con lo de la fecha anterior, las aperturas caen igual de antes.
+    //  Con una plantilla, las aperturas caen como en ella.
     if (plantilla) {
       const valores = aplicarPlantilla(plantilla, valor)
       setAbreEn(valores.abreEn)
@@ -184,7 +138,36 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
       return
     }
 
+    //  "Guardar tambien como plantilla" (7 de diciembre de 2026): se revisa
+    //  antes de crear nada y se guarda primero. Si luego la fecha falla, la
+    //  plantilla ya quedo; al volver a intentar se reemplaza con lo mismo.
+    let nuevaPlantilla = null
+    if (guardarComo.activa) {
+      const nombre = guardarComo.nombre.trim()
+      if (nombre.length < 2 || nombre.length > 60) {
+        setError('NOMBRE_INVALIDO')
+        return
+      }
+      const datos = plantillaDeFormulario({ fecha, filas, horaInicio, horaFin, capacidad, cuando, abreEn, aPie })
+      if (!plantillaValida(datos)) {
+        setError('DATOS_INVALIDOS')
+        return
+      }
+      nuevaPlantilla = { nombre, datos, descripcion: guardarComo.descripcion }
+    }
+
     setEnviando(true)
+
+    if (nuevaPlantilla) {
+      try {
+        await guardarPlantillaDia(nuevaPlantilla)
+      } catch (e) {
+        setError(e.message)
+        setEnviando(false)
+        return
+      }
+    }
+    const guardada = nuevaPlantilla?.nombre ?? null
 
     //  Solo a pie: la fecha y su fila se crean juntas (todo o nada).
     if (!conCarros) {
@@ -201,7 +184,7 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
         (codigo) => codigo ?? null,
         () => false,
       )
-      alCrear(fecha, '', codigoDia === false ? 'faltoCodigo' : null, codigoDia || null)
+      alCrear(fecha, '', codigoDia === false ? 'faltoCodigo' : null, codigoDia || null, guardada)
       return
     }
 
@@ -238,7 +221,7 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
           }
         }
       }
-      alCrear(fecha, anticipado ? codigo : '', falto, codigoDia)
+      alCrear(fecha, anticipado ? codigo : '', falto, codigoDia, guardada)
     } catch (e) {
       setError(e.message)
       setEnviando(false)
@@ -250,6 +233,10 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
       <h2 className="mb-4 text-xl font-bold">{t('diasAdmin.nueva')}</h2>
 
       <form className="max-w-3xl space-y-4" onSubmit={enviar}>
+        {/* Las plantillas guardadas ("Lunes normal"), arriba y chiquitas:
+            un toque llena el formulario y abajo se cambia lo que haga falta. */}
+        <PlantillasGuardadas alCargar={setExistentes} alUsar={usarPlantilla} usada={usada} />
+
         <Campo
           etiqueta={t('diasAdmin.fecha')}
           id="nuevaFecha"
@@ -258,35 +245,6 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
           type="date"
           value={fecha}
         />
-
-        {/* Seccion 61: las plantillas guardadas ("Lunes normal"), de un toque. */}
-        <PlantillasGuardadas alUsar={usarPlantilla} usada={usada} />
-
-        {/* Lo mismo de cada semana, de un toque (30 de noviembre de 2026):
-            el pastor lo capturaba a mano y la fila a pie se le pasaba. */}
-        {base && (
-          <div className="space-y-3 rounded-xl bg-accion/10 p-4">
-            <p className="text-base text-principal">
-              {t('diasAdmin.plantilla.texto', { fecha: fechaDe(base.fecha) })}
-            </p>
-            <button className={BOTON_COPIAR} disabled={copiando} onClick={copiarAnterior} type="button">
-              <LuCopy aria-hidden="true" className="h-5 w-5 shrink-0" />
-              <span className="min-w-0">
-                {copiando ? t('diasAdmin.plantilla.copiando') : t('diasAdmin.plantilla.boton', { fecha: fechaDe(base.fecha) })}
-              </span>
-            </button>
-            {copia === 'error' && (
-              <p className="text-base font-semibold text-ya-recibio" role="alert">
-                {t('diasAdmin.plantilla.error')}
-              </p>
-            )}
-            {copia && copia !== 'error' && (
-              <p className="text-base font-semibold text-puede-pasar" role="status">
-                {t('diasAdmin.plantilla.listo', { fecha: fechaDe(copia) })}
-              </p>
-            )}
-          </div>
-        )}
 
         <fieldset>
           <legend className="text-base font-semibold text-principal">{t('diasAdmin.filas.pregunta')}</legend>
@@ -408,6 +366,8 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
           </section>
         )}
 
+        <PlantillaAlCrear alCambiar={setGuardarComo} existentes={existentes} valor={guardarComo} />
+
         {error && (
           <p className="rounded-xl bg-ya-recibio/10 p-3 text-base text-ya-recibio" role="alert">
             {mensajeError(t, error)}
@@ -450,6 +410,8 @@ export default function HorariosAdmin() {
   const [falto, setFalto] = useState(null)
   //  El codigo del dia de la fila a pie, si se pidio (seccion 61).
   const [codigoDia, setCodigoDia] = useState(null)
+  //  La plantilla que se guardo al crear la fecha, si se pidio.
+  const [plantillaGuardada, setPlantillaGuardada] = useState(null)
 
   //  El registro para suscriptores de Facebook, prendido o apagado (seccion
   //  60). null: todavia no se sabe, o no se pudo leer; mientras, cada fecha
@@ -504,11 +466,12 @@ export default function HorariosAdmin() {
     }
   }, [recarga])
 
-  function alCrear(fecha, codigo, queFalto = null, codigoDelDia = null) {
+  function alCrear(fecha, codigo, queFalto = null, codigoDelDia = null, nombrePlantilla = null) {
     setCreando(false)
     setCreada(codigo)
     setFalto(queFalto)
     setCodigoDia(codigoDelDia)
+    setPlantillaGuardada(nombrePlantilla)
     setAbierta(fecha)
     recargar()
   }
@@ -552,6 +515,11 @@ export default function HorariosAdmin() {
               </div>
             )}
             {codigoDia && <p className="text-base text-principal/80">{t('diasAdmin.codigoDelDiaCartel')}</p>}
+            {plantillaGuardada && (
+              <p className="text-base text-principal">
+                {t('diasAdmin.plantillas.tambienGuardada', { nombre: plantillaGuardada })}
+              </p>
+            )}
             {falto && (
               <p className="rounded-xl bg-accion/15 p-3 text-base text-principal" role="alert">
                 {t(`diasAdmin.filas.${falto}`)}

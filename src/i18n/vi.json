@@ -702,7 +702,8 @@
     "cambiarFecha": "Đổi ngày",
     "cambiarHorario": "Đổi giờ",
     "accesoPersonal": "Dành cho nhân viên",
-    "verSitio": "Xem trang công khai"
+    "verSitio": "Xem trang công khai",
+    "privacidad": "Thông báo quyền riêng tư"
   },
   "construccion": {
     "aviso": "Mục này vẫn đang được xây dựng.",
@@ -902,19 +903,12 @@
       "leyendo": "Đang kiểm tra…"
     },
     "sinFilaAPie": "Chưa có hàng đi bộ",
-    "plantilla": {
-      "texto": "Giống lần trước? Sao chép giờ, số chỗ, giờ mở đăng ký và hàng đi bộ của {{fecha}}.",
-      "boton": "Sao chép từ {{fecha}}",
-      "copiando": "Đang sao chép…",
-      "listo": "Xong: đã sao chép từ {{fecha}}. Kiểm tra lại rồi bấm «Tạo ngày».",
-      "error": "Không sao chép được. Hãy điền tay hoặc thử lại."
-    },
     "codigoDelDiaCreado": "Mã của ngày cho hàng đi bộ:",
     "codigoDelDiaCartel": "Mã cũng có trong ngày đó, ở mục «Hàng đi bộ», cùng áp phích để in.",
     "plantillas": {
-      "usar": "Dùng một mẫu đã lưu",
-      "usada": "Xong: đã dùng «{{nombre}}». Chọn ngày, kiểm tra lại và bấm «Tạo ngày».",
-      "ninguna": "Lúc nào cũng giống nhau? Mở một ngày trong danh sách và bấm «Lưu thành mẫu»: sau đó dùng ở đây chỉ với một lần bấm.",
+      "usar": "Bắt đầu từ một mẫu",
+      "usada": "Xong: đã điền theo «{{nombre}}». Chọn ngày, sửa những gì cần và bấm «Tạo ngày».",
+      "ninguna": "Chưa có mẫu nào. Khi tạo ngày, hãy đánh dấu «Lưu thêm thành mẫu» ở phía dưới.",
       "borrar": "Xóa mẫu",
       "confirmarBorrar": "Xóa mẫu «{{nombre}}»? Các ngày đã tạo bằng mẫu này không thay đổi.",
       "guardarComo": "Lưu thành mẫu",
@@ -936,7 +930,10 @@
       "resumenAPieSinLimite": "Đi bộ từ {{hora}}, không giới hạn số",
       "resumenCodigo": "Có mã của ngày",
       "resumenCodigoHasta": "Có mã của ngày đến {{hora}}",
-      "cargando": "Đang tìm các mẫu…"
+      "cargando": "Đang tìm các mẫu…",
+      "alCrear": "Lưu thêm thành mẫu",
+      "alCrearAyuda": "Cho lần sau: chọn mẫu ở phía trên chỉ với một lần bấm rồi sửa những gì cần.",
+      "tambienGuardada": "Mẫu «{{nombre}}» cũng đã được lưu."
     }
   },
   "incidencias": {
@@ -1076,7 +1073,7 @@
       },
       "horarios": {
         "titulo": "Khung giờ và số chỗ",
-        "texto": "Ở đây bạn tạo các ngày phát, khung giờ và số chỗ của mỗi khung. Mở một ngày và bấm “Lưu thành mẫu”: sau đó, ở “Ngày mới”, bạn dùng mẫu chỉ với một lần bấm. Nếu xe tải đến trễ hoặc cần dời hay hủy một ngày, hãy dùng “Ngày này có sự cố”."
+        "texto": "Ở đây bạn tạo các ngày phát, khung giờ và số chỗ của mỗi khung. Ở “Ngày mới”, chọn một mẫu ở phía trên chỉ với một lần bấm rồi sửa những gì cần. Để lưu một mẫu, khi tạo ngày hãy đánh dấu “Lưu thêm thành mẫu” ở phía dưới. Nếu xe tải đến trễ hoặc cần dời hay hủy một ngày, hãy dùng “Ngày này có sự cố”."
       },
       "reportes": {
         "titulo": "Báo cáo",
@@ -1746,25 +1743,29 @@
     "tituloAyuda": "Bên dưới là tiêu đề đó bằng tiếng Anh và tiếng Việt. Nếu bỏ trống, bản tiếng Tây Ban Nha sẽ hiển thị.",
     "cuerpo": {
       "preguntas": "Câu trả lời, bằng tiếng Tây Ban Nha (bắt buộc)",
-      "quienes": "Đoạn văn, bằng tiếng Tây Ban Nha (bắt buộc)"
+      "quienes": "Đoạn văn, bằng tiếng Tây Ban Nha (bắt buộc)",
+      "privacidad": "Đoạn văn, bằng tiếng Tây Ban Nha (bắt buộc)"
     },
     "tituloCampo": {
       "preguntas": "Câu hỏi (bắt buộc)",
-      "quienes": "Tiêu đề (không bắt buộc)"
+      "quienes": "Tiêu đề (không bắt buộc)",
+      "privacidad": "Tiêu đề (không bắt buộc)"
     },
     "pista": "Kéo từ ⠿ để đổi thứ tự. Biểu tượng con mắt ẩn đi mà không xóa.",
     "pestana": {
       "reglas": "Quy định lịch hẹn",
       "inicio": "Trang chủ",
       "preguntas": "Câu hỏi",
-      "quienes": "Về chúng tôi"
+      "quienes": "Về chúng tôi",
+      "privacidad": "Quyền riêng tư"
     },
     "agregarEn": {
       "inicio": "Thêm vào trang chủ",
       "registro": "Thêm quy định cho xe hơi",
       "registro_a_pie": "Thêm quy định cho đi bộ",
       "preguntas": "Thêm câu hỏi",
-      "quienes": "Thêm đoạn văn"
+      "quienes": "Thêm đoạn văn",
+      "privacidad": "Thêm đoạn văn"
     },
     "arrastrar": "Kéo để đổi thứ tự (hoặc dùng phím mũi tên)",
     "tocarParaEditar": "Chạm để sửa",
@@ -1780,7 +1781,8 @@
       "inicio": "Hiện ở trang chủ, trong mục «Trước khi bắt đầu», bên dưới các nút.",
       "reglas": "Hiện khi đăng ký, ngay trước ô «Tôi đã đọc và chấp nhận những hướng dẫn này». Mỗi hàng có quy định riêng.",
       "preguntas": "Hiện ở trang «Câu hỏi thường gặp».",
-      "quienes": "Hiện ở trang «Về chúng tôi»."
+      "quienes": "Hiện ở trang «Về chúng tôi».",
+      "privacidad": "Hiện ở trang «Thông báo quyền riêng tư», có liên kết ở cuối mọi trang. Google yêu cầu trang này để nhóm đăng nhập bằng tài khoản của mình: đừng để trống."
     },
     "verComoLaGente": "Xem như mọi người thấy",
     "traduccionVieja": "Bạn đã đổi tiếng Tây Ban Nha, nhưng tiếng Anh và tiếng Việt vẫn là nội dung cũ: ai xem trang bằng các ngôn ngữ đó sẽ không thấy thay đổi. Hãy sửa ở «Bản dịch» bên dưới, hoặc xóa để hiện tiếng Tây Ban Nha.",
@@ -3192,5 +3194,10 @@
     "titulo": "Luôn có sẵn",
     "texto": "Thêm vào màn hình chính của điện thoại và mở như một ứng dụng, không cần tìm kiếm.",
     "ahoraNo": "Để sau"
+  },
+  "privacidadPagina": {
+    "titulo": "Thông báo quyền riêng tư",
+    "cargando": "Đang tải thông báo…",
+    "sinTexto": "Chưa có thông tin ở đây."
   }
 }

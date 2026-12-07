@@ -206,7 +206,8 @@
     "cambiarFecha": "날짜 바꾸기",
     "cambiarHorario": "시간 바꾸기",
     "accesoPersonal": "직원 전용",
-    "verSitio": "공개 사이트 보기"
+    "verSitio": "공개 사이트 보기",
+    "privacidad": "개인정보 안내"
   },
   "pie": {
     "bienvenidos": "환영합니다",
@@ -864,5 +865,10 @@
     "titulo": "가까이 두세요",
     "texto": "휴대폰 홈 화면에 추가하면 찾지 않고 앱처럼 바로 열 수 있어요.",
     "ahoraNo": "나중에"
+  },
+  "privacidadPagina": {
+    "titulo": "개인정보 안내",
+    "cargando": "불러오는 중…",
+    "sinTexto": "아직 안내가 없습니다."
   }
 }

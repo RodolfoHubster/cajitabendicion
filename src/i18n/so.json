@@ -207,7 +207,8 @@
     "cambiarFecha": "Beddel taariikhda",
     "cambiarHorario": "Beddel waqtiga",
     "accesoPersonal": "Gelitaanka shaqaalaha",
-    "verSitio": "Eeg bogga"
+    "verSitio": "Eeg bogga",
+    "privacidad": "Ogeysiiska asturnaanta"
   },
   "pie": {
     "bienvenidos": "Ku soo dhawoow",
@@ -872,5 +873,10 @@
     "titulo": "Gacanta ku hay",
     "texto": "Ku dar shaashadda hore ee taleefankaaga oo u fur sidii app, adigoon raadin.",
     "ahoraNo": "Hadda maya"
+  },
+  "privacidadPagina": {
+    "titulo": "Ogeysiiska asturnaanta",
+    "cargando": "Waa la soo saarayaa…",
+    "sinTexto": "Halkan weli macluumaad ma jiro."
   }
 }

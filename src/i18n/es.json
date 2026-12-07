@@ -705,7 +705,8 @@
     "cambiarFecha": "Cambiar fecha",
     "cambiarHorario": "Cambiar horario",
     "accesoPersonal": "Acceso para personal",
-    "verSitio": "Ver sitio público"
+    "verSitio": "Ver sitio público",
+    "privacidad": "Aviso de privacidad"
   },
   "construccion": {
     "aviso": "Esta sección todavía está en construcción.",
@@ -908,19 +909,12 @@
       "leyendo": "Revisando…"
     },
     "sinFilaAPie": "Falta la fila a pie",
-    "plantilla": {
-      "texto": "¿Igual que la vez pasada? Copia los horarios, los lugares, la apertura y la fila a pie del {{fecha}}.",
-      "boton": "Copiar lo del {{fecha}}",
-      "copiando": "Copiando…",
-      "listo": "Listo: se copió lo del {{fecha}}. Revisa y toca «Crear fecha».",
-      "error": "No se pudo copiar. Llénala a mano o vuelve a intentar."
-    },
     "codigoDelDiaCreado": "Código del día para la fila a pie:",
     "codigoDelDiaCartel": "También está en la fecha, en «Fila a pie», con el cartel para imprimir.",
     "plantillas": {
-      "usar": "Usar una plantilla guardada",
-      "usada": "Listo: se usó «{{nombre}}». Escoge la fecha, revisa y toca «Crear fecha».",
-      "ninguna": "¿Siempre igual? Abre una fecha de la lista y toca «Guardar como plantilla»: aquí la usas con un toque.",
+      "usar": "Empezar con una plantilla",
+      "usada": "Listo: se llenó con «{{nombre}}». Escoge la fecha, cambia lo que haga falta y toca «Crear fecha».",
+      "ninguna": "Todavía no hay plantillas. Al crear la fecha, abajo, palomea «Guardar también como plantilla».",
       "borrar": "Borrar plantilla",
       "confirmarBorrar": "¿Borrar la plantilla «{{nombre}}»? Las fechas que ya creaste con ella no cambian.",
       "guardarComo": "Guardar como plantilla",
@@ -943,7 +937,10 @@
       "resumenAPieSinLimite": "A pie desde las {{hora}}, sin límite de turnos",
       "resumenCodigo": "Con código del día",
       "resumenCodigoHasta": "Con código del día hasta las {{hora}}",
-      "cargando": "Buscando las plantillas…"
+      "cargando": "Buscando las plantillas…",
+      "alCrear": "Guardar también como plantilla",
+      "alCrearAyuda": "Para la próxima vez: la escoges arriba con un toque y cambias lo que haga falta.",
+      "tambienGuardada": "También se guardó la plantilla «{{nombre}}»."
     }
   },
   "incidencias": {
@@ -1083,7 +1080,7 @@
       },
       "horarios": {
         "titulo": "Horarios y cupos",
-        "texto": "Aquí creas las fechas de entrega, sus horarios y cuántos caben en cada uno. Abre una fecha y toca «Guardar como plantilla»: luego, en «Nueva fecha», la usas con un toque. Si el camión llega tarde o hay que mover o cancelar un día, usa «Hay un problema este día»."
+        "texto": "Aquí creas las fechas de entrega, sus horarios y cuántos caben en cada uno. En «Nueva fecha», arriba, escoge una plantilla con un toque y cambia lo que haga falta. Para guardar una, al crear la fecha palomea abajo «Guardar también como plantilla». Si el camión llega tarde o hay que mover o cancelar un día, usa «Hay un problema este día»."
       },
       "reportes": {
         "titulo": "Reportes",
@@ -1758,25 +1755,29 @@
     "tituloAyuda": "Abajo, el mismo título en inglés y en vietnamita. Si los dejas vacíos, se muestra el español.",
     "cuerpo": {
       "preguntas": "La respuesta, en español (obligatoria)",
-      "quienes": "El párrafo, en español (obligatorio)"
+      "quienes": "El párrafo, en español (obligatorio)",
+      "privacidad": "El párrafo, en español (obligatorio)"
     },
     "tituloCampo": {
       "preguntas": "La pregunta (obligatoria)",
-      "quienes": "Encabezado (opcional)"
+      "quienes": "Encabezado (opcional)",
+      "privacidad": "Encabezado (opcional)"
     },
     "pista": "Arrastra desde ⠿ para cambiar el orden. El ojo lo oculta sin borrarlo.",
     "pestana": {
       "reglas": "Reglas de la cita",
       "inicio": "Portada",
       "preguntas": "Preguntas",
-      "quienes": "Quiénes somos"
+      "quienes": "Quiénes somos",
+      "privacidad": "Privacidad"
     },
     "agregarEn": {
       "inicio": "Agregar a la portada",
       "registro": "Agregar una regla de carros",
       "registro_a_pie": "Agregar una regla a pie",
       "preguntas": "Agregar una pregunta",
-      "quienes": "Agregar un párrafo"
+      "quienes": "Agregar un párrafo",
+      "privacidad": "Agregar un párrafo"
     },
     "arrastrar": "Arrastrar para cambiar el orden (o usa las flechas del teclado)",
     "tocarParaEditar": "Toca para editar",
@@ -1792,7 +1793,8 @@
       "inicio": "Se ve en la página de inicio, en «Antes de empezar», debajo de los botones.",
       "reglas": "Se ven al registrarse, justo antes de la casilla «Leí y acepto estas indicaciones». Cada fila tiene las suyas.",
       "preguntas": "Se ven en la página «Preguntas frecuentes».",
-      "quienes": "Se ve en la página «Quiénes somos»."
+      "quienes": "Se ve en la página «Quiénes somos».",
+      "privacidad": "Se ve en la página «Aviso de privacidad», con un enlace abajo de todas las páginas. Google la pide para que el equipo entre con su cuenta: no la dejes vacía."
     },
     "verComoLaGente": "Ver como la gente",
     "traduccionVieja": "Cambiaste el español, pero el inglés y el vietnamita siguen diciendo lo de antes: quien vea la página en esos idiomas no verá el cambio. Corrígelos abajo en «Traducciones», o quítalos para que salga en español.",
@@ -3246,5 +3248,10 @@
     "titulo": "Tenla a la mano",
     "texto": "Agrégala a la pantalla de inicio de tu celular y ábrela como una app, sin buscarla.",
     "ahoraNo": "Ahora no"
+  },
+  "privacidadPagina": {
+    "titulo": "Aviso de privacidad",
+    "cargando": "Cargando el aviso…",
+    "sinTexto": "Todavía no hay información aquí."
   }
 }
