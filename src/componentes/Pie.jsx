@@ -193,12 +193,20 @@ export default function Pie() {
           <p>
             © {new Date().getFullYear()} {ORGANIZACION.iglesia}
           </p>
-          <Link
-            className="inline-flex min-h-14 items-center underline underline-offset-4 hover:text-white"
-            to="/admin/login"
-          >
-            {t('navegacion.accesoPersonal')}
-          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-x-6">
+            <Link
+              className="inline-flex min-h-14 items-center underline underline-offset-4 hover:text-white"
+              to="/privacidad"
+            >
+              {t('navegacion.privacidad')}
+            </Link>
+            <Link
+              className="inline-flex min-h-14 items-center underline underline-offset-4 hover:text-white"
+              to="/admin/login"
+            >
+              {t('navegacion.accesoPersonal')}
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

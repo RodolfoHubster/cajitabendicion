@@ -8,6 +8,7 @@ import Horarios from '../paginas/publico/Horarios'
 import Inicio from '../paginas/publico/Inicio'
 import Pase from '../paginas/publico/Pase'
 import Preguntas from '../paginas/publico/Preguntas'
+import Privacidad from '../paginas/publico/Privacidad'
 import QuienesSomos from '../paginas/publico/QuienesSomos'
 import Registro from '../paginas/publico/Registro'
 import Turno from '../paginas/publico/Turno'
@@ -29,6 +30,8 @@ export default function RutasPublicas() {
       <Route element={<Credencial />} path="/voluntario/:token" />
       <Route element={<Preguntas />} path="/preguntas" />
       <Route element={<QuienesSomos />} path="/quienes-somos" />
+      {/* La direccion que se le da a Google como aviso de privacidad. */}
+      <Route element={<Privacidad />} path="/privacidad" />
     </>
   )
 }

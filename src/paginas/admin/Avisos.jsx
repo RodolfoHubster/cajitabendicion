@@ -13,6 +13,7 @@ import {
   LuLanguages,
   LuListChecks,
   LuPlus,
+  LuShieldCheck,
   LuTrash2,
   LuTriangleAlert,
 } from 'react-icons/lu'
@@ -32,13 +33,14 @@ const GRUPOS_TEXTOS = [
     pestanas: [
       { clave: 'preguntas', Icono: LuCircleHelp, pagina: '/preguntas' },
       { clave: 'quienes', Icono: LuHeart, pagina: '/quienes-somos' },
+      { clave: 'privacidad', Icono: LuShieldCheck, pagina: '/privacidad' },
     ],
   },
 ]
 const PESTANAS = GRUPOS_TEXTOS.flatMap((g) => g.pestanas)
 
 //  Donde el titulo es la pregunta y sin el no se entiende nada.
-const CON_TITULO = ['preguntas', 'quienes']
+const CON_TITULO = ['preguntas', 'quienes', 'privacidad']
 
 //  Entre renglon y renglon (space-y-2): cuenta al hacerse a un lado.
 const SEPARACION = 8
@@ -252,6 +254,7 @@ function Marco({ seccion, children }) {
     inicio: t('inicio.antesDeEmpezar'),
     preguntas: t('preguntas.titulo'),
     quienes: t('quienesSomos.titulo'),
+    privacidad: t('privacidadPagina.titulo'),
   }[seccion]
 
   return (

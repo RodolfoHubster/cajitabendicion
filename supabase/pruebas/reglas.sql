@@ -1667,6 +1667,17 @@ begin
     perform pg_temp.esperar_error('Avisos: quitar uno que ya no está',
       format('select eliminar_aviso(%L::uuid)', v_aviso2), 'AVISO_NO_EXISTE');
 
+    --  El aviso de privacidad (seccion 62): trae su primer texto, con
+    --  encabezados, y se edita como los demas.
+    select count(*) into v_numero from avisos_publicos('privacidad') a where a.titulo_es is not null;
+    perform pg_temp.comprobar('Avisos: el aviso de privacidad ya trae su texto', v_numero >= 5, v_numero::text);
+    select count(*) into v_numero from avisos_publicos('privacidad') a
+     where a.texto_es ilike '%autoridades%' and a.texto_en is not null and a.texto_vi is not null;
+    perform pg_temp.comprobar('Avisos: y dice que no se comparte con las autoridades, en los tres idiomas',
+      v_numero = 1, v_numero::text);
+    perform pg_temp.esperar_ok('Avisos: se agrega un párrafo al aviso de privacidad',
+      'select guardar_aviso(''privacidad'', ''Parrafo de prueba'', null, null, null, true, ''Encabezado de prueba'')');
+
     -- ---------- Pases permanentes ----------
     --  Un pase solo sirve en un dia de entrega abierto. Hoy ya existe
     --  como fecha (lo hizo la parte del escaneo); aqui se asegura de que

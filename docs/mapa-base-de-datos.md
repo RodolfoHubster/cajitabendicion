@@ -229,6 +229,12 @@ pierde el turno), `saltar_turno()`, `fila_de_turnos()`
 (`saltado_en`), `buscar_personas()` (sin anónimos por nombre) y
 `reporte_por_dias()` (`cambios_a_pie`).
 
+## El aviso de privacidad (sección 62)
+
+| Objeto | Qué hace |
+|---|---|
+| `avisos` sección `privacidad` | Los párrafos de `/privacidad` (encabezado y texto, en es, en y vi), editables en Textos y reglas. La restricción `avisos_seccion_check` y `guardar_aviso()` la aceptan. La semilla, al final del archivo, solo entra si la sección está vacía. |
+
 ## El panel, más a la mano (sección 61)
 
 | Objeto | Qué hace |
