@@ -100,6 +100,18 @@ export function enlaceWhatsApp(telefono, texto) {
   return `https://wa.me/${digitos}?text=${encodeURIComponent(texto)}`
 }
 
+/**
+ * Lo mismo, por mensaje de texto (SMS), para quien no tiene WhatsApp: abre
+ * los mensajes del telefono con el numero y el texto ya escritos. Lo manda
+ * el telefono de quien lo toca, sin costo para la iglesia. "?&body=" lo
+ * entienden el iPhone y Android. null si no hay telefono.
+ */
+export function enlaceSms(telefono, texto) {
+  const digitos = (telefono ?? '').replace(/\D/g, '')
+  if (digitos.length < 7) return null
+  return `sms:+${digitos}?&body=${encodeURIComponent(texto)}`
+}
+
 /** '2026-09-27' -> 'sábado, 27 de septiembre' (o en ingles). */
 export function fechaLarga(fecha, idioma = 'es') {
   const [anio, mes, dia] = fecha.split('-').map(Number)

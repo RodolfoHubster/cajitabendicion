@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { LuList, LuSearch, LuX } from 'react-icons/lu'
 import Boton from './Boton'
 import ListaDelDia from './ListaDelDia'
+import PasesEncontrados from './PasesEncontrados'
 import { textoParaBuscar } from '../datos/codigoCorto'
 import { aFechaLocal, formatearHora } from '../datos/disponibilidad'
 import { buscarParaEscaneo } from '../datos/escaneo'
@@ -22,8 +23,11 @@ import { hoyLocal } from '../datos/panel'
  *
  * alEntregar(persona) y alVer(persona): lo de siempre del escaner. version:
  * cambia con cada entrega, para volver a pedir la lista.
+ *
+ * Seccion 61: al escribir, tambien los pases (PasesEncontrados), con su
+ * boton de entregar: alEntregarPase(pase).
  */
-export default function BuscarCita({ version = 0, ocupado = false, alEntregar, alVer }) {
+export default function BuscarCita({ version = 0, ocupado = false, alEntregar, alEntregarPase, alVer }) {
   const { t, i18n } = useTranslation()
   const [texto, setTexto] = useState('')
   const [verLista, setVerLista] = useState(false)
@@ -161,6 +165,10 @@ export default function BuscarCita({ version = 0, ocupado = false, alEntregar, a
             )
           })}
         </ul>
+      )}
+
+      {buscando && encontrados === null && (
+        <PasesEncontrados alEntregar={hecho(alEntregarPase)} ocupado={ocupado} texto={texto} version={version} />
       )}
 
       {(buscando || verLista) && encontrados === null && (

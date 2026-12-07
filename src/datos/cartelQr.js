@@ -114,9 +114,18 @@ function redondeado(ctx, x, y, ancho, alto, radio) {
  * programa, el mensaje si hay, el QR con el logo y abajo la direccion
  * escrita, por si alguien no puede escanear. Con `recuadro` (su etiqueta),
  * abajo queda un cuadro en blanco para escribir a mano, como el codigo del
- * dia de la fila a pie. Devuelve el PNG.
+ * dia de la fila a pie. Con `valorRecuadro` ('4821') ya va escrito en el
+ * cuadro: el cartel de un solo dia (seccion 61). Devuelve el PNG.
  */
-export async function dibujarCartelQr({ url, mensaje = '', programa, iglesia, recuadro = '', documento = globalThis.document }) {
+export async function dibujarCartelQr({
+  url,
+  mensaje = '',
+  programa,
+  iglesia,
+  recuadro = '',
+  valorRecuadro = '',
+  documento = globalThis.document,
+}) {
   const qr = await dibujarQRConSello(url, { sello: 'logo', documento, ancho: 1024 })
 
   const lienzo = documento.createElement('canvas')
@@ -168,6 +177,16 @@ export async function dibujarCartelQr({ url, mensaje = '', programa, iglesia, re
     const x = 100 + anchoEtiqueta + 36
     redondeado(ctx, x, y + 26, ANCHO - 100 - x, ALTO_RECUADRO - 52, 18)
     ctx.textAlign = 'center'
+
+    //  El codigo ya escrito, grande y separado, para leerlo de lejos.
+    const valor = String(valorRecuadro ?? '').trim()
+    if (valor) {
+      ctx.fillStyle = AZUL
+      ctx.font = `700 92px ${TITULO}`
+      ctx.textBaseline = 'middle'
+      ctx.fillText(valor.split('').join(' '), x + (ANCHO - 100 - x) / 2, y + ALTO_RECUADRO / 2 + 4, ANCHO - 140 - x)
+      ctx.textBaseline = 'alphabetic'
+    }
   }
 
   ctx.fillStyle = NARANJA

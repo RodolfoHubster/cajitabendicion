@@ -19,6 +19,7 @@ import {
 import { aFechaLocal, ahoraSanDiego, formatearFechaHora, formatearHora } from '../datos/disponibilidad'
 import { EsqueletoLista } from './Esqueleto'
 import FilaAPieDelDia from './FilaAPieDelDia'
+import GuardarPlantilla from './GuardarPlantilla'
 import { filaDe } from '../datos/filas'
 import IncidenciaDelDia from './IncidenciaDelDia'
 import { hoyLocal } from '../datos/panel'
@@ -548,6 +549,11 @@ export default function DiaEntregaAdmin({ dia, abierta, alAlternar, alCambiar, s
               ocupado={ocupado}
             />
           )}
+
+          {/* Seccion 61: para crear otras fechas igual, con un toque. */}
+          <div className="py-4">
+            <GuardarPlantilla bloques={bloques} dia={dia} />
+          </div>
 
           {/* Solo sin registros. Con registros se cierra, no se borra:
               borrarla le quitaria la cita a alguien sin que se entere. */}

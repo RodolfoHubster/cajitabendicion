@@ -125,6 +125,26 @@ export async function buscarParaEscaneo(texto) {
 }
 
 /**
+ * Los pases vigentes que se parecen a lo escrito, por nombre o por su
+ * codigo CB (seccion 61): [{ codigo_corto, nombre, vip, preferente, nota,
+ * recibio_hoy }]. A lo mucho 10; con menos de 2 letras, ninguno. Antes, para
+ * entregarle a alguien con pase preferente habia que salirse a Pases.
+ */
+export async function pasesParaEscaneo(texto) {
+  if (String(texto ?? '').trim().length < 2) return []
+  return (await llamar('pases_para_escaneo', { p_texto: texto })) ?? []
+}
+
+/**
+ * Entrega un pase desde la busqueda, con su codigo CB. Por dentro es
+ * registrar_entrega(): VALIDO_PASE, YA_USADO, PASE_REVOCADO,
+ * NO_ES_DIA_DE_ENTREGA o NO_EXISTE.
+ */
+export async function registrarEntregaPasePorCodigo(codigo) {
+  return primeraFila(await llamar('registrar_entrega_pase_por_codigo', { p_codigo: codigo }))
+}
+
+/**
  * La gente de hoy de la fila de carros, para buscarla en el escaner sin
  * esperar: [{ nombre, codigo_corto, fecha, hora, estado, en_carro_de }].
  * Sin telefono ni direccion. Solo para quien escanea en carros (OTRA_FILA

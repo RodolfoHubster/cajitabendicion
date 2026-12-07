@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { aplicarPlantilla, fechaBase, plantillaDeDia } from './plantilla'
+import {
+  aplicarPlantilla,
+  datosDePlantilla,
+  fechaBase,
+  plantillaDeDia,
+  plantillaValida,
+  resumenPlantilla,
+} from './plantilla'
 
 //  2026-11-23 y 2026-11-30 son lunes; 2026-11-26 y 2026-12-03, jueves.
 const lunes = {
@@ -105,5 +112,51 @@ describe('el formulario de la fecha nueva', () => {
     const v = aplicarPlantilla(plantillaDeDia(lunes, bloques))
     expect(v.abreEn).toBe('')
     expect(v.aPie.abreEn).toBe('')
+  })
+})
+
+describe('las plantillas guardadas (seccion 61)', () => {
+  const guardada = datosDePlantilla(plantillaDeDia(lunes, bloques, { codigo: '4821', hasta: '15:00:00' }))
+
+  it('se guarda sin la fecha de donde salio, y se usa igual en otra', () => {
+    expect(guardada.fecha).toBeUndefined()
+    expect(guardada.filas).toBe('ambas')
+    expect(aplicarPlantilla(guardada, '2026-12-07')).toEqual(
+      aplicarPlantilla(plantillaDeDia(lunes, bloques, { codigo: '4821', hasta: '15:00:00' }), '2026-12-07'),
+    )
+  })
+
+  it('la de carros y a pie, la de solo carros y la de solo a pie se pueden usar', () => {
+    expect(plantillaValida(guardada)).toBe(true)
+    expect(plantillaValida(datosDePlantilla(plantillaDeDia(jueves, bloques.slice(0, 2))))).toBe(true)
+    expect(plantillaValida(datosDePlantilla(plantillaDeDia(lunes, bloques.slice(4))))).toBe(true)
+  })
+
+  it('una incompleta o de otra forma no se ofrece', () => {
+    expect(plantillaValida(null)).toBe(false)
+    expect(plantillaValida([])).toBe(false)
+    expect(plantillaValida({ ...guardada, filas: 'bici' })).toBe(false)
+    expect(plantillaValida({ ...guardada, horaInicio: '2 PM' })).toBe(false)
+    expect(plantillaValida({ ...guardada, capacidad: 'veinte' })).toBe(false)
+    expect(plantillaValida({ ...guardada, abreDiasAntes: -1 })).toBe(false)
+    expect(plantillaValida({ ...guardada, aPie: null })).toBe(false)
+    expect(plantillaValida({ ...guardada, aPie: { ...guardada.aPie, hora: '' } })).toBe(false)
+    expect(plantillaValida({ ...guardada, aPie: { ...guardada.aPie, codigo: 'si' } })).toBe(false)
+  })
+
+  it('el resumen: carros, cuando abre y la fila a pie con su codigo', () => {
+    expect(resumenPlantilla(guardada)).toEqual({
+      carros: { desde: '14:45', hasta: '18:30', porHorario: 25 },
+      abre: { dias: 3, hora: '12:00' },
+      aPie: { hora: '14:30', cupo: 150, codigo: true, hasta: '15:00' },
+    })
+  })
+
+  it('el resumen de solo a pie no habla de carros, y sin limite es cupo null', () => {
+    const soloAPie = datosDePlantilla(plantillaDeDia({ ...lunes, a_pie_capacidad: 100000 }, bloques.slice(4)))
+    const resumen = resumenPlantilla(soloAPie)
+    expect(resumen.carros).toBeNull()
+    expect(resumen.abre).toBeNull()
+    expect(resumen.aPie.cupo).toBeNull()
   })
 })

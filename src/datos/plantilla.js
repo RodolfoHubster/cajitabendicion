@@ -97,6 +97,68 @@ export function plantillaDeDia(dia, bloques = [], { codigo = null, hasta = null 
   }
 }
 
+// ------------------------------------------------------------
+//  Las plantillas guardadas (seccion 61, 4 de diciembre de 2026)
+// ------------------------------------------------------------
+//  Una fecha que ya existe se guarda con nombre y descripcion ("Lunes
+//  normal") y en "Nueva fecha" se usa con un toque. Se guarda lo mismo que
+//  copia "Copiar lo del ...", sin la fecha de donde salio.
+
+/** Lo que se guarda en la base: lo de plantillaDeDia, sin la fecha. */
+export function datosDePlantilla(plantilla) {
+  const datos = { ...plantilla }
+  delete datos.fecha
+  return datos
+}
+
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/
+const CUPO = /^\d{1,4}$/
+
+/**
+ * Si una plantilla guardada se puede usar: trae todo lo que pide
+ * aplicarPlantilla(). Una que no (de otra version, o armada a mano) no se
+ * ofrece, para no llenar el formulario a medias.
+ */
+export function plantillaValida(datos) {
+  if (!datos || typeof datos !== 'object' || Array.isArray(datos)) return false
+  if (!['carro', 'a_pie', 'ambas'].includes(datos.filas)) return false
+  if (![datos.horaInicio, datos.horaFin, datos.abreHora].every((hora) => HORA.test(String(hora ?? '')))) return false
+  if (!CUPO.test(String(datos.capacidad ?? ''))) return false
+  if (!Number.isInteger(datos.abreDiasAntes) || datos.abreDiasAntes < 0 || datos.abreDiasAntes > 60) return false
+
+  const p = datos.aPie
+  if (datos.filas !== 'carro' && !p) return false
+  if (p) {
+    if (typeof p !== 'object' || !HORA.test(String(p.hora ?? '')) || !CUPO.test(String(p.cupo ?? ''))) return false
+    if (typeof p.sinLimite !== 'boolean' || typeof p.codigo !== 'boolean') return false
+    if (p.minutosAntes !== null && p.minutosAntes !== undefined && !Number.isFinite(p.minutosAntes)) return false
+    if (p.hasta && !HORA.test(String(p.hasta))) return false
+  }
+  return true
+}
+
+/**
+ * Lo que trae una plantilla, para ensenarlo antes de usarla o de guardarla:
+ * { carros: { desde, hasta, porHorario } | null, abre: { dias, hora }
+ * | null, aPie: { hora, cupo | null, codigo, hasta } | null }. Las horas en
+ * 'HH:MM'; cupo null es sin limite.
+ */
+export function resumenPlantilla(datos) {
+  const conCarros = datos.filas !== 'a_pie'
+  const p = datos.filas !== 'carro' ? datos.aPie : null
+  return {
+    carros: conCarros
+      ? {
+          desde: datos.horaInicio,
+          hasta: datos.horaFin,
+          porHorario: Number(datos.capacidad),
+        }
+      : null,
+    abre: conCarros ? { dias: datos.abreDiasAntes, hora: datos.abreHora } : null,
+    aPie: p ? { hora: p.hora, cupo: p.sinLimite ? null : Number(p.cupo), codigo: p.codigo, hasta: p.hasta || '' } : null,
+  }
+}
+
 /**
  * Los valores del formulario para la fecha nueva. Sin fecha todavia, las
  * aperturas quedan vacias y se calculan al escogerla (con esta misma funcion).

@@ -31,15 +31,18 @@ import {
   registrarEntrega,
   registrarEntregaAutorizada,
   registrarEntregaAutorizadaPorCodigo,
+  registrarEntregaPasePorCodigo,
   registrarEntregaPorCodigo,
   verCita,
   verPase,
 } from '../../datos/escaneo'
+import { esCredencial, marcarAsistencia, textoDuracion } from '../../datos/voluntarios'
 import {
   anularTurno,
   elegirFila,
   empezarFilaAPie,
   entregarTurno,
+  horaDeMarca,
   miFilaDeHoy,
   saltarTurno,
   turnoAdelantado,
@@ -80,7 +83,16 @@ const COLORES_AYUDA = [
 //  no existe, no hubo senal, se cerro la sesion, otra falla, es el que se
 //  acaba de entregar, o su turno se anulo. Con todos, la camara sigue lista
 //  y la busqueda a la mano: no hay que tocar nada para seguir.
-const PREVIAS_ESPECIALES = ['NO_EXISTE', 'SIN_CONEXION', 'RECIEN_ENTREGADO', 'SIN_SESION', 'NO_SE_PUDO_REVISAR', 'TURNO_ANULADO']
+const PREVIAS_ESPECIALES = [
+  'NO_EXISTE',
+  'SIN_CONEXION',
+  'RECIEN_ENTREGADO',
+  'SIN_SESION',
+  'NO_SE_PUDO_REVISAR',
+  'TURNO_ANULADO',
+  //  Seccion 61: la credencial de un voluntario, ya con su entrada marcada.
+  'VOLUNTARIO',
+]
 
 // Respuestas de la autorizacion que NO terminan el tramite: se muestran en
 // el mismo formulario para que se pueda corregir el codigo.
@@ -173,6 +185,15 @@ export default function Escanear() {
   const llegoTarde =
     Boolean(previa) && !previaEspecial && !citaDeOtroDia && !previa.pase &&
     filaDe(previa) === 'a_pie' && Boolean(previa.saltado_en) && !previa.anulado
+
+  //  Seccion 61: quien atiende voluntarios marca su entrada aqui mismo al
+  //  escanear su credencial verde, sin irse a "Voluntarios". En una ref para
+  //  que el lector no reinicie la camara cuando lleguen los permisos.
+  const atiendeVoluntarios = esAdmin || permisos.includes('atender_voluntarios')
+  const atiendeRef = useRef(atiendeVoluntarios)
+  useEffect(() => {
+    atiendeRef.current = atiendeVoluntarios
+  }, [atiendeVoluntarios])
 
   //  El ultimo codigo entregado con la camara: { token, nombre, momento }.
   const ultimaEntrega = useRef(null)
@@ -368,6 +389,20 @@ export default function Escanear() {
       return
     }
 
+    //  La credencial verde de un voluntario (seccion 61): con "atiende
+    //  voluntarios", se marca su entrada de una vez. Sin el permiso, se dice
+    //  que es (mas abajo, como cualquier QR que no es de una cita).
+    if (esCredencial(token) && atiendeRef.current) {
+      try {
+        const asistencia = await marcarAsistencia({ token })
+        setPrevia({ resultado: 'VOLUNTARIO', token, asistencia })
+        avisoDelResultado(['ENTRADA', 'SALIDA'].includes(asistencia?.resultado) ? 'VALIDO' : asistencia?.resultado)
+      } catch (e) {
+        setPrevia({ resultado: previaPorError(e.message), token })
+      }
+      return
+    }
+
     try {
       const cita = await verCita(token)
       // No es una cita: puede ser un pase permanente, que no se quema.
@@ -430,6 +465,20 @@ export default function Escanear() {
     setError(null)
     try {
       mostrarResultado(await registrarEntregaPorCodigo(persona.codigo_corto), null)
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setOcupado(false)
+    }
+  }
+
+  //  Un pase encontrado en la busqueda (seccion 61): se entrega con su
+  //  codigo CB, por registrar_entrega() (una caja por pase por dia).
+  async function entregarPase(pase) {
+    setOcupado(true)
+    setError(null)
+    try {
+      mostrarResultado(await registrarEntregaPasePorCodigo(pase.codigo_corto), null, { vip: Boolean(pase.vip) })
     } catch (e) {
       setError(e.message)
     } finally {
@@ -506,13 +555,20 @@ export default function Escanear() {
         alAnular={anularPorTurno}
         alCambio={() => setVersionTurnos((n) => n + 1)}
         alEntregar={entregarPorTurno}
+        alEntregarPase={entregarPase}
         alRegresar={regresarTurno}
         ocupado={ocupado}
         puedeDeshacer={puedeDeshacer}
         version={versionTurnos}
       />
     ) : (
-      <BuscarCita alEntregar={entregarDeLista} alVer={elegirDeLista} ocupado={ocupado} version={versionTurnos} />
+      <BuscarCita
+        alEntregar={entregarDeLista}
+        alEntregarPase={entregarPase}
+        alVer={elegirDeLista}
+        ocupado={ocupado}
+        version={versionTurnos}
+      />
     )
 
   return (
@@ -986,6 +1042,38 @@ function AvisoEspecial({ previa, alReintentar, alEntrar }) {
             <span className="min-w-0">{t('escaneo.volverARevisar')}</span>
           </Boton>
         )}
+      </div>
+    )
+  }
+
+  //  Seccion 61: la credencial de un voluntario, con su entrada ya marcada.
+  if (r === 'VOLUNTARIO') {
+    const a = previa.asistencia ?? {}
+    const bien = a.resultado === 'ENTRADA' || a.resultado === 'SALIDA'
+    return (
+      <div
+        className={`rounded-xl border-2 p-4 text-principal ${bien ? 'border-puede-pasar bg-puede-pasar/10' : 'border-principal/30 bg-principal/5'}`}
+        role="status"
+      >
+        <p className="text-base font-semibold uppercase tracking-wide text-principal/70">{t('escaneo.voluntario.titulo')}</p>
+        <p className={`text-2xl font-bold ${bien ? 'text-puede-pasar' : ''}`}>
+          {t(`voluntarios.resultado.${a.resultado ?? 'NO_EXISTE'}`, { defaultValue: t('voluntarios.resultado.NO_EXISTE') })}
+        </p>
+        {a.nombre && <p className="mt-1 text-xl font-bold">{a.nombre}</p>}
+        <p className="mt-2 text-base text-principal/80">
+          {a.resultado === 'INACTIVO'
+            ? t('escaneo.voluntario.inactivo')
+            : a.salida_en
+              ? t('voluntarios.resultado.entroSalio', {
+                  entrada: horaDeMarca(a.entrada_en),
+                  salida: horaDeMarca(a.salida_en),
+                  duracion: textoDuracion(t, a.minutos),
+                })
+              : a.entrada_en
+                ? t('voluntarios.resultado.entro', { hora: horaDeMarca(a.entrada_en) })
+                : t('voluntarios.resultado.noEsCredencial')}
+        </p>
+        <p className="mt-2 text-base text-principal/80">{t('escaneo.voluntario.corregir')}</p>
       </div>
     )
   }

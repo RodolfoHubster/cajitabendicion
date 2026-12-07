@@ -1,25 +1,29 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LuChevronDown, LuCrown, LuQrCode, LuStar, LuTriangleAlert } from 'react-icons/lu'
-import { Link, useOutletContext } from 'react-router-dom'
+import { LuChevronDown, LuCrown, LuQrCode, LuStar, LuTriangleAlert, LuUserPlus } from 'react-icons/lu'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import AvisoMismoNombre from '../../componentes/AvisoMismoNombre'
 import Campo from '../../componentes/Campo'
 import DetallePersona from '../../componentes/DetallePersona'
 import Desplegable from '../../componentes/Desplegable'
 import { EsqueletoLista } from '../../componentes/Esqueleto'
 import Paginacion from '../../componentes/Paginacion'
+import RegistrosRecientes from '../../componentes/RegistrosRecientes'
 import { BORDE_ORO, FONDO_ORO } from '../../componentes/SelloVip'
 import Tarjeta from '../../componentes/Tarjeta'
 import VentanaPase from '../../componentes/VentanaPase'
 import { aFechaLocal } from '../../datos/disponibilidad'
 import { TAMANOS_PAGINA, paginar } from '../../datos/filtros'
-import { crearPase, marcarPaseVip } from '../../datos/pases'
+import { crearPase, marcarPaseVip, pasesConMismoNombre } from '../../datos/pases'
 import {
   agruparPersonas,
   alternarAbierto,
   buscarPersonas,
   codigoParaPase,
+  opcionesParaAgregar,
   sePuedeBuscar,
 } from '../../datos/personas'
+import AgregarPersona from './AgregarPersona'
 
 const BOTON_TEXTO =
   'min-h-12 rounded-xl px-3 text-base font-semibold underline underline-offset-4 transition hover:bg-principal/10'
@@ -33,12 +37,28 @@ const BOTON_TEXTO =
  * mismo nombre y el mismo telefono salen juntos (es la misma persona que se
  * registro varias semanas); el mismo nombre con otro telefono sale aparte,
  * con su ciudad, para no confundirlas.
+ *
+ * Seccion 61 (4 de diciembre de 2026): sin buscar nada se ven los registros
+ * recientes, y aqui se agrega a alguien ("Agregar persona": cita, pase o
+ * pase preferente), que antes era "Registrar persona" en el menu. Quien
+ * solo tiene la palomita de registrar ve solo "Agregar persona".
  */
 export default function Personas() {
   const { t, i18n } = useTranslation()
   const { rol, permisos = [] } = useOutletContext() ?? {}
   const esAdmin = rol === 'admin'
   const puedeDarPase = esAdmin || permisos.includes('dar_pases')
+  const puedeVer = esAdmin || permisos.includes('ver_personas')
+  const puedeAgregar = opcionesParaAgregar(rol, permisos).length > 0
+
+  //  /admin/registrar llega aqui con ?agregar=cita.
+  const [parametros, setParametros] = useSearchParams()
+  //  null cerrado; si no, con que opcion abre ('' = que escoja).
+  const [agregar, setAgregar] = useState(() =>
+    parametros.has('agregar') || !puedeVer ? (parametros.get('agregar') ?? '') : null,
+  )
+  //  Despues de agregar a alguien: que salga en los recientes.
+  const [nuevos, setNuevos] = useState(0)
 
   const [texto, setTexto] = useState('')
   // Lo que se busco y lo que llego: "buscando" se deduce de que no coincidan.
@@ -54,6 +74,8 @@ export default function Personas() {
   const [errorAccion, setErrorAccion] = useState(null)
   // El pase recien dado, en una ventana del panel (no en otra pagina).
   const [verPase, setVerPase] = useState(null)
+  //  { codigo, pases }: otros pases con el mismo nombre (seccion 61).
+  const [mismoNombre, setMismoNombre] = useState(null)
 
   // Las personas desplegadas, en el orden en que se abrieron (tres a lo
   // mucho), y en que pagina va la lista.
@@ -118,8 +140,18 @@ export default function Personas() {
         // Ya tiene pase: solo se le pone o se le quita lo VIP.
         await marcarPaseVip(codigo, accion === 'vip')
       } else {
+        //  Seccion 61: si otra persona con ese nombre ya tiene pase, primero
+        //  se ensena; el segundo toque lo da. Si no se pudo preguntar, se da.
+        if (mismoNombre?.codigo !== codigo) {
+          const iguales = await pasesConMismoNombre({ codigo }).catch(() => [])
+          if (iguales.length > 0) {
+            setMismoNombre({ codigo, pases: iguales })
+            return
+          }
+        }
         token = (await crearPase(codigo, null, { vip: accion === 'vip' && esAdmin }))?.token ?? null
       }
+      setMismoNombre(null)
 
       setAviso({ texto: t(`personas.listo.${accion}`, { nombre: grupo.nombre, codigo }), token })
       setConfirmando(null)
@@ -146,26 +178,66 @@ export default function Personas() {
       defaultValue: t(`panel.errores.${codigo}`, { defaultValue: t('panel.errores.ERROR_DESCONOCIDO') }),
     })
 
+  function cerrarAgregar() {
+    setAgregar(null)
+    if (parametros.has('agregar')) setParametros({}, { replace: true })
+  }
+
+  //  Pase dado desde "Agregar persona": se cierra y arriba sale el aviso con su QR.
+  function alDarPase({ codigo, token, vip, preferente }) {
+    setErrorAccion(null)
+    setAviso({
+      texto: preferente
+        ? t('pases.preferente.dado', { codigo })
+        : vip
+          ? t('pases.dadoVip', { codigo })
+          : t('pases.dado', { codigo }),
+      token,
+    })
+    setNuevos((n) => n + 1)
+    cerrarAgregar()
+    requestAnimationFrame(() => window.scrollTo?.({ top: 0, behavior: 'smooth' }))
+  }
+
   return (
     <div className="space-y-4">
       <Tarjeta>
-        <h1 className="mb-1 text-2xl font-bold">{t('personas.titulo')}</h1>
-        <p className="mb-4 text-base text-principal/70">{t('personas.ayuda')}</p>
+        <div className="mb-1 flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-2xl font-bold">{t('personas.titulo')}</h1>
+          {puedeAgregar && agregar === null && (
+            <button
+              className="inline-flex min-h-14 items-center gap-2 rounded-xl bg-marca px-4 text-base font-bold text-white shadow-sm transition hover:brightness-110"
+              onClick={() => {
+                setAviso(null)
+                setAgregar('')
+              }}
+              type="button"
+            >
+              <LuUserPlus aria-hidden="true" className="h-5 w-5 shrink-0" />
+              <span className="min-w-0">{t('personas.agregar.boton')}</span>
+            </button>
+          )}
+        </div>
+        {puedeVer && (
+          <>
+            <p className="mb-4 text-base text-principal/70">{t('personas.ayuda')}</p>
 
-        <Campo
-          autoComplete="off"
-          enterKeyHint="search"
-          etiqueta={t('personas.buscar')}
-          id="buscar-persona"
-          onChange={(e) => {
-            setTexto(e.target.value)
-            setPagina(1)
-            setAbiertos([])
-          }}
-          placeholder={t('personas.ejemplo')}
-          type="search"
-          value={texto}
-        />
+            <Campo
+              autoComplete="off"
+              enterKeyHint="search"
+              etiqueta={t('personas.buscar')}
+              id="buscar-persona"
+              onChange={(e) => {
+                setTexto(e.target.value)
+                setPagina(1)
+                setAbiertos([])
+              }}
+              placeholder={t('personas.ejemplo')}
+              type="search"
+              value={texto}
+            />
+          </>
+        )}
       </Tarjeta>
 
       {aviso && (
@@ -183,6 +255,18 @@ export default function Personas() {
           )}
         </div>
       )}
+
+      {agregar !== null && puedeAgregar && (
+        <AgregarPersona
+          alCerrar={puedeVer ? cerrarAgregar : undefined}
+          alDarPase={alDarPase}
+          alRegistrar={() => setNuevos((n) => n + 1)}
+          inicial={agregar || null}
+        />
+      )}
+
+      {/* Sin buscar nada: los que se acaban de registrar. */}
+      {puedeVer && !puedeBuscar && <RegistrosRecientes alAbrir={setFicha} recarga={nuevos} />}
 
       {error && (
         <p className="rounded-xl bg-ya-recibio/10 p-3 text-base text-ya-recibio" role="alert">
@@ -327,6 +411,11 @@ export default function Personas() {
                                 codigo: codigoParaPase(grupo),
                               })}
                             </p>
+                            {mismoNombre?.codigo === codigoParaPase(grupo) && (
+                              <div className="mt-2">
+                                <AvisoMismoNombre pases={mismoNombre.pases} />
+                              </div>
+                            )}
                             {errorAccion && (
                               <p className="mt-2 text-base font-semibold text-ya-recibio" role="alert">
                                 {mensajeError(errorAccion)}
@@ -340,7 +429,11 @@ export default function Personas() {
                                 type="button"
                               >
                                 {confirmando.accion === 'vip' && <LuCrown aria-hidden="true" className="h-5 w-5" />}
-                                {ocupado ? t('personas.guardando') : t('personas.si')}
+                                {ocupado
+                                  ? t('personas.guardando')
+                                  : mismoNombre?.codigo === codigoParaPase(grupo)
+                                    ? t('pases.mismoNombre.darIgual')
+                                    : t('personas.si')}
                               </button>
                               <button
                                 className="min-h-14 rounded-xl border border-principal px-5 text-base font-semibold text-principal"
@@ -348,6 +441,7 @@ export default function Personas() {
                                 onClick={() => {
                                   setConfirmando(null)
                                   setErrorAccion(null)
+                                  setMismoNombre(null)
                                 }}
                                 type="button"
                               >

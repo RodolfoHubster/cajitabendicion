@@ -229,6 +229,21 @@ pierde el turno), `saltar_turno()`, `fila_de_turnos()`
 (`saltado_en`), `buscar_personas()` (sin anónimos por nombre) y
 `reporte_por_dias()` (`cambios_a_pie`).
 
+## El panel, más a la mano (sección 61)
+
+| Objeto | Qué hace |
+|---|---|
+| `exigir_algun_permiso(claves)` | Como `exigir_permiso`, con cualquiera de varias palomitas. Solo la usan otras funciones. |
+| `permisos` `dar_pase_preferente` | Palomita nueva, apagada de arranque: solo el pase preferente, sin retirar pases ni renovar códigos. `crear_pase_preferente()` acepta esta o `dar_pases`. |
+| `pases_para_escaneo(texto)` | Admin o voluntario. Los pases vigentes que se parecen a lo escrito (código CB exacto primero, luego palabras del nombre), con su nota y si ya recibió hoy. Menos de 2 letras: nada. A lo mucho 10. |
+| `registrar_entrega_pase_por_codigo(codigo)` | Busca el token del pase y llama a `registrar_entrega()`: mismo candado, una caja por pase por día. `NO_EXISTE` si no tiene pase. |
+| `personas_recientes(limite)` | Palomita `ver_personas`. Los últimos registros (1–500, de arranque 200), sin anónimos: ciudad, su cita (la más reciente que no se canceló), `origen` (`sola`, `panel` o `pase`) y quién la registró. Índice `idx_personas_creado_en`. |
+| `pases.oculto_en`, `.oculto_por` | Un pase retirado que se "borró de la lista" pero ya había recibido cajas. `listar_pases()` ya no lo enseña; `crear_pase()` lo vuelve a enseñar si se le devuelve. |
+| `borrar_pase(codigo)` | Solo admin. Solo pases retirados: `BORRADO` si nunca recibió caja, `OCULTO` si sí. `PASE_NO_EXISTE`, `PASE_ACTIVO`. |
+| `pases_con_mismo_nombre(nombre, codigo)` | Palomita `dar_pases` o `dar_pase_preferente`. Los pases vigentes de **otra** persona con el mismo nombre (sin acentos ni mayúsculas), para avisar antes de dar uno. Con el código CB toma el nombre de esa persona. |
+| `plantillas_dia` | Las plantillas de Horarios: nombre (único sin importar mayúsculas), descripción y `datos` (lo de `plantillaDeDia()` en `src/datos/plantilla.js`). RLS sin políticas. |
+| `listar_plantillas_dia()`, `guardar_plantilla_dia(nombre, datos, descripcion)`, `borrar_plantilla_dia(id)` | Solo admin. Guardar con un nombre que ya existe la reemplaza. `NOMBRE_INVALIDO` (2–60), `DESCRIPCION_MUY_LARGA` (300), `DATOS_INVALIDOS`, `DEMASIADAS_PLANTILLAS` (30), `PLANTILLA_NO_EXISTE`. |
+
 ## Turno repetido y entrega de un pase a mano (sección 53)
 
 | Objeto | Qué hace |

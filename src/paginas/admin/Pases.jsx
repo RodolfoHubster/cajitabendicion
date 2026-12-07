@@ -1,11 +1,26 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaWheelchair } from 'react-icons/fa6'
-import { LuCrown, LuPackageCheck, LuPlus, LuRefreshCw, LuStar, LuTrash2, LuUserPlus } from 'react-icons/lu'
+import {
+  LuChevronDown,
+  LuCrown,
+  LuPackageCheck,
+  LuPlus,
+  LuQrCode,
+  LuRefreshCw,
+  LuRotateCcw,
+  LuStar,
+  LuTrash2,
+  LuUserPlus,
+} from 'react-icons/lu'
 import { Link, useOutletContext } from 'react-router-dom'
+import AvisoMismoNombre from '../../componentes/AvisoMismoNombre'
 import Boton from '../../componentes/Boton'
 import Campo from '../../componentes/Campo'
 import CasillaVip from '../../componentes/CasillaVip'
+import Desplegable from '../../componentes/Desplegable'
+import { EsqueletoLista } from '../../componentes/Esqueleto'
+import FormPasePreferente from '../../componentes/FormPasePreferente'
 import Paginacion from '../../componentes/Paginacion'
 import { BORDE_ORO, FONDO_ORO } from '../../componentes/SelloVip'
 import Tarjeta from '../../componentes/Tarjeta'
@@ -17,25 +32,25 @@ import { paginar } from '../../datos/filtros'
 import { hoyLocal } from '../../datos/panel'
 import {
   FILTROS_PASES,
+  borrarPase,
   buscarPases,
   contarPases,
   crearPase,
-  crearPasePreferente,
   diasParaMarcar,
   filtrarPases,
   listarPases,
   marcarEntregaPase,
   marcarPasePreferente,
   marcarPaseVip,
+  pasesConMismoNombre,
   renovarPase,
   revocarPase,
 } from '../../datos/pases'
-import { separarContacto, telefonoBonito } from '../../datos/voluntarios'
-import { EsqueletoLista } from '../../componentes/Esqueleto'
 import RegistrarPersona from './RegistrarPersona'
 
-const BOTON_TEXTO =
-  'min-h-10 whitespace-nowrap px-2 text-base font-semibold underline underline-offset-4'
+//  Los botones de "Opciones": grandes, para el dedo.
+const BOTON_OPCION =
+  'inline-flex min-h-12 items-center gap-2 rounded-xl border border-principal/30 bg-superficie px-3 text-base font-semibold text-principal transition hover:border-principal disabled:opacity-60'
 
 //  Seccion 53: cuantos se ven por pagina (de arranque, 10).
 const TAMANOS_PASES = [10, 25, 50, 100]
@@ -44,9 +59,9 @@ const TAMANOS_PASES = [10, 25, 50, 100]
  * Los pases permanentes: verlos, renovarles el codigo, quitarlos y
  * volver a darlos.
  *
- * Es el permiso mas delicado del sistema, por eso las dos acciones que
- * cambian algo preguntan antes: renovar deja sin servir el codigo que la
- * persona ya trae, y quitar le cierra la puerta.
+ * Es el permiso mas delicado del sistema, por eso las acciones que cambian
+ * algo preguntan antes: renovar deja sin servir el codigo que la persona ya
+ * trae, y quitar le cierra la puerta.
  *
  * Dar un pase pregunta primero "¿Ya tiene codigo CB?": si si, se escribe;
  * si no, se registra aqui mismo (los datos de Registrar persona, sin fecha
@@ -56,12 +71,21 @@ const TAMANOS_PASES = [10, 25, 50, 100]
  * Seccion 53: filtros (comunes, VIP, preferentes, quitados), 10 por pagina
  * de arranque, y el administrador marca a mano la caja de un pase que no se
  * escaneo, escogiendo el dia de entrega.
+ *
+ * Seccion 61 (4 de diciembre de 2026): cada pase en un renglon limpio
+ * (nombre, VIP o preferente, codigo y cajas) y todo lo demas en
+ * "Opciones", con sus preguntas ahi mismo. De los quitados, el
+ * administrador los puede "Borrar de la lista". Antes de dar un pase se
+ * avisa si otra persona con el mismo nombre ya tiene uno. Quien solo tiene
+ * la palomita de pases preferentes ve solo ese formulario.
  */
 export default function Pases() {
   const { t, i18n } = useTranslation()
   //  Lo VIP solo lo pone o lo quita el administrador (la base lo revisa).
   const { rol, permisos = [] } = useOutletContext() ?? {}
   const esAdmin = rol === 'admin'
+  //  Sin "dar pases", solo el pase preferente (seccion 61).
+  const puedeDarPases = esAdmin || permisos.includes('dar_pases')
   //  Quien no sabe el codigo CB lo busca por nombre en Personas.
   const puedeBuscarPersonas = esAdmin || permisos.includes('ver_personas')
   //  Registrarla aqui mismo pide la palomita de registrar personas.
@@ -73,11 +97,17 @@ export default function Pases() {
   //  Dar un pase a alguien que ya esta registrado, por su codigo CB.
   const [nuevo, setNuevo] = useState({ codigo: '', motivo: '', vip: false })
   const [intentoNuevo, setIntentoNuevo] = useState(false)
+  //  { codigo, pases }: otros pases con el mismo nombre (seccion 61).
+  const [mismoNombre, setMismoNombre] = useState(null)
 
   const [pases, setPases] = useState(null)
+  //  Arriba: lo de la lista y lo de dar un pase. errorFila: dentro de Opciones.
   const [error, setError] = useState(null)
+  const [errorFila, setErrorFila] = useState(null)
   const [busqueda, setBusqueda] = useState('')
 
+  //  El codigo CB con las Opciones abiertas (uno a la vez).
+  const [abierto, setAbierto] = useState(null)
   // El codigo CB sobre el que se esta preguntando algo, y que se pregunta.
   const [confirmando, setConfirmando] = useState(null)
   const [motivo, setMotivo] = useState('')
@@ -85,9 +115,8 @@ export default function Pases() {
   const [aviso, setAviso] = useState(null)
   // El QR se ve en una ventana del panel, no en otra pagina.
   const [verPase, setVerPase] = useState(null)
-  //  El pase preferente (seccion 50): null cerrado, o lo que se va escribiendo.
-  const [preferente, setPreferente] = useState(null)
-  const [intentoPreferente, setIntentoPreferente] = useState(false)
+  //  El formulario del pase preferente (seccion 50), abierto o no.
+  const [preferenteAbierto, setPreferenteAbierto] = useState(() => !puedeDarPases)
   //  { codigo, nota } mientras se escribe la nota de un pase de la lista.
   const [notaDe, setNotaDe] = useState(null)
   //  Seccion 53.
@@ -103,6 +132,8 @@ export default function Pases() {
   const [recarga, setRecarga] = useState(0)
 
   useEffect(() => {
+    //  La lista pide "dar pases": con solo preferentes ni se pregunta.
+    if (!puedeDarPases) return undefined
     let vigente = true
 
     listarPases()
@@ -118,7 +149,7 @@ export default function Pases() {
     return () => {
       vigente = false
     }
-  }, [recarga])
+  }, [recarga, puedeDarPases])
 
   const fecha = (dia) =>
     dia
@@ -127,40 +158,73 @@ export default function Pases() {
         )
       : '—'
 
+  const mensajeError = (codigo) => t(`citas.errores.${codigo}`, { defaultValue: t('citas.errores.ERROR_DESCONOCIDO') })
+
+  //  El aviso sale arriba de la lista: que se vea sin buscarlo.
+  function avisar(nuevoAviso) {
+    setAviso(nuevoAviso)
+    requestAnimationFrame(() =>
+      document.getElementById('aviso-pases')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }),
+    )
+  }
+
+  function cerrarPreguntas() {
+    setConfirmando(null)
+    setNotaDe(null)
+    setEntregaDe(null)
+    setErrorFila(null)
+  }
+
+  function alternar(codigo) {
+    setAbierto((actual) => (actual === codigo ? null : codigo))
+    cerrarPreguntas()
+  }
+
+  //  Despues de cambiar algo de un pase: se cierran sus Opciones y sale el aviso.
+  function listo(nuevoAviso) {
+    cerrarPreguntas()
+    setAbierto(null)
+    avisar(nuevoAviso)
+    setRecarga((n) => n + 1)
+  }
+
   function preguntar(codigo, accion) {
+    cerrarPreguntas()
     setConfirmando({ codigo, accion })
     setMotivo('')
-    setError(null)
     setAviso(null)
   }
 
   async function confirmar() {
     const { codigo, accion } = confirmando
     setOcupado(true)
-    setError(null)
+    setErrorFila(null)
 
     try {
       if (accion === 'renovar') {
         const pase = await renovarPase(codigo)
-        setAviso({ codigo, texto: t('pases.renovado'), token: pase?.token })
+        listo({ codigo, texto: t('pases.renovado'), token: pase?.token })
       } else if (accion === 'revocar') {
         await revocarPase(codigo, motivo)
-        setAviso({ codigo, texto: t('pases.quitado') })
+        listo({ codigo, texto: t('pases.quitado') })
+      } else if (accion === 'borrar') {
+        //  Si ya recibio cajas solo se esconde: sus cajas siguen en los reportes.
+        const resultado = await borrarPase(codigo)
+        listo({ codigo, texto: t(resultado === 'OCULTO' ? 'pases.borrar.oculto' : 'pases.borrar.borrado', { codigo }) })
       } else {
         const pase = await crearPase(codigo, motivo)
-        setAviso({ codigo, texto: t('pases.devuelto'), token: pase?.token })
+        listo({ codigo, texto: t('pases.devuelto'), token: pase?.token })
       }
-
-      setConfirmando(null)
-      setRecarga((n) => n + 1)
     } catch (e) {
-      setError(e.message)
+      setErrorFila(e.message)
     } finally {
       setOcupado(false)
     }
   }
 
   const codigoValido = pareceCodigoCorto(nuevo.codigo)
+  const codigoNuevo = codigoValido ? normalizarCodigoCorto(nuevo.codigo) : null
+  const avisadoNombre = mismoNombre && mismoNombre.codigo === codigoNuevo ? mismoNombre.pases : null
 
   async function darPase(evento) {
     evento.preventDefault()
@@ -169,17 +233,28 @@ export default function Pases() {
     setAviso(null)
     if (!codigoValido) return
 
-    const codigo = normalizarCodigoCorto(nuevo.codigo)
+    const codigo = codigoNuevo
     setOcupado(true)
     try {
+      //  Seccion 61: si otra persona con ese nombre ya tiene pase, primero
+      //  se ensena; el segundo toque lo da. Si no se pudo preguntar, se da.
+      if (!avisadoNombre) {
+        const iguales = await pasesConMismoNombre({ codigo }).catch(() => [])
+        if (iguales.length > 0) {
+          setMismoNombre({ codigo, pases: iguales })
+          return
+        }
+      }
+
       const pase = await crearPase(codigo, nuevo.motivo, { vip: esAdmin && nuevo.vip })
-      setAviso({
+      avisar({
         codigo,
         texto: nuevo.vip && esAdmin ? t('pases.dadoVip', { codigo }) : t('pases.dado', { codigo }),
         token: pase?.token,
       })
       setNuevo({ codigo: '', motivo: '', vip: false })
       setIntentoNuevo(false)
+      setMismoNombre(null)
       setRecarga((n) => n + 1)
     } catch (e) {
       setError(e.message)
@@ -191,7 +266,7 @@ export default function Pases() {
   //  Se registro aqui mismo y ya tiene su pase.
   function alRegistrarConPase({ codigo, token, vip }) {
     setError(null)
-    setAviso({
+    avisar({
       codigo,
       texto: vip ? t('pases.dadoVip', { codigo }) : t('pases.dado', { codigo }),
       token,
@@ -200,42 +275,28 @@ export default function Pases() {
     setRecarga((n) => n + 1)
   }
 
-  async function cambiarVip(pase) {
+  function alDarPreferente(pase) {
     setError(null)
-    setAviso(null)
-    try {
-      await marcarPaseVip(pase.codigo_corto, !pase.vip)
-      setAviso({ codigo: pase.codigo_corto, texto: t(pase.vip ? 'pases.vipQuitado' : 'pases.vipPuesto', { codigo: pase.codigo_corto }) })
-      setRecarga((n) => n + 1)
-    } catch (e) {
-      setError(e.message)
-    }
+    setPreferenteAbierto(!puedeDarPases)
+    avisar({
+      codigo: pase.codigo_corto,
+      texto: t('pases.preferente.dado', { codigo: pase.codigo_corto }),
+      token: pase.token,
+    })
+    setRecarga((n) => n + 1)
   }
 
-  //  Seccion 50: el telefono es opcional, pero si se escribe tiene que estar completo.
-  const telefonoPreferente = separarContacto(preferente?.telefono ?? '')
-  const telefonoMal =
-    Boolean(preferente?.telefono.trim()) && (!telefonoPreferente.telefono || Boolean(telefonoPreferente.correo))
-  const nombreMal = (preferente?.nombre.trim().length ?? 0) < 2
-
-  async function darPreferente(evento) {
-    evento.preventDefault()
-    setIntentoPreferente(true)
-    setError(null)
-    setAviso(null)
-    if (nombreMal || telefonoMal) return
+  async function cambiarVip(pase) {
+    setErrorFila(null)
     setOcupado(true)
     try {
-      const pase = await crearPasePreferente(preferente.nombre, {
-        telefono: telefonoPreferente.telefono,
-        nota: preferente.nota,
+      await marcarPaseVip(pase.codigo_corto, !pase.vip)
+      listo({
+        codigo: pase.codigo_corto,
+        texto: t(pase.vip ? 'pases.vipQuitado' : 'pases.vipPuesto', { codigo: pase.codigo_corto }),
       })
-      setAviso({ codigo: pase.codigo_corto, texto: t('pases.preferente.dado', { codigo: pase.codigo_corto }), token: pase.token })
-      setPreferente(null)
-      setIntentoPreferente(false)
-      setRecarga((n) => n + 1)
     } catch (e) {
-      setError(e.message)
+      setErrorFila(e.message)
     } finally {
       setOcupado(false)
     }
@@ -243,16 +304,13 @@ export default function Pases() {
 
   //  Volverlo preferente (con su nota) o quitarselo.
   async function guardarPreferente(codigo, hacer, nota = null) {
-    setError(null)
-    setAviso(null)
+    setErrorFila(null)
     setOcupado(true)
     try {
       await marcarPasePreferente(codigo, hacer, nota)
-      setAviso({ codigo, texto: t(hacer ? 'pases.preferente.puesto' : 'pases.preferente.quitado', { codigo }) })
-      setNotaDe(null)
-      setRecarga((n) => n + 1)
+      listo({ codigo, texto: t(hacer ? 'pases.preferente.puesto' : 'pases.preferente.quitado', { codigo }) })
     } catch (e) {
-      setError(e.message)
+      setErrorFila(e.message)
     } finally {
       setOcupado(false)
     }
@@ -260,38 +318,32 @@ export default function Pases() {
 
   //  La caja de un pase que no se escaneo (seccion 53): los dias se piden al abrir.
   async function abrirEntrega(pase) {
-    setError(null)
+    cerrarPreguntas()
     setAviso(null)
-    setConfirmando(null)
-    setNotaDe(null)
     let lista = dias
     if (!lista) {
       try {
         lista = diasParaMarcar(await fechasDeEntrega(), hoy)
         setDias(lista)
       } catch (e) {
-        setError(e.message)
+        setErrorFila(e.message)
         return
       }
     }
     setEntregaDe({ codigo: pase.codigo_corto, nombre: pase.nombre, fecha: lista[0] ?? '', fila: 'carro', motivo: '' })
-    //  El panel sale abajo de la tabla: que se vea sin buscarlo.
-    requestAnimationFrame(() => document.getElementById('entrega-pase')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }))
   }
 
   async function marcarEntrega() {
     setOcupado(true)
-    setError(null)
+    setErrorFila(null)
     try {
       await marcarEntregaPase(entregaDe.codigo, entregaDe)
-      setAviso({
+      listo({
         codigo: entregaDe.codigo,
         texto: t('pases.entrega.lista', { nombre: entregaDe.nombre, dia: fecha(entregaDe.fecha) }),
       })
-      setEntregaDe(null)
-      setRecarga((n) => n + 1)
     } catch (e) {
-      setError(e.message)
+      setErrorFila(e.message)
     } finally {
       setOcupado(false)
     }
@@ -305,94 +357,244 @@ export default function Pases() {
   const vips = (pases ?? []).filter((pase) => pase.activo && pase.vip).length
   const preferentes = (pases ?? []).filter((pase) => pase.activo && pase.preferente).length
 
+  //  ¿Renovar, quitar, devolver o borrar? Dentro de las Opciones de ese pase.
+  const preguntaConfirmar = () => (
+    <div
+      aria-labelledby="pregunta-pase"
+      className="aparecer rounded-xl border border-principal/25 bg-superficie p-4"
+      role="alertdialog"
+    >
+      <p className="flex items-start gap-2 text-base font-semibold text-principal" id="pregunta-pase">
+        {confirmando.accion === 'renovar' ? (
+          <LuRefreshCw aria-hidden="true" className="mt-1 h-5 w-5 shrink-0" />
+        ) : confirmando.accion === 'devolver' ? (
+          <LuRotateCcw aria-hidden="true" className="mt-1 h-5 w-5 shrink-0" />
+        ) : (
+          <LuTrash2 aria-hidden="true" className="mt-1 h-5 w-5 shrink-0" />
+        )}
+        <span className="min-w-0">{t(`pases.pregunta.${confirmando.accion}`, { codigo: confirmando.codigo })}</span>
+      </p>
+
+      {(confirmando.accion === 'revocar' || confirmando.accion === 'devolver') && (
+        <div className="mt-3">
+          <Campo
+            etiqueta={t('pases.motivo')}
+            id="motivo-pase"
+            onChange={(e) => setMotivo(e.target.value)}
+            type="text"
+            value={motivo}
+          />
+        </div>
+      )}
+
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <Boton disabled={ocupado} onClick={confirmar}>
+          {ocupado ? t('pases.guardando') : t(`pases.si.${confirmando.accion}`)}
+        </Boton>
+        <Boton onClick={() => setConfirmando(null)} variant="secondary">
+          {t('pases.no')}
+        </Boton>
+      </div>
+    </div>
+  )
+
+  //  La caja de un pase que no se escaneo (seccion 53).
+  const preguntaEntrega = () => (
+    <div
+      aria-labelledby="entrega-pase"
+      className="aparecer space-y-3 rounded-xl border-2 border-accion bg-accion/10 p-4"
+      role="dialog"
+    >
+      <p className="flex items-center gap-2 text-base font-semibold text-principal" id="entrega-pase">
+        <LuPackageCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-accion" />
+        <span className="min-w-0">{t('pases.entrega.titulo', { nombre: entregaDe.nombre, codigo: entregaDe.codigo })}</span>
+      </p>
+      <p className="text-base text-principal/80">{t('pases.entrega.ayuda')}</p>
+      {dias && dias.length === 0 ? (
+        <p className="text-base font-semibold text-ya-recibio">{t('pases.entrega.sinDias')}</p>
+      ) : (
+        <label className="flex flex-col gap-1 text-base font-semibold text-principal" htmlFor="entrega-dia">
+          {t('pases.entrega.dia')}
+          <select
+            className="min-h-14 rounded-xl border border-principal/25 bg-superficie px-3 text-base text-principal outline-none focus:border-principal"
+            id="entrega-dia"
+            onChange={(e) => setEntregaDe({ ...entregaDe, fecha: e.target.value })}
+            value={entregaDe.fecha}
+          >
+            {(dias ?? []).map((dia) => (
+              <option key={dia} value={dia}>
+                {dia === hoy ? t('pases.entrega.hoyEs', { dia: fecha(dia) }) : fecha(dia)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <fieldset>
+        <legend className="mb-1 text-base font-semibold text-principal">{t('pases.entrega.fila')}</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {['carro', 'a_pie'].map((valor) => (
+            <label
+              className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 ${
+                entregaDe.fila === valor ? 'border-2 border-principal bg-superficie' : 'border-principal/25 bg-superficie'
+              }`}
+              key={valor}
+            >
+              <input
+                checked={entregaDe.fila === valor}
+                className="h-5 w-5 shrink-0 accent-principal"
+                name="entrega-fila"
+                onChange={() => setEntregaDe({ ...entregaDe, fila: valor })}
+                type="radio"
+                value={valor}
+              />
+              <span className="text-base font-semibold text-principal">{t(`pases.entrega.filas.${valor}`)}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Campo
+        etiqueta={t('pases.entrega.motivo')}
+        id="entrega-motivo"
+        maxLength={200}
+        onChange={(e) => setEntregaDe({ ...entregaDe, motivo: e.target.value })}
+        placeholder={t('pases.entrega.motivoEjemplo')}
+        value={entregaDe.motivo}
+      />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Boton disabled={ocupado || !entregaDe.fecha} onClick={marcarEntrega}>
+          {ocupado ? t('pases.guardando') : t('pases.entrega.si')}
+        </Boton>
+        <Boton onClick={() => setEntregaDe(null)} variant="secondary">
+          {t('pases.no')}
+        </Boton>
+      </div>
+    </div>
+  )
+
+  //  Volverlo preferente, o cambiar su nota (seccion 50).
+  const preguntaNota = () => (
+    <div
+      aria-labelledby="nota-pase"
+      className="aparecer space-y-3 rounded-xl border border-principal/25 bg-superficie p-4"
+      role="dialog"
+    >
+      <p className="flex items-center gap-2 text-base font-semibold text-principal" id="nota-pase">
+        <FaWheelchair aria-hidden="true" className="h-5 w-5 shrink-0" />
+        <span className="min-w-0">{t('pases.preferente.notaDe', { codigo: notaDe.codigo })}</span>
+      </p>
+      <Campo
+        etiqueta={t('pases.preferente.nota')}
+        id="nota-de-pase"
+        maxLength={200}
+        onChange={(e) => setNotaDe({ ...notaDe, nota: e.target.value })}
+        placeholder={t('pases.preferente.notaEjemplo')}
+        value={notaDe.nota}
+      />
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Boton disabled={ocupado} onClick={() => guardarPreferente(notaDe.codigo, true, notaDe.nota)}>
+          {ocupado ? t('pases.guardando') : t('pases.preferente.guardar')}
+        </Boton>
+        <Boton onClick={() => setNotaDe(null)} variant="secondary">
+          {t('pases.no')}
+        </Boton>
+      </div>
+    </div>
+  )
+
   return (
     <Tarjeta>
       <h1 className="mb-1 flex items-center gap-2 text-2xl font-bold">
         <LuStar aria-hidden="true" className="h-6 w-6 text-accion" />
         <span className="min-w-0">{t('pases.titulo')}</span>
       </h1>
-      <p className="mb-4 text-base text-principal/70">{t('pases.ayuda')}</p>
+      {puedeDarPases && <p className="mb-4 text-base text-principal/70">{t('pases.ayuda')}</p>}
 
       {/* Dar el pase: con su codigo CB, o registrandola aqui mismo. */}
-      <section className="mb-6 space-y-3 rounded-2xl border border-principal/20 p-4">
-        <h2 className="text-lg font-bold text-principal">{t('pases.dar')}</h2>
+      {puedeDarPases && (
+        <section className="mb-6 space-y-3 rounded-2xl border border-principal/20 p-4">
+          <h2 className="text-lg font-bold text-principal">{t('pases.dar')}</h2>
 
-        {puedeRegistrar && (
-          <fieldset>
-            <legend className="mb-2 text-base font-semibold text-principal">{t('pases.tieneCodigo')}</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {['si', 'no'].map((valor) => (
-                <label
-                  className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 ${
-                    tieneCodigo === valor ? 'border-2 border-principal bg-principal/5' : 'border-principal/25'
-                  }`}
-                  key={valor}
-                >
-                  <input
-                    checked={tieneCodigo === valor}
-                    className="h-5 w-5 shrink-0 accent-principal"
-                    name="tiene-codigo"
-                    onChange={() => setTieneCodigo(valor)}
-                    type="radio"
-                    value={valor}
-                  />
-                  <span className="text-base font-semibold text-principal">{t(`pases.tieneCodigoOpciones.${valor}`)}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
+          {puedeRegistrar && (
+            <fieldset>
+              <legend className="mb-2 text-base font-semibold text-principal">{t('pases.tieneCodigo')}</legend>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {['si', 'no'].map((valor) => (
+                  <label
+                    className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 ${
+                      tieneCodigo === valor ? 'border-2 border-principal bg-principal/5' : 'border-principal/25'
+                    }`}
+                    key={valor}
+                  >
+                    <input
+                      checked={tieneCodigo === valor}
+                      className="h-5 w-5 shrink-0 accent-principal"
+                      name="tiene-codigo"
+                      onChange={() => setTieneCodigo(valor)}
+                      type="radio"
+                      value={valor}
+                    />
+                    <span className="text-base font-semibold text-principal">{t(`pases.tieneCodigoOpciones.${valor}`)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
-        {camino === 'no' && (
-          <div className="aparecer rounded-xl bg-principal/5 p-3">
-            <p className="mb-3 flex items-center gap-2 text-base font-semibold text-principal">
-              <LuUserPlus aria-hidden="true" className="h-5 w-5 text-accion" />
-              <span className="min-w-0">{t('pases.registrarAqui')}</span>
-            </p>
-            <RegistrarPersona alTerminar={alRegistrarConPase} modo="pase" />
-          </div>
-        )}
-
-        {camino === 'si' && (
-          <form className="aparecer space-y-3" noValidate onSubmit={darPase}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Campo
-                autoCapitalize="characters"
-                error={intentoNuevo && !codigoValido ? t('pases.faltaCodigo') : undefined}
-                etiqueta={t('pases.codigoPersona')}
-                id="pase-codigo"
-                onChange={(e) => setNuevo({ ...nuevo, codigo: e.target.value })}
-                placeholder="CB-4871"
-                value={nuevo.codigo}
-              />
-              <Campo
-                etiqueta={t('pases.motivoOpcional')}
-                id="pase-motivo"
-                onChange={(e) => setNuevo({ ...nuevo, motivo: e.target.value })}
-                value={nuevo.motivo}
-              />
-            </div>
-
-            {puedeBuscarPersonas && (
-              <p className="text-base">
-                <Link className="font-semibold text-principal underline underline-offset-4" to="/admin/personas">
-                  {t('pases.buscarEnPersonas')}
-                </Link>
+          {camino === 'no' && (
+            <div className="aparecer rounded-xl bg-principal/5 p-3">
+              <p className="mb-3 flex items-center gap-2 text-base font-semibold text-principal">
+                <LuUserPlus aria-hidden="true" className="h-5 w-5 text-accion" />
+                <span className="min-w-0">{t('pases.registrarAqui')}</span>
               </p>
-            )}
+              <RegistrarPersona alTerminar={alRegistrarConPase} modo="pase" />
+            </div>
+          )}
 
-            {/* Lo VIP, enmarcado en dorado para que no pase desapercibido. */}
-            {esAdmin && (
-              <CasillaVip alCambiar={(vip) => setNuevo({ ...nuevo, vip })} id="pase-vip" marcada={nuevo.vip} />
-            )}
+          {camino === 'si' && (
+            <form className="aparecer space-y-3" noValidate onSubmit={darPase}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Campo
+                  autoCapitalize="characters"
+                  error={intentoNuevo && !codigoValido ? t('pases.faltaCodigo') : undefined}
+                  etiqueta={t('pases.codigoPersona')}
+                  id="pase-codigo"
+                  onChange={(e) => setNuevo({ ...nuevo, codigo: e.target.value })}
+                  placeholder="CB-4871"
+                  value={nuevo.codigo}
+                />
+                <Campo
+                  etiqueta={t('pases.motivoOpcional')}
+                  id="pase-motivo"
+                  onChange={(e) => setNuevo({ ...nuevo, motivo: e.target.value })}
+                  value={nuevo.motivo}
+                />
+              </div>
 
-            <Boton className="sm:w-auto sm:px-6" disabled={ocupado} type="submit">
-              <LuPlus aria-hidden="true" className="h-5 w-5" />
-              <span className="min-w-0">{ocupado ? t('pases.guardando') : t('pases.darBoton')}</span>
-            </Boton>
-          </form>
-        )}
-      </section>
+              {puedeBuscarPersonas && (
+                <p className="text-base">
+                  <Link className="font-semibold text-principal underline underline-offset-4" to="/admin/personas">
+                    {t('pases.buscarEnPersonas')}
+                  </Link>
+                </p>
+              )}
+
+              {/* Lo VIP, enmarcado en dorado para que no pase desapercibido. */}
+              {esAdmin && (
+                <CasillaVip alCambiar={(vip) => setNuevo({ ...nuevo, vip })} id="pase-vip" marcada={nuevo.vip} />
+              )}
+
+              <AvisoMismoNombre pases={avisadoNombre} />
+
+              <Boton className="sm:w-auto sm:px-6" disabled={ocupado} type="submit">
+                <LuPlus aria-hidden="true" className="h-5 w-5" />
+                <span className="min-w-0">
+                  {ocupado ? t('pases.guardando') : avisadoNombre ? t('pases.mismoNombre.darIgual') : t('pases.darBoton')}
+                </span>
+              </Boton>
+            </form>
+          )}
+        </section>
+      )}
 
       {/* Seccion 50: tercera edad o movilidad reducida. Solo su nombre y una
           nota para reconocerla; pasa sin fila y se revisa al escanear. */}
@@ -403,76 +605,28 @@ export default function Pases() {
         </h2>
         <p className="text-base text-principal/80">{t('pases.preferente.ayuda')}</p>
 
-        {preferente === null ? (
+        {preferenteAbierto ? (
+          <FormPasePreferente alCancelar={() => setPreferenteAbierto(false)} alTerminar={alDarPreferente} />
+        ) : (
           <button
             className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-principal/30 bg-superficie px-4 text-base font-semibold text-principal"
-            onClick={() => {
-              setIntentoPreferente(false)
-              setPreferente({ nombre: '', telefono: '', nota: '' })
-            }}
+            onClick={() => setPreferenteAbierto(true)}
             type="button"
           >
             <LuPlus aria-hidden="true" className="h-5 w-5 text-accion" />
             <span className="min-w-0">{t('pases.preferente.abrir')}</span>
           </button>
-        ) : (
-          <form className="aparecer space-y-3" noValidate onSubmit={darPreferente}>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Campo
-                autoComplete="off"
-                error={intentoPreferente && nombreMal ? t('pases.preferente.faltaNombre') : undefined}
-                etiqueta={t('pases.preferente.nombre')}
-                id="preferente-nombre"
-                maxLength={80}
-                onChange={(e) => setPreferente({ ...preferente, nombre: e.target.value })}
-                value={preferente.nombre}
-              />
-              <Campo
-                autoComplete="off"
-                error={telefonoMal ? t('pases.preferente.telefonoMal') : undefined}
-                etiqueta={t('pases.preferente.telefono')}
-                id="preferente-telefono"
-                inputMode="tel"
-                onChange={(e) => setPreferente({ ...preferente, telefono: e.target.value })}
-                placeholder="619 555 0101"
-                value={preferente.telefono}
-              />
-            </div>
-            {telefonoPreferente.telefono && !telefonoMal && (
-              <p className="text-base font-semibold text-puede-pasar">
-                {t('voluntarios.contacto.whatsapp', { telefono: telefonoBonito(telefonoPreferente.telefono) })}
-              </p>
-            )}
-            <Campo
-              autoComplete="off"
-              etiqueta={t('pases.preferente.nota')}
-              id="preferente-nota"
-              maxLength={200}
-              onChange={(e) => setPreferente({ ...preferente, nota: e.target.value })}
-              placeholder={t('pases.preferente.notaEjemplo')}
-              value={preferente.nota}
-            />
-            <div className="flex flex-wrap gap-2">
-              <Boton className="sm:w-auto sm:px-6" disabled={ocupado} type="submit">
-                <FaWheelchair aria-hidden="true" className="h-5 w-5" />
-                <span className="min-w-0">{ocupado ? t('pases.guardando') : t('pases.preferente.boton')}</span>
-              </Boton>
-              <Boton className="sm:w-auto sm:px-6" onClick={() => setPreferente(null)} type="button" variant="secondary">
-                {t('pases.no')}
-              </Boton>
-            </div>
-          </form>
         )}
       </section>
 
       {error && (
         <p className="mb-4 rounded-xl bg-ya-recibio/10 p-3 text-base text-ya-recibio" role="alert">
-          {t(`citas.errores.${error}`, { defaultValue: t('citas.errores.ERROR_DESCONOCIDO') })}
+          {mensajeError(error)}
         </p>
       )}
 
       {aviso && (
-        <div className="mb-4 rounded-xl bg-puede-pasar/10 p-3 text-base text-principal" role="status">
+        <div className="mb-4 scroll-mt-24 rounded-xl bg-puede-pasar/10 p-3 text-base text-principal" id="aviso-pases" role="status">
           <p className="font-semibold">{aviso.texto}</p>
           {aviso.token && (
             <button
@@ -486,7 +640,7 @@ export default function Pases() {
         </div>
       )}
 
-      {pases === null ? (
+      {!puedeDarPases ? null : pases === null ? (
         <EsqueletoLista texto={t('pases.cargando')} />
       ) : pases.length === 0 ? (
         <p className="text-base">{t('pases.sinPases')}</p>
@@ -500,6 +654,7 @@ export default function Pases() {
               onChange={(e) => {
                 setBusqueda(e.target.value)
                 setPagina(1)
+                setAbierto(null)
               }}
               placeholder={t('filtros.buscarEjemplo')}
               type="search"
@@ -521,6 +676,7 @@ export default function Pases() {
                   onClick={() => {
                     setFiltro(clave)
                     setPagina(1)
+                    setAbierto(null)
                   }}
                   type="button"
                 >
@@ -532,152 +688,204 @@ export default function Pases() {
             })}
           </div>
 
-          <p className="mb-3 text-base text-principal/70">
+          <p className="mb-1 text-base text-principal/70">
             {t('pases.activos', { count: activos })}
             {vips > 0 && ` · ${t('pases.vips', { count: vips })}`}
             {preferentes > 0 && ` · ${t('pases.preferente.cuantos', { count: preferentes })}`}
           </p>
 
-          <div className="relative overflow-x-auto">
-            <table className="w-full text-left text-base">
-              <thead>
-                <tr className="border-b border-principal/15 text-principal/70">
-                  <th className="py-2 pr-3 font-medium">{t('panel.col.nombre')}</th>
-                  <th className="py-2 pr-3 font-medium">{t('panel.col.codigo')}</th>
-                  <th className="py-2 pr-3 font-medium">{t('pases.col.motivo')}</th>
-                  <th className="py-2 pr-3 font-medium">{t('pases.col.cajas')}</th>
-                  <th className="py-2 pr-3 font-medium">{t('pases.col.ultima')}</th>
-                  <th className="py-2 font-medium">
-                    <span className="sr-only">{t('pases.col.acciones')}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {paginados.filas.map((pase) => (
-                  <tr className="border-b border-principal/10 last:border-0" key={pase.codigo_corto}>
-                    <td className="py-2 pr-3">
-                      <span className={pase.activo ? '' : 'text-principal/70 line-through'}>{pase.nombre}</span>
-                      {pase.vip && (
+          {/* Seccion 61: un renglon limpio por pase; lo demas, en "Opciones". */}
+          <ul className="divide-y divide-principal/10 border-y border-principal/10">
+            {paginados.filas.map((pase) => {
+              const abiertoAqui = abierto === pase.codigo_corto
+              const idOpciones = `opciones-${pase.codigo_corto}`
+
+              return (
+                <li key={pase.codigo_corto}>
+                  <div className="flex items-center gap-3 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span
-                          className={`ml-2 inline-flex items-center gap-1 rounded-full border ${BORDE_ORO} ${FONDO_ORO} px-2 text-chica font-bold text-principal`}
+                          className={`text-lg font-semibold ${pase.activo ? 'text-principal' : 'text-principal/70 line-through'}`}
                         >
-                          <LuCrown aria-hidden="true" className="h-3.5 w-3.5 text-[#B8860B]" />
-                          VIP
+                          {pase.nombre}
                         </span>
-                      )}
-                      {pase.preferente && (
-                        <span className="ml-2 inline-flex items-center gap-1 rounded-full border border-principal px-2 text-chica font-bold text-principal">
-                          <FaWheelchair aria-hidden="true" className="h-3.5 w-3.5" />
-                          <span className="min-w-0">{t('preferente.etiqueta')}</span>
-                        </span>
-                      )}
-                      {pase.nota && (
-                        <span className="block text-base text-principal/70">{t('pases.preferente.notaEnLista', { nota: pase.nota })}</span>
-                      )}
-                      {pase.activo && pase.ultima_entrega === hoy && (
-                        <span className="mt-0.5 flex w-fit items-center gap-1 rounded-full bg-puede-pasar/15 px-2 text-chica font-semibold text-puede-pasar">
-                          <LuPackageCheck aria-hidden="true" className="h-3.5 w-3.5" />
-                          <span className="min-w-0">{t('pases.entrega.hoy')}</span>
-                        </span>
-                      )}
-                      {!pase.activo && (
-                        <span className="block text-base text-principal/70">
-                          {t('pases.quitadoEl', { cuando: fecha(pase.revocado_en?.slice(0, 10)) })}
-                          {pase.motivo_revocacion && ` · ${pase.motivo_revocacion}`}
-                        </span>
-                      )}
-                    </td>
-                    <td className="whitespace-nowrap py-2 pr-3 font-semibold">{pase.codigo_corto}</td>
-                    <td className="py-2 pr-3 text-principal/70">{pase.motivo ?? '—'}</td>
-                    <td className="py-2 pr-3 text-principal/70">{pase.cajas_entregadas ?? 0}</td>
-                    <td className="whitespace-nowrap py-2 pr-3 text-principal/70">{fecha(pase.ultima_entrega)}</td>
-                    <td className="min-w-[14rem] py-2 text-right">
-                      {/* Las acciones bajan de renglon si no caben (27 de octubre de 2026). */}
-                      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                        {pase.vip && (
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border ${BORDE_ORO} ${FONDO_ORO} px-2 text-chica font-bold text-principal`}
+                          >
+                            <LuCrown aria-hidden="true" className="h-3.5 w-3.5 text-[#B8860B]" />
+                            VIP
+                          </span>
+                        )}
+                        {pase.preferente && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-principal px-2 text-chica font-bold text-principal">
+                            <FaWheelchair aria-hidden="true" className="h-3.5 w-3.5" />
+                            <span className="min-w-0">{t('preferente.etiqueta')}</span>
+                          </span>
+                        )}
+                        {!pase.activo && (
+                          <span className="rounded-full bg-ya-recibio/10 px-2 text-chica font-bold text-ya-recibio">
+                            {t('pases.opciones.quitado')}
+                          </span>
+                        )}
+                      </p>
+                      <p className="flex flex-wrap items-center gap-x-2 text-base text-principal/70">
+                        <span className="font-titulo font-bold tracking-wide text-principal">{pase.codigo_corto}</span>
+                        <span>· {t('personas.cajas', { count: pase.cajas_entregadas ?? 0 })}</span>
+                        {pase.activo && pase.ultima_entrega === hoy && (
+                          <span className="flex w-fit items-center gap-1 rounded-full bg-puede-pasar/15 px-2 text-chica font-semibold text-puede-pasar">
+                            <LuPackageCheck aria-hidden="true" className="h-3.5 w-3.5" />
+                            <span className="min-w-0">{t('pases.entrega.hoy')}</span>
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <button
+                      aria-controls={idOpciones}
+                      aria-expanded={abiertoAqui}
+                      className="inline-flex min-h-12 shrink-0 items-center gap-1 rounded-xl border border-principal/30 px-3 text-base font-semibold text-principal transition hover:border-principal"
+                      onClick={() => alternar(pase.codigo_corto)}
+                      type="button"
+                    >
+                      <span className="min-w-0">{t('pases.opciones.boton')}</span>
+                      <LuChevronDown
+                        aria-hidden="true"
+                        className={`girar-suave h-5 w-5 shrink-0 ${abiertoAqui ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  </div>
+
+                  <Desplegable abierto={abiertoAqui} id={idOpciones}>
+                    <div className="mb-3 space-y-3 rounded-xl bg-principal/5 p-3">
+                      <div className="space-y-0.5 text-base text-principal/80">
+                        {pase.nota && <p>{t('pases.preferente.notaEnLista', { nota: pase.nota })}</p>}
+                        {pase.motivo && <p>{t('pases.opciones.motivo', { motivo: pase.motivo })}</p>}
+                        <p>{t('pases.opciones.ultima', { fecha: fecha(pase.ultima_entrega) })}</p>
+                        {!pase.activo && (
+                          <p>
+                            {t('pases.quitadoEl', { cuando: fecha(pase.revocado_en?.slice(0, 10)) })}
+                            {pase.motivo_revocacion && ` · ${pase.motivo_revocacion}`}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
                         {pase.activo ? (
                           <>
-                            <button
-                              className={`${BOTON_TEXTO} text-principal`}
-                              onClick={() => setVerPase(pase.token)}
-                              type="button"
-                            >
-                              {t('pases.verQR')}
+                            <button className={BOTON_OPCION} onClick={() => setVerPase(pase.token)} type="button">
+                              <LuQrCode aria-hidden="true" className="h-5 w-5 shrink-0" />
+                              <span className="min-w-0">{t('pases.verQR')}</span>
                             </button>
                             {esAdmin && (
-                              <button
-                                className={`${BOTON_TEXTO} text-principal`}
-                                onClick={() => abrirEntrega(pase)}
-                                type="button"
-                              >
-                                {t('pases.entrega.boton')}
+                              <button className={BOTON_OPCION} onClick={() => abrirEntrega(pase)} type="button">
+                                <LuPackageCheck aria-hidden="true" className="h-5 w-5 shrink-0" />
+                                <span className="min-w-0">{t('pases.entrega.boton')}</span>
                               </button>
                             )}
                             {esAdmin && (
                               <button
-                                className={`${BOTON_TEXTO} text-principal`}
+                                className={BOTON_OPCION}
+                                disabled={ocupado}
                                 onClick={() => cambiarVip(pase)}
                                 type="button"
                               >
-                                {pase.vip ? t('pases.quitarVip') : t('pases.hacerVip')}
+                                <LuCrown aria-hidden="true" className="h-5 w-5 shrink-0 text-[#B8860B]" />
+                                <span className="min-w-0">{pase.vip ? t('pases.quitarVip') : t('pases.hacerVip')}</span>
                               </button>
                             )}
                             <button
-                              className={`${BOTON_TEXTO} text-principal`}
-                              onClick={() => setNotaDe({ codigo: pase.codigo_corto, nota: pase.nota ?? '' })}
+                              className={BOTON_OPCION}
+                              onClick={() => {
+                                cerrarPreguntas()
+                                setNotaDe({ codigo: pase.codigo_corto, nota: pase.nota ?? '' })
+                              }}
                               type="button"
                             >
-                              {pase.preferente ? t('pases.preferente.editarNota') : t('pases.preferente.hacer')}
+                              <FaWheelchair aria-hidden="true" className="h-5 w-5 shrink-0" />
+                              <span className="min-w-0">
+                                {pase.preferente ? t('pases.preferente.editarNota') : t('pases.preferente.hacer')}
+                              </span>
                             </button>
                             {pase.preferente && (
                               <button
-                                className={`${BOTON_TEXTO} text-principal`}
+                                className={BOTON_OPCION}
                                 disabled={ocupado}
                                 onClick={() => guardarPreferente(pase.codigo_corto, false)}
                                 type="button"
                               >
-                                {t('pases.preferente.quitar')}
+                                <span className="min-w-0">{t('pases.preferente.quitar')}</span>
                               </button>
                             )}
                             <button
-                              className={`${BOTON_TEXTO} text-principal`}
+                              className={BOTON_OPCION}
                               onClick={() => preguntar(pase.codigo_corto, 'renovar')}
                               type="button"
                             >
-                              {t('pases.renovar')}
+                              <LuRefreshCw aria-hidden="true" className="h-5 w-5 shrink-0" />
+                              <span className="min-w-0">{t('pases.renovar')}</span>
                             </button>
                             <button
-                              className={`${BOTON_TEXTO} text-ya-recibio`}
+                              className={`${BOTON_OPCION} text-ya-recibio`}
                               onClick={() => preguntar(pase.codigo_corto, 'revocar')}
                               type="button"
                             >
-                              {t('pases.quitar')}
+                              <LuTrash2 aria-hidden="true" className="h-5 w-5 shrink-0" />
+                              <span className="min-w-0">{t('pases.quitar')}</span>
                             </button>
                           </>
                         ) : (
-                          <button
-                            className={`${BOTON_TEXTO} text-principal`}
-                            onClick={() => preguntar(pase.codigo_corto, 'devolver')}
-                            type="button"
-                          >
-                            {t('pases.devolver')}
-                          </button>
+                          <>
+                            <button
+                              className={BOTON_OPCION}
+                              onClick={() => preguntar(pase.codigo_corto, 'devolver')}
+                              type="button"
+                            >
+                              <LuRotateCcw aria-hidden="true" className="h-5 w-5 shrink-0" />
+                              <span className="min-w-0">{t('pases.devolver')}</span>
+                            </button>
+                            {esAdmin && (
+                              <button
+                                className={`${BOTON_OPCION} text-ya-recibio`}
+                                onClick={() => preguntar(pase.codigo_corto, 'borrar')}
+                                type="button"
+                              >
+                                <LuTrash2 aria-hidden="true" className="h-5 w-5 shrink-0" />
+                                <span className="min-w-0">{t('pases.borrar.boton')}</span>
+                              </button>
+                            )}
+                          </>
                         )}
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+
+                      {abiertoAqui && confirmando?.codigo === pase.codigo_corto && preguntaConfirmar()}
+                      {abiertoAqui && entregaDe?.codigo === pase.codigo_corto && preguntaEntrega()}
+                      {abiertoAqui && notaDe?.codigo === pase.codigo_corto && preguntaNota()}
+
+                      {abiertoAqui && errorFila && (
+                        <p className="rounded-xl bg-ya-recibio/10 p-3 text-base text-ya-recibio" role="alert">
+                          {mensajeError(errorFila)}
+                        </p>
+                      )}
+                    </div>
+                  </Desplegable>
+                </li>
+              )
+            })}
+          </ul>
 
           {filtrados.length === 0 ? (
             <p className="mt-3 text-base">{t('filtros.sinResultados')}</p>
           ) : (
             <Paginacion
-              alCambiarPagina={setPagina}
+              alCambiarPagina={(n) => {
+                setPagina(n)
+                setAbierto(null)
+              }}
               alCambiarPorPagina={(n) => {
                 setPorPagina(n)
                 setPagina(1)
+                setAbierto(null)
               }}
               id="pases"
               porPagina={porPagina}
@@ -689,145 +897,6 @@ export default function Pases() {
         </>
       )}
 
-      {confirmando && (
-        <div
-          aria-labelledby="pregunta-pase"
-          className="mt-4 rounded-xl border border-principal/25 bg-principal/5 p-4"
-          role="alertdialog"
-        >
-          <p className="flex items-start gap-2 text-base font-semibold text-principal" id="pregunta-pase">
-            {confirmando.accion === 'renovar' ? (
-              <LuRefreshCw aria-hidden="true" className="mt-1 h-5 w-5 shrink-0" />
-            ) : (
-              <LuTrash2 aria-hidden="true" className="mt-1 h-5 w-5 shrink-0" />
-            )}
-            {t(`pases.pregunta.${confirmando.accion}`, { codigo: confirmando.codigo })}
-          </p>
-
-          {confirmando.accion !== 'renovar' && (
-            <div className="mt-3">
-              <Campo
-                etiqueta={t('pases.motivo')}
-                id="motivo-pase"
-                onChange={(e) => setMotivo(e.target.value)}
-                type="text"
-                value={motivo}
-              />
-            </div>
-          )}
-
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <Boton disabled={ocupado} onClick={confirmar}>
-              {ocupado ? t('pases.guardando') : t(`pases.si.${confirmando.accion}`)}
-            </Boton>
-            <Boton onClick={() => setConfirmando(null)} variant="secondary">
-              {t('pases.no')}
-            </Boton>
-          </div>
-        </div>
-      )}
-      {/* La caja de un pase que no se escaneo (seccion 53). */}
-      {entregaDe && (
-        <div
-          aria-labelledby="entrega-pase"
-          className="mt-4 space-y-3 rounded-xl border-2 border-accion bg-accion/10 p-4"
-          role="dialog"
-        >
-          <p className="flex items-center gap-2 text-base font-semibold text-principal" id="entrega-pase">
-            <LuPackageCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-accion" />
-            <span className="min-w-0">{t('pases.entrega.titulo', { nombre: entregaDe.nombre, codigo: entregaDe.codigo })}</span>
-          </p>
-          <p className="text-base text-principal/80">{t('pases.entrega.ayuda')}</p>
-          {dias && dias.length === 0 ? (
-            <p className="text-base font-semibold text-ya-recibio">{t('pases.entrega.sinDias')}</p>
-          ) : (
-            <label className="flex flex-col gap-1 text-base font-semibold text-principal" htmlFor="entrega-dia">
-              {t('pases.entrega.dia')}
-              <select
-                className="min-h-14 rounded-xl border border-principal/25 bg-superficie px-3 text-base text-principal outline-none focus:border-principal"
-                id="entrega-dia"
-                onChange={(e) => setEntregaDe({ ...entregaDe, fecha: e.target.value })}
-                value={entregaDe.fecha}
-              >
-                {(dias ?? []).map((dia) => (
-                  <option key={dia} value={dia}>
-                    {dia === hoy ? t('pases.entrega.hoyEs', { dia: fecha(dia) }) : fecha(dia)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <fieldset>
-            <legend className="mb-1 text-base font-semibold text-principal">{t('pases.entrega.fila')}</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {['carro', 'a_pie'].map((valor) => (
-                <label
-                  className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 ${
-                    entregaDe.fila === valor ? 'border-2 border-principal bg-superficie' : 'border-principal/25 bg-superficie'
-                  }`}
-                  key={valor}
-                >
-                  <input
-                    checked={entregaDe.fila === valor}
-                    className="h-5 w-5 shrink-0 accent-principal"
-                    name="entrega-fila"
-                    onChange={() => setEntregaDe({ ...entregaDe, fila: valor })}
-                    type="radio"
-                    value={valor}
-                  />
-                  <span className="text-base font-semibold text-principal">{t(`pases.entrega.filas.${valor}`)}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <Campo
-            etiqueta={t('pases.entrega.motivo')}
-            id="entrega-motivo"
-            maxLength={200}
-            onChange={(e) => setEntregaDe({ ...entregaDe, motivo: e.target.value })}
-            placeholder={t('pases.entrega.motivoEjemplo')}
-            value={entregaDe.motivo}
-          />
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Boton disabled={ocupado || !entregaDe.fecha} onClick={marcarEntrega}>
-              {ocupado ? t('pases.guardando') : t('pases.entrega.si')}
-            </Boton>
-            <Boton onClick={() => setEntregaDe(null)} variant="secondary">
-              {t('pases.no')}
-            </Boton>
-          </div>
-        </div>
-      )}
-
-      {/* Volverlo preferente, o cambiar su nota (seccion 50). */}
-      {notaDe && (
-        <div
-          aria-labelledby="nota-pase"
-          className="mt-4 space-y-3 rounded-xl border border-principal/25 bg-principal/5 p-4"
-          role="dialog"
-        >
-          <p className="flex items-center gap-2 text-base font-semibold text-principal" id="nota-pase">
-            <FaWheelchair aria-hidden="true" className="h-5 w-5 shrink-0" />
-            <span className="min-w-0">{t('pases.preferente.notaDe', { codigo: notaDe.codigo })}</span>
-          </p>
-          <Campo
-            etiqueta={t('pases.preferente.nota')}
-            id="nota-de-pase"
-            maxLength={200}
-            onChange={(e) => setNotaDe({ ...notaDe, nota: e.target.value })}
-            placeholder={t('pases.preferente.notaEjemplo')}
-            value={notaDe.nota}
-          />
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Boton disabled={ocupado} onClick={() => guardarPreferente(notaDe.codigo, true, notaDe.nota)}>
-              {ocupado ? t('pases.guardando') : t('pases.preferente.guardar')}
-            </Boton>
-            <Boton onClick={() => setNotaDe(null)} variant="secondary">
-              {t('pases.no')}
-            </Boton>
-          </div>
-        </div>
-      )}
       {verPase && <VentanaPase alCerrar={() => setVerPase(null)} token={verPase} />}
     </Tarjeta>
   )

@@ -1,4 +1,4 @@
-import { enlaceWhatsApp, fechaLarga } from './incidencias'
+import { enlaceSms, enlaceWhatsApp, fechaLarga } from './incidencias'
 
 /**
  * Invitar por WhatsApp a sacar cita a quienes entraron sin cita un dia.
@@ -99,6 +99,11 @@ export function envioDe({ nombre, telefono }) {
 /** El enlace de WhatsApp de un envio. */
 export function enlaceInvitacion(envio, fecha, sitio) {
   return enlaceWhatsApp(envio.telefono, textoInvitacion({ nombres: envio.nombres, fecha, enlace: `${sitio}/` }))
+}
+
+/** El mismo mensaje, por mensaje de texto (SMS), para quien no tiene WhatsApp. */
+export function enlaceInvitacionSms(envio, fecha, sitio) {
+  return enlaceSms(envio.telefono, textoInvitacion({ nombres: envio.nombres, fecha, enlace: `${sitio}/` }))
 }
 
 // ------------------------------------------------------------

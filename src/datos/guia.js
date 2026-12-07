@@ -22,25 +22,30 @@ import { supabase } from '../lib/supabase'
 //  (anular turno) y la busqueda de turnos en vivo debajo de la camara.
 //  9 de noviembre de 2026 (version 9): "Empezar a entregar" y la ayuda de la
 //  fila a pie en el escaner (el video y que hacer en cada caso).
+//  4 de diciembre de 2026 (version 10): el escaner encuentra los pases y
+//  marca la credencial de los voluntarios; Personas con los recientes y
+//  "Agregar persona" (antes "Registrar persona" en el menu); Pases mas
+//  limpio, con "Opciones"; y las plantillas de Horarios.
 export const PASOS_GUIA = [
   { clave: 'bienvenida', desde: 1 },
   { clave: 'menu', desde: 5, conMenu: true },
   { clave: 'escanear', desde: 1, seccion: 'escanear' },
   { clave: 'colores', desde: 1, seccion: 'escanear' },
   { clave: 'deshacer', desde: 1, seccion: 'escanear' },
-  { clave: 'buscar', desde: 7, seccion: 'escanear' },
+  { clave: 'buscar', desde: 10, seccion: 'escanear' },
   //  28 de septiembre de 2026: la fila a pie por turnos.
   { clave: 'elegirFila', desde: 2, seccion: 'escanear' },
   { clave: 'dosQr', desde: 2, seccion: 'escanear' },
   { clave: 'turnos', desde: 9, seccion: 'escanear' },
   { clave: 'sinCita', desde: 1, seccion: 'escanear', permiso: 'anotar_sin_cita' },
   { clave: 'citasHoy', desde: 1, seccion: 'citasHoy' },
-  { clave: 'registrar', desde: 5, seccion: 'registrar' },
   //  20 de octubre de 2026 (version 8): entrada y salida de los voluntarios.
-  { clave: 'voluntarios', desde: 8, seccion: 'voluntarios' },
-  { clave: 'personas', desde: 3, seccion: 'personas' },
-  { clave: 'pases', desde: 5, seccion: 'pases' },
-  { clave: 'horarios', desde: 1, seccion: 'horarios' },
+  { clave: 'voluntarios', desde: 10, seccion: 'voluntarios' },
+  { clave: 'personas', desde: 10, seccion: 'personas', permiso: 'ver_personas' },
+  //  Seccion 61: dentro de Personas ("Agregar persona").
+  { clave: 'registrar', desde: 10, seccion: 'personas', permiso: 'registrar_personas' },
+  { clave: 'pases', desde: 10, seccion: 'pases' },
+  { clave: 'horarios', desde: 10, seccion: 'horarios' },
   { clave: 'filaAPie', desde: 5, seccion: 'horarios' },
   { clave: 'reportes', desde: 5, seccion: 'reportes' },
   { clave: 'avisos', desde: 5, seccion: 'avisos' },

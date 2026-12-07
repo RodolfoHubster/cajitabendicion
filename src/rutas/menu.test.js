@@ -46,6 +46,22 @@ describe('quién ve qué en el menú', () => {
   it('quien no es del personal no ve nada', () => {
     expect(seccionesVisibles(null, CLAVES_PERMISOS)).toEqual([])
   })
+
+  //  Seccion 61: "Registrar persona" vive en Personas ("Agregar persona").
+  it('quien solo registra personas ve Personas, para agregar', () => {
+    expect(seccionesVisibles('voluntario', ['registrar_personas']).map((s) => s.clave)).toEqual([
+      'escanear',
+      'personas',
+    ])
+  })
+
+  it('quien solo da pases preferentes ve Pases', () => {
+    expect(seccionesVisibles('voluntario', ['dar_pase_preferente']).map((s) => s.clave)).toEqual(['escanear', 'pases'])
+  })
+
+  it('"Registrar persona" ya no está en el menú', () => {
+    expect(SECCIONES.map((s) => s.clave)).not.toContain('registrar')
+  })
 })
 
 describe('el menú por secciones', () => {
@@ -56,7 +72,7 @@ describe('el menú por secciones', () => {
   it('arriba lo del día de la entrega, con Escanear primero', () => {
     const grupos = menuPorGrupos(seccionesVisibles('admin', TODOS))
     expect(grupos.map((g) => g.grupo)).toEqual(['dia', 'personas', 'preparar', 'numeros', 'administracion'])
-    expect(grupos[0].secciones.map((s) => s.clave)).toEqual(['escanear', 'citasHoy', 'registrar', 'voluntarios'])
+    expect(grupos[0].secciones.map((s) => s.clave)).toEqual(['escanear', 'citasHoy', 'voluntarios'])
     expect(grupos[2].secciones.map((s) => s.clave)).toEqual(['horarios', 'avisos', 'codigosQr'])
     expect(grupos[4].secciones.map((s) => s.clave)).toEqual(['equipo', 'permisos'])
   })
@@ -122,7 +138,8 @@ describe('el menú y los textos', () => {
   //  Una palomita inventada deja la sección invisible para siempre y sin
   //  decir por qué.
   it('las secciones usan palomitas que existen', () => {
-    const usadas = SECCIONES.filter((s) => s.permiso).map((s) => s.permiso)
+    //  Una seccion puede pedir cualquiera de varias (seccion 61).
+    const usadas = SECCIONES.filter((s) => s.permiso).flatMap((s) => [].concat(s.permiso))
 
     expect(usadas.length).toBeGreaterThan(0)
     //  Las de cada persona (sección 49) también existen, aunque no estén en Permisos.

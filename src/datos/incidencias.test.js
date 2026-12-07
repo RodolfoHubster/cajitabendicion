@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import {
   anunciarRetraso,
   cancelarEntrega,
+  enlaceSms,
   enlaceWhatsApp,
   horaConRetraso,
   incidenciaDeCita,
@@ -116,5 +117,19 @@ describe('incidenciaVigente', () => {
 
   it('lo que llegó movido de otra fecha no es una incidencia de esta', () => {
     expect(incidenciaVigente([{ tipo: 'movida', fecha: '2026-09-24', fecha_nueva: '2026-09-28', retirada: false }], '2026-09-28')).toBeNull()
+  })
+})
+
+describe('por mensaje de texto (seccion 61)', () => {
+  it('abre los mensajes del telefono con el numero y el texto ya escritos', () => {
+    const enlace = enlaceSms('+1 (619) 555-0101', 'Hola, ¿cómo estás?')
+    expect(enlace.startsWith('sms:+16195550101?&body=')).toBe(true)
+    expect(decodeURIComponent(enlace.split('body=')[1])).toBe('Hola, ¿cómo estás?')
+  })
+
+  it('sin telefono, o incompleto, nada', () => {
+    expect(enlaceSms('', 'x')).toBeNull()
+    expect(enlaceSms(null, 'x')).toBeNull()
+    expect(enlaceSms('555', 'x')).toBeNull()
   })
 })

@@ -277,6 +277,16 @@
       "rojo": "Red: they already received today, do not give another.",
       "naranja": "Orange: it is for another date or another line. Read what the screen says before delivering.",
       "buscar": "If the code will not scan, look them up below the camera: in the car line by name or CB code; in the walk-up line by their number."
+    },
+    "pases": {
+      "titulo": "With a permanent pass",
+      "conPase": "Permanent pass",
+      "yaRecibio": "Already got their box today"
+    },
+    "voluntario": {
+      "titulo": "Volunteer badge",
+      "inactivo": "They are inactive: their badge does not check them in. If they are coming back to serve, reactivate them in «Volunteers».",
+      "corregir": "If it was a mistake, fix it in «Volunteers», «Hours» tab."
     }
   },
   "pase": {
@@ -319,12 +329,14 @@
     "pregunta": {
       "renovar": "Generate a new code for {{codigo}}? The one they carry now will stop working and you will have to send them the new one.",
       "revocar": "Remove the pass from {{codigo}}? It stops working immediately.",
-      "devolver": "Give the pass back to {{codigo}}? A new code will be generated."
+      "devolver": "Give the pass back to {{codigo}}? A new code will be generated.",
+      "borrar": "Remove {{codigo}} from the list? If they never received a box, it is deleted. If they did, it just stops showing here and their boxes stay in the reports."
     },
     "si": {
       "renovar": "Yes, generate another",
       "revocar": "Yes, remove the pass",
-      "devolver": "Yes, give it back"
+      "devolver": "Yes, give it back",
+      "borrar": "Yes, remove from the list"
     },
     "dar": "Give a permanent pass",
     "codigoPersona": "Person's CB code",
@@ -397,6 +409,23 @@
       "si": "Yes, mark the delivery",
       "lista": "Done: the box for {{nombre}} on {{dia}} is marked.",
       "hoy": "Received today"
+    },
+    "mismoNombre": {
+      "titulo_one": "There is already {{count}} pass with that name",
+      "titulo_other": "There are already {{count}} passes with that name",
+      "ayuda": "If it's the same person, don't give another one: they already have theirs. If it's someone else with the same name, tap the button again.",
+      "darIgual": "It's someone else: give the pass"
+    },
+    "opciones": {
+      "boton": "Options",
+      "motivo": "Reason: {{motivo}}",
+      "ultima": "Last box: {{fecha}}",
+      "quitado": "Removed"
+    },
+    "borrar": {
+      "boton": "Remove from the list",
+      "borrado": "Done: {{codigo}} was removed from the list.",
+      "oculto": "Done: {{codigo}} no longer shows in the list. Since they received boxes, those still count in the reports."
     }
   },
   "panel": {
@@ -840,7 +869,12 @@
       "A_PIE_CAPACIDAD_INVALIDA": "Numbers must be 1 or more, or no limit.",
       "A_PIE_APERTURA_REQUERIDA": "The date and time numbers open is missing.",
       "A_PIE_APERTURA_DESPUES_DE_INICIO": "Numbers must open before the delivery starts.",
-      "A_PIE_CODIGO_HASTA_REQUERIDA": "The time until today's code is required is missing."
+      "A_PIE_CODIGO_HASTA_REQUERIDA": "The time until today's code is required is missing.",
+      "NOMBRE_INVALIDO": "Type a name of 2 to 60 letters for the template.",
+      "DESCRIPCION_MUY_LARGA": "The description is too long: up to 300 letters.",
+      "DATOS_INVALIDOS": "This date is missing something to save it as a template (for example, the walk-up line time).",
+      "DEMASIADAS_PLANTILLAS": "There are already 30 templates. Delete one in «New date» to save another.",
+      "PLANTILLA_NO_EXISTE": "That template no longer exists."
     },
     "activarSuscriptores": "Turn on access for Facebook subscribers",
     "entran": "Subscribers get in",
@@ -880,6 +914,36 @@
       "copiando": "Copying…",
       "listo": "Done: copied from {{fecha}}. Check it and tap “Create date”.",
       "error": "Couldn't copy. Fill it in by hand or try again."
+    },
+    "codigoDelDiaCreado": "Day code for the walk-up line:",
+    "codigoDelDiaCartel": "It is also in the date, under «Walk-up line», with the poster to print.",
+    "plantillas": {
+      "usar": "Use a saved template",
+      "usada": "Done: «{{nombre}}» was used. Pick the date, check everything and tap «Create date».",
+      "ninguna": "Always the same? Open a date in the list and tap «Save as template»: then you use it here with one tap.",
+      "borrar": "Delete template",
+      "confirmarBorrar": "Delete the template «{{nombre}}»? Dates you already created with it do not change.",
+      "guardarComo": "Save as template",
+      "guardarAyuda": "Saves its time slots, spots, opening time and walk-up line under a name, so you can create other dates the same way with one tap.",
+      "preparando": "Getting it ready…",
+      "nombre": "Template name",
+      "nombreEjemplo": "For example: Regular Monday",
+      "descripcion": "Description (optional)",
+      "descripcionEjemplo": "For example: for when the big truck comes",
+      "yaExiste": "There is already a template called «{{nombre}}»: if you save, it will be replaced.",
+      "guardar": "Save template",
+      "reemplazar": "Replace template",
+      "guardando": "Saving…",
+      "guardada": "Done: the template «{{nombre}}» was saved. Use it in «New date».",
+      "resumenCarros": "Cars from {{desde}} to {{hasta}}, {{porHorario}} per time slot",
+      "resumenTotal": "{{total}} in all",
+      "resumenAbre_one": "Sign-ups open {{count}} day before, at {{hora}}",
+      "resumenAbre_other": "Sign-ups open {{count}} days before, at {{hora}}",
+      "resumenAPie": "Walk-up from {{hora}}, {{cupo}} numbers",
+      "resumenAPieSinLimite": "Walk-up from {{hora}}, no limit on numbers",
+      "resumenCodigo": "With the day code",
+      "resumenCodigoHasta": "With the day code until {{hora}}",
+      "cargando": "Looking for templates…"
     }
   },
   "incidencias": {
@@ -944,7 +1008,8 @@
       "cuenta": "Notified: {{avisadas}} of {{total}}",
       "boton": "WhatsApp",
       "avisada": "Notified",
-      "sinTelefono": "No phone"
+      "sinTelefono": "No phone",
+      "botonSms": "Text message"
     },
     "publico": {
       "retraso": "The {{fecha}} delivery is running {{minutos}} minutes late. Everyone goes in the same order, {{minutos}} minutes after their time.",
@@ -1002,7 +1067,7 @@
       },
       "buscar": {
         "titulo": "If the QR will not scan",
-        "texto": "In the car line, tap “Search by name or code”: you see today's people right there. Type part of the name (even if you're not sure how it's spelled: “Javier” also finds “Xavier”) or their code, tap the person and then “Record delivery”. In the walk-up line, under the camera type the number or the digits of their code: results show up as you type. Tap the number to give out, or the “i” to see its details."
+        "texto": "In the car line, tap “Search by name or code”: you see today's people right there. Type part of the name (even if you're not sure how it's spelled: “Javier” also finds “Xavier”) or their code, tap the person and then “Record delivery”. In the walk-up line, under the camera type the number or the digits of their code: results show up as you type. Tap the number to give out, or the “i” to see its details. Passes also show up when you search, with their note: check it is the person and give out the box right there."
       },
       "sinCita": {
         "titulo": "If someone arrives without an appointment",
@@ -1013,12 +1078,12 @@
         "texto": "How many have come, how many are left, and the list for the day. “View” opens a person's record. The administrator also sees their QR there and can mark as delivered a box that was not recorded."
       },
       "registrar": {
-        "titulo": "Register a person",
-        "texto": "For someone who can’t sign up on their own, like an older adult without a phone: you give them an appointment for a date. Permanent passes are given in “Passes”."
+        "titulo": "Add a person",
+        "texto": "In “People” tap “Add a person” and choose what to give them: an appointment for one day (for someone who can’t sign up on their own, like an older adult without a phone), a permanent pass or a priority pass."
       },
       "horarios": {
         "titulo": "Slots and capacity",
-        "texto": "Here you create delivery dates, their time slots and how many fit in each. If the truck is late or a day must be moved or cancelled, use “There is a problem this day”."
+        "texto": "Here you create delivery dates, their time slots and how many fit in each. Open a date and tap “Save as template”: then, in “New date”, you use it with one tap. If the truck is late or a day must be moved or cancelled, use “There is a problem this day”."
       },
       "reportes": {
         "titulo": "Reports",
@@ -1054,15 +1119,15 @@
       },
       "personas": {
         "titulo": "People",
-        "texto": "Find someone by name, phone or CB code, even if they registered several times. From there you give them a pass or make them VIP."
+        "texto": "When you open it you see the most recent registrations, newest first: what time, which city, their appointment and whether they signed up online or from the staff panel. Tap someone to see their details. To search, type their name, phone or CB code; from there you give them a pass or make them VIP."
       },
       "pases": {
         "titulo": "Permanent passes",
-        "texto": "When giving a pass, first say whether the person already has a CB code. If not, you register them right there. The pass works in the car line and the walk-up line, and you can mark it as VIP."
+        "texto": "When giving a pass, first say whether the person already has a CB code. If not, you register them right there. If someone else with the same name already has a pass, it warns you first. In the list, each pass has an “Options” button: see its QR, get a new code, remove it and more."
       },
       "voluntarios": {
         "titulo": "Volunteer check-in and check-out",
-        "texto": "Each volunteer has a badge with a green QR. When they arrive and when they leave, scan it in «Volunteers»: the first scan is their check-in and the second their check-out. Their hours are there too."
+        "texto": "Each volunteer has a badge with a green QR. When they arrive and when they leave, scan it in «Volunteers»: the first scan is their check-in and the second their check-out; their hours are there too. You can also scan it in «Scan», without changing screens."
       }
     },
     "escena": {
@@ -1214,7 +1279,8 @@
       "FILA_INVALIDA": "Choose the line: cars or walk-in.",
       "NO_ES_DIA_DE_ENTREGA": "There was no delivery that day (or it was canceled).",
       "PASE_REVOCADO": "That day this person no longer had their pass.",
-      "PASE_YA_ENTREGADO": "They already received their box with this pass that day: one box per day."
+      "PASE_YA_ENTREGADO": "They already received their box with this pass that day: one box per day.",
+      "PASE_ACTIVO": "That pass is still active: remove it first."
     }
   },
   "sinCita": {
@@ -1796,6 +1862,10 @@
       "anular_entregas": {
         "nombre": "Undo deliveries",
         "ayuda": "Undo a delivery from today marked by mistake (the wrong person). Who did it and why is recorded."
+      },
+      "dar_pase_preferente": {
+        "nombre": "Give priority passes",
+        "ayuda": "Only the priority pass (seniors, limited mobility). It does not allow removing passes or renewing codes."
       }
     },
     "nunca": {
@@ -2423,7 +2493,45 @@
     },
     "verPase": "See their pass",
     "copiar": "Copy link to send it",
-    "copiado": "Link copied"
+    "copiado": "Link copied",
+    "recientes": {
+      "titulo": "Recent registrations",
+      "ayuda": "Newest first. Tap a person to see their details.",
+      "cargando": "Loading registrations…",
+      "error": "We couldn't load the recent registrations. You can search for someone above.",
+      "sinRegistros": "No registrations yet.",
+      "hoy": "Today",
+      "ayer": "Yesterday",
+      "cuantos_one": "{{count}} registration",
+      "cuantos_other": "{{count}} registrations",
+      "cita": "Appointment: {{dia}}, {{hora}}",
+      "citaAPie": "Walk-up line: {{dia}}",
+      "sinCita": "No appointment",
+      "soloPase": "Has a pass, no appointment",
+      "origen": {
+        "sola": "Signed up online",
+        "panel": "From the staff panel",
+        "pase": "Pass from the staff panel"
+      }
+    },
+    "agregar": {
+      "boton": "Add a person",
+      "titulo": "Add a person",
+      "cerrar": "Close",
+      "pregunta": "What are you giving them?",
+      "cita": {
+        "titulo": "Appointment for one day",
+        "ayuda": "Their details and a time slot, for someone who couldn't sign up on their own."
+      },
+      "pase": {
+        "titulo": "Permanent pass",
+        "ayuda": "Their details, with no date or time slot. It works until it is removed."
+      },
+      "preferente": {
+        "titulo": "Priority pass",
+        "ayuda": "Seniors or limited mobility: their name is enough."
+      }
+    }
   },
   "diaEntrega": {
     "elegir": "Choose a day",
@@ -2466,7 +2574,8 @@
     "enviado": "sent",
     "pendiente": "pending",
     "marcarEnviado": "Mark as sent",
-    "marcarPendiente": "Mark as pending"
+    "marcarPendiente": "Mark as pending",
+    "abrirSms": "Open text message (SMS)"
   },
   "turnoAPie": {
     "titulo": "Walk-up line",
@@ -2578,7 +2687,9 @@
       "listo": "Done, the poster was downloaded.",
       "error": "The poster couldn't be prepared. Try again.",
       "mensaje": "Scan here to get your number",
-      "recuadro": "Today's code:"
+      "recuadro": "Today's code:",
+      "botonDelDia": "Download this day's poster",
+      "ayudaConCodigo": "«Download poster» has a blank box to write the code by hand and works any day. «Download this day's poster» already has this date's code printed."
     },
     "hasta": {
       "titulo": "Until what time is the code required?",

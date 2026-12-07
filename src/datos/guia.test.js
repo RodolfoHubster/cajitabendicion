@@ -39,7 +39,7 @@ afterEach(() => {
 })
 
 const claves = (pasos) => pasos.map((paso) => paso.clave)
-const TODAS = ['citasHoy', 'registrar', 'voluntarios', 'horarios', 'pases', 'personas', 'reportes', 'avisos', 'equipo', 'permisos', 'escanear']
+const TODAS = ['citasHoy', 'voluntarios', 'horarios', 'pases', 'personas', 'reportes', 'avisos', 'equipo', 'permisos', 'escanear']
 
 describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
   it('un voluntario que solo escanea: lo del escáner, sin menú que explicar', () => {
@@ -61,8 +61,16 @@ describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
     expect(claves(pasosPendientes(voluntario, 1))).toEqual(['buscar', 'elegirFila', 'dosQr', 'turnos'])
 
     const admin = pasosDeGuia({ rol: 'admin', permisos: [], secciones: ['escanear', 'horarios'] })
-    expect(claves(pasosPendientes(admin, 1))).toEqual(['menu', 'buscar', 'elegirFila', 'dosQr', 'turnos', 'filaAPie'])
-    expect(VERSION_GUIA).toBe(9)
+    expect(claves(pasosPendientes(admin, 1))).toEqual([
+      'menu',
+      'buscar',
+      'elegirFila',
+      'dosQr',
+      'turnos',
+      'horarios',
+      'filaAPie',
+    ])
+    expect(VERSION_GUIA).toBe(10)
   })
 
   it('quien ya vio la versión 4 solo ve lo del 6 de octubre, si puede entrar ahí', () => {
@@ -71,7 +79,17 @@ describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
       permisos: [],
       secciones: ['escanear', 'horarios', 'personas', 'pases', 'reportes'],
     })
-    expect(claves(pasosPendientes(admin, 4))).toEqual(['menu', 'buscar', 'turnos', 'pases', 'filaAPie', 'reportes'])
+    expect(claves(pasosPendientes(admin, 4))).toEqual([
+      'menu',
+      'buscar',
+      'turnos',
+      'personas',
+      'registrar',
+      'pases',
+      'horarios',
+      'filaAPie',
+      'reportes',
+    ])
 
     //  Un voluntario que solo escanea: lo de su pantalla, y sin el paso del menú (tiene una sola).
     const voluntario = pasosDeGuia({ rol: 'voluntario', permisos: [], secciones: ['escanear'] })
@@ -81,12 +99,30 @@ describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
     expect(claves(pasosPendientes(voluntario, 6))).toEqual(['buscar', 'turnos'])
     //  20 de octubre (versión 8): Voluntarios, solo a quien la ve en su menú.
     //  9 de noviembre (versión 9): el paso de los turnos otra vez, con la ayuda.
-    expect(claves(pasosPendientes(voluntario, 7))).toEqual(['turnos'])
+    //  4 de diciembre (versión 10): buscar encuentra los pases, y la
+    //  credencial de los voluntarios se escanea en "Escanear".
+    expect(claves(pasosPendientes(voluntario, 7))).toEqual(['buscar', 'turnos'])
     const conVoluntarios = pasosDeGuia({ rol: 'admin', permisos: [], secciones: ['escanear', 'voluntarios'] })
-    expect(claves(pasosPendientes(conVoluntarios, 7))).toEqual(['turnos', 'voluntarios'])
-    expect(claves(pasosPendientes(conVoluntarios, 8))).toEqual(['turnos'])
-    expect(claves(pasosPendientes(voluntario, 8))).toEqual(['turnos'])
-    expect(claves(pasosPendientes(voluntario, 9))).toEqual([])
+    expect(claves(pasosPendientes(conVoluntarios, 7))).toEqual(['buscar', 'turnos', 'voluntarios'])
+    expect(claves(pasosPendientes(conVoluntarios, 9))).toEqual(['buscar', 'voluntarios'])
+    expect(claves(pasosPendientes(voluntario, 8))).toEqual(['buscar', 'turnos'])
+    expect(claves(pasosPendientes(voluntario, 9))).toEqual(['buscar'])
+    expect(claves(pasosPendientes(voluntario, 10))).toEqual([])
+  })
+
+  //  Seccion 61: "Agregar persona" esta en Personas, y cada paso sale solo
+  //  con su palomita.
+  it('en Personas: los recientes con "ver personas" y "Agregar persona" con "registrar personas"', () => {
+    const soloRegistra = pasosDeGuia({ rol: 'voluntario', permisos: ['registrar_personas'], secciones: ['escanear', 'personas'] })
+    expect(claves(soloRegistra)).toContain('registrar')
+    expect(claves(soloRegistra)).not.toContain('personas')
+
+    const soloVe = pasosDeGuia({ rol: 'voluntario', permisos: ['ver_personas'], secciones: ['escanear', 'personas'] })
+    expect(claves(soloVe)).toContain('personas')
+    expect(claves(soloVe)).not.toContain('registrar')
+
+    const todos = pasosDeGuia({ rol: 'admin', permisos: [], secciones: TODAS })
+    expect(claves(pasosDeSeccion(todos, 'personas'))).toEqual(['personas', 'registrar'])
   })
 
   it('con sus palomitas: el menú, anotar sin cita y citas de hoy', () => {

@@ -11,6 +11,8 @@ import {
   filtrarPases,
   marcarEntregaPase,
   CODIGOS_PASE,
+  borrarPase,
+  pasesConMismoNombre,
   crearPase,
   crearPasePreferente,
   entregasPaseDelDia,
@@ -227,5 +229,35 @@ describe('filtros y entrega a mano (sección 53)', () => {
     })
     supabase.rpc.mockResolvedValue({ data: null, error: { message: 'PASE_YA_ENTREGADO' } })
     await expect(marcarEntregaPase('CB-1', { fecha: '2026-10-26' })).rejects.toThrow('PASE_YA_ENTREGADO')
+  })
+})
+
+describe('borrar de la lista y el mismo nombre (seccion 61)', () => {
+  it('borrar un pase quitado: BORRADO si nunca recibio caja, OCULTO si si', async () => {
+    supabase.rpc.mockResolvedValue({ data: 'OCULTO', error: null })
+    await expect(borrarPase('CB-1')).resolves.toBe('OCULTO')
+    expect(supabase.rpc).toHaveBeenCalledWith('borrar_pase', { p_codigo: 'CB-1' })
+  })
+
+  it('uno vigente no se borra: PASE_ACTIVO, con su texto', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: 'P0001: PASE_ACTIVO' } })
+    await expect(borrarPase('CB-1')).rejects.toThrow('PASE_ACTIVO')
+    expect(es.citas.errores.PASE_ACTIVO).toBeTruthy()
+  })
+
+  it('el mismo nombre: por el codigo CB, o por el nombre escrito', async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ codigo_corto: 'CB-2' }], error: null })
+    await expect(pasesConMismoNombre({ codigo: 'CB-1' })).resolves.toEqual([{ codigo_corto: 'CB-2' }])
+    expect(supabase.rpc).toHaveBeenLastCalledWith('pases_con_mismo_nombre', { p_codigo: 'CB-1' })
+
+    await pasesConMismoNombre({ nombre: '  José Martínez ' })
+    expect(supabase.rpc).toHaveBeenLastCalledWith('pases_con_mismo_nombre', { p_nombre: 'José Martínez' })
+  })
+
+  it('sin nombre o con una letra ni se pregunta', async () => {
+    supabase.rpc.mockReset()
+    await expect(pasesConMismoNombre({ nombre: 'J' })).resolves.toEqual([])
+    await expect(pasesConMismoNombre()).resolves.toEqual([])
+    expect(supabase.rpc).not.toHaveBeenCalled()
   })
 })

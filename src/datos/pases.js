@@ -28,6 +28,8 @@ export const CODIGOS_PASE = [
   'NO_ES_DIA_DE_ENTREGA',
   'PASE_REVOCADO',
   'PASE_YA_ENTREGADO',
+  //  Seccion 61: borrar de la lista uno que sigue vigente.
+  'PASE_ACTIVO',
 ]
 
 async function llamar(funcion, parametros) {
@@ -94,6 +96,26 @@ export async function renovarPase(codigo) {
 /** Lo apaga. No se borra: queda quien lo quito, cuando y por que. */
 export function revocarPase(codigo, motivo = null) {
   return llamar('revocar_pase', { p_codigo: codigo, p_motivo: motivo?.trim() || null })
+}
+
+/**
+ * "Borrar de la lista" un pase quitado (seccion 61, solo el administrador).
+ * 'BORRADO' si nunca recibio caja; 'OCULTO' si ya recibio: solo se esconde
+ * y sus cajas siguen en los reportes. Uno vigente: PASE_ACTIVO.
+ */
+export function borrarPase(codigo) {
+  return llamar('borrar_pase', { p_codigo: codigo })
+}
+
+/**
+ * Antes de dar un pase (seccion 61): los pases vigentes de OTRA persona con
+ * el mismo nombre, por si es la misma que se registro dos veces. Con el
+ * codigo CB se toma su nombre; si no, el nombre escrito.
+ */
+export async function pasesConMismoNombre({ codigo = null, nombre = null } = {}) {
+  const parametros = codigo ? { p_codigo: codigo } : { p_nombre: String(nombre ?? '').trim() }
+  if (!codigo && String(nombre ?? '').trim().length < 2) return []
+  return (await llamar('pases_con_mismo_nombre', parametros)) ?? []
 }
 
 /** Todos los pases, activos primero. */

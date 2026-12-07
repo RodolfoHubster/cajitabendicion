@@ -61,6 +61,12 @@ const CODIGOS = [
   'BLOQUE_YA_EXISTE',
   'BLOQUE_CON_CITAS',
   'BLOQUE_NO_EXISTE',
+  //  Seccion 61: las plantillas.
+  'NOMBRE_INVALIDO',
+  'DESCRIPCION_MUY_LARGA',
+  'DATOS_INVALIDOS',
+  'DEMASIADAS_PLANTILLAS',
+  'PLANTILLA_NO_EXISTE',
 ]
 
 async function llamar(funcion, parametros) {
@@ -72,6 +78,28 @@ async function llamar(funcion, parametros) {
   }
 
   return data
+}
+
+/**
+ * Las plantillas guardadas de Horarios (seccion 61): [{ id, nombre,
+ * descripcion, datos, actualizada_en }]. `datos` es lo que arma
+ * plantillaDeDia() en datos/plantilla.js.
+ */
+export async function listarPlantillasDia() {
+  return (await llamar('listar_plantillas_dia', {})) ?? []
+}
+
+/** La guarda; con un nombre que ya existe, la reemplaza. Devuelve su id. */
+export function guardarPlantillaDia({ nombre, datos, descripcion = null }) {
+  return llamar('guardar_plantilla_dia', {
+    p_nombre: String(nombre ?? '').trim(),
+    p_datos: datos,
+    p_descripcion: String(descripcion ?? '').trim() || null,
+  })
+}
+
+export function borrarPlantillaDia(id) {
+  return llamar('borrar_plantilla_dia', { p_id: id })
 }
 
 /** Las fechas de hoy en adelante; con `desde` ('2026-11-01'), tambien las de antes. */

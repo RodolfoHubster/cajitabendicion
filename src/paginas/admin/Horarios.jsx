@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaCarSide, FaPersonWalking } from 'react-icons/fa6'
-import { LuCopy, LuLayers, LuPlus } from 'react-icons/lu'
+import { LuCopy, LuKeyRound, LuLayers, LuPlus } from 'react-icons/lu'
 import Boton from '../../componentes/Boton'
 import CamposApertura from '../../componentes/CamposApertura'
 import Campo from '../../componentes/Campo'
@@ -9,6 +9,7 @@ import CamposFilaAPie from '../../componentes/CamposFilaAPie'
 import CodigoCopiable from '../../componentes/CodigoCopiable'
 import DiaEntregaAdmin from '../../componentes/DiaEntregaAdmin'
 import InterruptorSuscriptores from '../../componentes/InterruptorSuscriptores'
+import PlantillasGuardadas from '../../componentes/PlantillasGuardadas'
 import Tarjeta from '../../componentes/Tarjeta'
 import {
   accesoSuscriptoresActivo,
@@ -87,6 +88,8 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
   const [copiando, setCopiando] = useState(false)
   //  null: nada que decir. 'error': no se pudo. Si no, la fecha copiada.
   const [copia, setCopia] = useState(null)
+  //  La plantilla guardada que se uso (seccion 61), por su id.
+  const [usada, setUsada] = useState(null)
   const base = fechaBase(recientes, fecha)
   const fechaDe = (f) => fechaLarga(f, i18n.language)
 
@@ -102,10 +105,32 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
     }
   }, [])
 
+  //  Llena el formulario con una plantilla (la fecha anterior o una guardada).
+  function llenar(nueva) {
+    const valores = aplicarPlantilla(nueva, fecha)
+    setPlantilla(nueva)
+    setFilas(valores.filas)
+    setHoraInicio(valores.horaInicio)
+    setHoraFin(valores.horaFin)
+    setCapacidad(valores.capacidad)
+    setCuando('programar')
+    if (valores.abreEn) setAbreEn(valores.abreEn)
+    if (valores.aPie) setAPie(valores.aPie)
+  }
+
+  //  Seccion 61: una plantilla guardada, de un toque.
+  function usarPlantilla(registro) {
+    setError(null)
+    setCopia(null)
+    llenar(registro.datos)
+    setUsada(registro.id)
+  }
+
   async function copiarAnterior() {
     if (!base) return
     setCopiando(true)
     setCopia(null)
+    setUsada(null)
     setError(null)
     try {
       const bloques = await bloquesDelDia(base.fecha)
@@ -117,16 +142,7 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
             codigoHastaAPie(base.fecha).catch(() => null),
           ])
         : [null, null]
-      const nueva = plantillaDeDia(base, bloques ?? [], { codigo, hasta })
-      const valores = aplicarPlantilla(nueva, fecha)
-      setPlantilla(nueva)
-      setFilas(valores.filas)
-      setHoraInicio(valores.horaInicio)
-      setHoraFin(valores.horaFin)
-      setCapacidad(valores.capacidad)
-      setCuando('programar')
-      if (valores.abreEn) setAbreEn(valores.abreEn)
-      if (valores.aPie) setAPie(valores.aPie)
+      llenar(plantillaDeDia(base, bloques ?? [], { codigo, hasta }))
       setCopia(base.fecha)
     } catch {
       setCopia('error')
@@ -180,12 +196,12 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
         return
       }
       //  La fecha ya quedo; si el codigo del dia falla (sin senal), se avisa
-      //  y se prende dentro del dia.
-      const faltoCodigo = await prenderCodigoDeCampos(fecha, aPie).then(
+      //  y se prende dentro del dia. Si sale, se ensena de una vez (seccion 61).
+      const codigoDia = await prenderCodigoDeCampos(fecha, aPie).then(
+        (codigo) => codigo ?? null,
         () => false,
-        () => true,
       )
-      alCrear(fecha, '', faltoCodigo ? 'faltoCodigo' : null)
+      alCrear(fecha, '', codigoDia === false ? 'faltoCodigo' : null, codigoDia || null)
       return
     }
 
@@ -207,6 +223,7 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
       //  Las dos filas: la fecha ya quedo; si la fila a pie falla (sin senal),
       //  se avisa y se arma dentro del dia, sin perder la fecha.
       let falto = null
+      let codigoDia = null
       if (conAPie) {
         try {
           await guardarFilaAPie(filaAPieParaGuardar(fecha, aPie))
@@ -215,13 +232,13 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
         }
         if (!falto) {
           try {
-            await prenderCodigoDeCampos(fecha, aPie)
+            codigoDia = (await prenderCodigoDeCampos(fecha, aPie)) ?? null
           } catch {
             falto = 'faltoCodigo'
           }
         }
       }
-      alCrear(fecha, anticipado ? codigo : '', falto)
+      alCrear(fecha, anticipado ? codigo : '', falto, codigoDia)
     } catch (e) {
       setError(e.message)
       setEnviando(false)
@@ -241,6 +258,9 @@ function NuevoDia({ alCrear, alCancelar, suscriptores }) {
           type="date"
           value={fecha}
         />
+
+        {/* Seccion 61: las plantillas guardadas ("Lunes normal"), de un toque. */}
+        <PlantillasGuardadas alUsar={usarPlantilla} usada={usada} />
 
         {/* Lo mismo de cada semana, de un toque (30 de noviembre de 2026):
             el pastor lo capturaba a mano y la fila a pie se le pasaba. */}
@@ -428,6 +448,8 @@ export default function HorariosAdmin() {
   // Se creo, pero algo de la fila a pie no se pudo guardar: 'faltoAPie'
   // (la fila) o 'faltoCodigo' (el codigo del dia). null: nada.
   const [falto, setFalto] = useState(null)
+  //  El codigo del dia de la fila a pie, si se pidio (seccion 61).
+  const [codigoDia, setCodigoDia] = useState(null)
 
   //  El registro para suscriptores de Facebook, prendido o apagado (seccion
   //  60). null: todavia no se sabe, o no se pudo leer; mientras, cada fecha
@@ -482,10 +504,11 @@ export default function HorariosAdmin() {
     }
   }, [recarga])
 
-  function alCrear(fecha, codigo, queFalto = null) {
+  function alCrear(fecha, codigo, queFalto = null, codigoDelDia = null) {
     setCreando(false)
     setCreada(codigo)
     setFalto(queFalto)
+    setCodigoDia(codigoDelDia)
     setAbierta(fecha)
     recargar()
   }
@@ -518,6 +541,17 @@ export default function HorariosAdmin() {
               {creada ? t('diasAdmin.creadaConCodigo') : t('diasAdmin.creada')}
             </p>
             {creada && <CodigoCopiable autoCopiar codigo={creada} />}
+            {/* Seccion 61: el codigo del dia, a la vista desde que se crea. */}
+            {codigoDia && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-dashed border-accion bg-accion/10 px-3 py-2">
+                <span className="inline-flex items-center gap-2 text-base font-semibold text-principal">
+                  <LuKeyRound aria-hidden="true" className="h-5 w-5 text-accion" />
+                  <span className="min-w-0">{t('diasAdmin.codigoDelDiaCreado')}</span>
+                </span>
+                <span className="font-titulo text-4xl font-bold tracking-[0.3em] text-principal">{codigoDia}</span>
+              </div>
+            )}
+            {codigoDia && <p className="text-base text-principal/80">{t('diasAdmin.codigoDelDiaCartel')}</p>}
             {falto && (
               <p className="rounded-xl bg-accion/15 p-3 text-base text-principal" role="alert">
                 {t(`diasAdmin.filas.${falto}`)}

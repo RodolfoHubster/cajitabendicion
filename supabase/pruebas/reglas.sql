@@ -9,7 +9,7 @@
 --  escaneos de prueba. No queda nada guardado y no se tocan las fechas
 --  reales (las de prueba estan a unos 9 meses de hoy).
 --
---  Requiere todas las migraciones, hasta 2026-11-23-suscriptores-apagado.sql.
+--  Requiere todas las migraciones, hasta 2026-12-04-panel-mas-a-la-mano.sql.
 --  El catalogo real de codigos postales no hace falta: las pruebas traen los suyos.
 --
 --  Las pruebas del panel, del escaneo y de roles se hacen "como" la primera
@@ -4440,6 +4440,173 @@ begin
         and not exists (select 1 from pg_policies where tablename = 'configuracion'));
     exception when others then
       perform pg_temp.comprobar('Suscriptores de Facebook: las pruebas corrieron completas', false, sqlerrm);
+    end;
+
+    -- ==========================================================
+    --  61. El panel, mas a la mano
+    -- ==========================================================
+    declare
+      v_m_fila  record;
+      v_m_id    uuid;
+      v_m_id2   uuid;
+      v_m_texto text;
+    begin
+      insert into personas (codigo_corto, nombre) values
+        ('CB-PRX1', 'Rosa Prueba Escáner'),
+        ('CB-PRX2', 'ROSA prueba  escaner'),
+        ('CB-PRX3', 'Lupe Prueba Borrar');
+      perform crear_pase('CB-PRX1', 'Prueba');
+
+      -- ---------- El escaner encuentra y entrega los pases ----------
+      perform pg_temp.comprobar('Escáner y pases: por nombre, sin acentos y en otro orden',
+        exists (select 1 from pases_para_escaneo('escaner rosa') s where s.codigo_corto = 'CB-PRX1' and not s.recibio_hoy));
+      perform pg_temp.comprobar('Escáner y pases: por su código, aunque se escriba en minúsculas',
+        (select count(*) = 1 and bool_and(s.codigo_corto = 'CB-PRX1') from pases_para_escaneo('cb-prx1') s));
+      perform pg_temp.comprobar('Escáner y pases: con una sola letra no busca',
+        not exists (select 1 from pases_para_escaneo('r')));
+      perform pg_temp.comprobar('Escáner y pases: quien no tiene pase no sale',
+        not exists (select 1 from pases_para_escaneo('lupe prueba borrar')));
+
+      select r.resultado into v_m_texto from registrar_entrega_pase_por_codigo('cb-prx1') r;
+      perform pg_temp.comprobar('Escáner y pases: se entrega con su código', v_m_texto = 'VALIDO_PASE', v_m_texto);
+      select r.resultado into v_m_texto from registrar_entrega_pase_por_codigo('CB-PRX1') r;
+      perform pg_temp.comprobar('Escáner y pases: una sola caja por día, también desde la búsqueda', v_m_texto = 'YA_USADO', v_m_texto);
+      perform pg_temp.comprobar('Escáner y pases: la búsqueda dice que ya recibió hoy',
+        (select s.recibio_hoy from pases_para_escaneo('CB-PRX1') s));
+      select r.resultado into v_m_texto from registrar_entrega_pase_por_codigo('CB-NOEXISTE') r;
+      perform pg_temp.comprobar('Escáner y pases: un código sin pase no existe', v_m_texto = 'NO_EXISTE', v_m_texto);
+
+      update personal set rol = 'voluntario' where usuario_id = v_admin;
+      perform pg_temp.comprobar('Escáner y pases: el voluntario que escanea también los busca',
+        exists (select 1 from pases_para_escaneo('rosa escaner')));
+      update personal set rol = 'admin' where usuario_id = v_admin;
+
+      -- ---------- El mismo nombre ----------
+      perform pg_temp.comprobar('Mismo nombre: la misma persona registrada otra vez ve el pase que ya existe',
+        exists (select 1 from pases_con_mismo_nombre(p_codigo => 'cb-prx2') m where m.codigo_corto = 'CB-PRX1'));
+      perform pg_temp.comprobar('Mismo nombre: también escribiendo el nombre (pase preferente)',
+        exists (select 1 from pases_con_mismo_nombre(p_nombre => '  rosa prueba escaner ') m where m.codigo_corto = 'CB-PRX1'));
+      perform pg_temp.comprobar('Mismo nombre: su propio pase no cuenta',
+        not exists (select 1 from pases_con_mismo_nombre(p_codigo => 'CB-PRX1')));
+
+      -- ---------- Borrar de la lista ----------
+      perform pg_temp.esperar_error('Borrar pase: uno vigente no, primero se quita',
+        'select borrar_pase(''CB-PRX1'')', 'PASE_ACTIVO');
+      perform revocar_pase('CB-PRX1', 'Repetido');
+      perform pg_temp.comprobar('Borrar pase: si ya recibió cajas solo se esconde',
+        borrar_pase('cb-prx1') = 'OCULTO');
+      perform pg_temp.comprobar('Borrar pase: escondido ya no sale en la lista de Pases',
+        not exists (select 1 from listar_pases() l where l.codigo_corto = 'CB-PRX1'));
+      perform pg_temp.comprobar('Borrar pase: sus cajas siguen guardadas',
+        exists (select 1 from entregas_pase e join pases pa on pa.id = e.pase_id
+                  join personas p on p.id = pa.persona_id where p.codigo_corto = 'CB-PRX1'));
+      perform crear_pase('CB-PRX1', 'Se le devuelve');
+      perform pg_temp.comprobar('Borrar pase: si se le vuelve a dar, sale otra vez',
+        exists (select 1 from listar_pases() l where l.codigo_corto = 'CB-PRX1' and l.activo));
+
+      perform crear_pase('CB-PRX3', 'Prueba');
+      perform revocar_pase('CB-PRX3', 'Por error');
+      --  En su propia instruccion: la lectura de la misma instruccion todavia
+      --  ve el pase de antes.
+      v_m_texto := borrar_pase('CB-PRX3');
+      perform pg_temp.comprobar('Borrar pase: si nunca recibió caja, se borra',
+        v_m_texto = 'BORRADO'
+        and not exists (select 1 from pases pa join personas p on p.id = pa.persona_id where p.codigo_corto = 'CB-PRX3'),
+        v_m_texto);
+      perform pg_temp.comprobar('Borrar pase: la persona se queda',
+        exists (select 1 from personas where codigo_corto = 'CB-PRX3'));
+      perform pg_temp.esperar_error('Borrar pase: uno que no existe',
+        'select borrar_pase(''CB-PRX3'')', 'PASE_NO_EXISTE');
+
+      perform revocar_pase('CB-PRX1', 'Otra vez');
+      update personal set rol = 'voluntario' where usuario_id = v_admin;
+      perform pg_temp.esperar_error('Borrar pase: solo el administrador',
+        'select borrar_pase(''CB-PRX1'')', 'SIN_PERMISO');
+      update personal set rol = 'admin' where usuario_id = v_admin;
+
+      -- ---------- Personas recientes ----------
+      insert into personas (codigo_corto, nombre, ciudad, creado_en)
+      values ('CB-PRX4', 'Nueva Prueba Reciente', 'Chula Vista', now() + interval '1 day');
+      insert into personas (codigo_corto, nombre, anonima, creado_en)
+      values ('CB-PRX5', 'Turno 1', true, now() + interval '2 days');
+      perform crear_pase('CB-PRX4', 'Prueba');
+      select * into v_m_fila from personas_recientes(5) limit 1;
+      perform pg_temp.comprobar('Recientes: lo más nuevo arriba, sin los turnos sin datos',
+        v_m_fila.codigo_corto = 'CB-PRX4', v_m_fila.codigo_corto);
+      perform pg_temp.comprobar('Recientes: su ciudad, y que se le dio su pase sin cita',
+        v_m_fila.ciudad = 'Chula Vista' and v_m_fila.origen = 'pase' and v_m_fila.pase_activo
+        and v_m_fila.cita_fecha is null, v_m_fila.origen);
+      perform pg_temp.comprobar('Recientes: cuantas se piden',
+        (select count(*) = 5 from personas_recientes(5)));
+
+      update permisos set activo = false where clave = 'ver_personas';
+      update personal set rol = 'voluntario' where usuario_id = v_admin;
+      perform pg_temp.esperar_error('Recientes: sin la palomita de ver personas no',
+        'select * from personas_recientes()', 'SIN_PERMISO');
+      update personal set rol = 'admin' where usuario_id = v_admin;
+
+      -- ---------- Plantillas de Horarios ----------
+      v_m_id := guardar_plantilla_dia('  Lunes   normal ', '{"filas": "ambas", "capacidad": "25"}'::jsonb, ' Carros y a pie ');
+      perform pg_temp.comprobar('Plantillas: se guarda, con el nombre limpio',
+        exists (select 1 from listar_plantillas_dia() pl
+                 where pl.id = v_m_id and pl.nombre = 'Lunes normal' and pl.descripcion = 'Carros y a pie'
+                   and pl.datos ->> 'capacidad' = '25'));
+      v_m_id2 := guardar_plantilla_dia('LUNES NORMAL', '{"filas": "carro"}'::jsonb);
+      perform pg_temp.comprobar('Plantillas: con el mismo nombre se reemplaza, no se repite',
+        v_m_id2 = v_m_id
+        and (select count(*) = 1 from listar_plantillas_dia() pl where lower(pl.nombre) = 'lunes normal')
+        and (select pl.datos ->> 'filas' = 'carro' from listar_plantillas_dia() pl where pl.id = v_m_id));
+      perform pg_temp.esperar_error('Plantillas: sin nombre no',
+        'select guardar_plantilla_dia(''x'', ''{}''::jsonb)', 'NOMBRE_INVALIDO');
+      perform pg_temp.esperar_error('Plantillas: los datos tienen que venir completos',
+        'select guardar_plantilla_dia(''Jueves'', ''[]''::jsonb)', 'DATOS_INVALIDOS');
+      perform pg_temp.esperar_error('Plantillas: una descripción larguísima no',
+        format('select guardar_plantilla_dia(''Jueves'', ''{}''::jsonb, %L)', repeat('x', 301)), 'DESCRIPCION_MUY_LARGA');
+
+      update personal set rol = 'voluntario' where usuario_id = v_admin;
+      perform pg_temp.esperar_error('Plantillas: solo el administrador las ve',
+        'select * from listar_plantillas_dia()', 'SIN_PERMISO');
+      perform pg_temp.esperar_error('Plantillas: solo el administrador las guarda',
+        'select guardar_plantilla_dia(''Jueves'', ''{}''::jsonb)', 'SIN_PERMISO');
+      update personal set rol = 'admin' where usuario_id = v_admin;
+
+      perform pg_temp.comprobar('Plantillas: se borra', borrar_plantilla_dia(v_m_id));
+      perform pg_temp.esperar_error('Plantillas: no se borra dos veces',
+        format('select borrar_plantilla_dia(%L::uuid)', v_m_id), 'PLANTILLA_NO_EXISTE');
+
+      -- ---------- La palomita de solo pases preferentes ----------
+      update permisos set activo = false where clave = 'dar_pases';
+      update permisos set activo = true  where clave = 'dar_pase_preferente';
+      update personal set rol = 'voluntario' where usuario_id = v_admin;
+      perform pg_temp.comprobar('Pase preferente: con su palomita, el voluntario lo da',
+        exists (select 1 from crear_pase_preferente('Doña Prueba Palomita') p where p.codigo_corto ~ '^CB-\d{5}$'));
+      perform pg_temp.comprobar('Pase preferente: y ve si ya hay otro con ese nombre',
+        exists (select 1 from pases_con_mismo_nombre(p_nombre => 'dona prueba palomita')));
+      perform pg_temp.esperar_error('Pase preferente: esa palomita no da pases comunes',
+        'select * from crear_pase(''CB-PRX2'')', 'SIN_PERMISO');
+      perform pg_temp.esperar_error('Pase preferente: ni quita pases',
+        'select revocar_pase(''CB-PRX4'', null)', 'SIN_PERMISO');
+      perform pg_temp.comprobar('Pase preferente: el panel sabe que la tiene',
+        exists (select 1 from mis_permisos() m where m.clave = 'dar_pase_preferente' and m.activo));
+      update permisos set activo = false where clave = 'dar_pase_preferente';
+      perform pg_temp.esperar_error('Pase preferente: sin ninguna de las dos palomitas no',
+        'select * from crear_pase_preferente(''Otra Prueba'')', 'SIN_PERMISO');
+      update personal set rol = 'admin' where usuario_id = v_admin;
+
+      perform pg_temp.comprobar('El panel, más a la mano: nada se llama desde el navegador sin cuenta, y las plantillas no se leen directo',
+        not has_function_privilege('anon', 'pases_para_escaneo(text)', 'execute')
+        and not has_function_privilege('anon', 'registrar_entrega_pase_por_codigo(text)', 'execute')
+        and not has_function_privilege('anon', 'personas_recientes(integer)', 'execute')
+        and not has_function_privilege('anon', 'borrar_pase(text)', 'execute')
+        and not has_function_privilege('anon', 'pases_con_mismo_nombre(text, text)', 'execute')
+        and not has_function_privilege('anon', 'guardar_plantilla_dia(text, jsonb, text)', 'execute')
+        and not has_function_privilege('authenticated', 'exigir_algun_permiso(text[])', 'execute')
+        and has_function_privilege('authenticated', 'pases_para_escaneo(text)', 'execute')
+        and (select relrowsecurity from pg_class where relname = 'plantillas_dia')
+        and not exists (select 1 from pg_policies where tablename = 'plantillas_dia'));
+    exception when others then
+      update personal set rol = 'admin' where usuario_id = v_admin;
+      perform pg_temp.comprobar('El panel, más a la mano: las pruebas corrieron completas', false, sqlerrm);
     end;
   end if;
 

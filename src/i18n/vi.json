@@ -282,6 +282,16 @@
       "rojo": "Đỏ: hôm nay đã nhận rồi, đừng đưa thêm.",
       "naranja": "Cam: là của ngày khác hoặc hàng khác. Hãy đọc màn hình trước khi phát.",
       "buscar": "Nếu mã không quét được, hãy tìm người đó ở dưới máy ảnh: hàng xe hơi tìm theo tên hoặc mã CB; hàng đi bộ tìm theo số thứ tự."
+    },
+    "pases": {
+      "titulo": "Có thẻ vĩnh viễn",
+      "conPase": "Thẻ vĩnh viễn",
+      "yaRecibio": "Hôm nay đã nhận hộp rồi"
+    },
+    "voluntario": {
+      "titulo": "Thẻ tình nguyện viên",
+      "inactivo": "Người này đã ngưng hoạt động: thẻ không ghi giờ vào. Nếu họ quay lại phục vụ, hãy kích hoạt lại trong «Tình nguyện viên».",
+      "corregir": "Nếu nhầm, hãy sửa trong «Tình nguyện viên», thẻ «Số giờ»."
     }
   },
   "pase": {
@@ -324,12 +334,14 @@
     "pregunta": {
       "renovar": "Tạo mã mới cho {{codigo}}? Mã họ đang giữ sẽ ngừng hoạt động và bạn phải gửi mã mới cho họ.",
       "revocar": "Thu hồi thẻ của {{codigo}}? Thẻ sẽ ngừng hoạt động ngay.",
-      "devolver": "Cấp lại thẻ cho {{codigo}}? Sẽ tạo một mã mới."
+      "devolver": "Cấp lại thẻ cho {{codigo}}? Sẽ tạo một mã mới.",
+      "borrar": "Xóa {{codigo}} khỏi danh sách? Nếu chưa từng nhận hộp, thẻ sẽ bị xóa. Nếu đã nhận, thẻ chỉ không hiện ở đây nữa và các hộp vẫn nằm trong báo cáo."
     },
     "si": {
       "renovar": "Có, tạo mã khác",
       "revocar": "Có, thu hồi thẻ",
-      "devolver": "Có, cấp lại"
+      "devolver": "Có, cấp lại",
+      "borrar": "Có, xóa khỏi danh sách"
     },
     "dar": "Cấp thẻ vĩnh viễn",
     "codigoPersona": "Mã CB của người đó",
@@ -400,6 +412,22 @@
       "si": "Có, ghi nhận đã phát",
       "lista": "Xong: đã ghi nhận thùng của {{nombre}} ngày {{dia}}.",
       "hoy": "Đã nhận hôm nay"
+    },
+    "mismoNombre": {
+      "titulo_other": "Đã có {{count}} thẻ mang tên này",
+      "ayuda": "Nếu là cùng một người, đừng cấp thêm: họ đã có thẻ rồi. Nếu là người khác trùng tên, hãy bấm nút lần nữa.",
+      "darIgual": "Là người khác: cấp thẻ"
+    },
+    "opciones": {
+      "boton": "Tùy chọn",
+      "motivo": "Lý do: {{motivo}}",
+      "ultima": "Hộp gần nhất: {{fecha}}",
+      "quitado": "Đã thu hồi"
+    },
+    "borrar": {
+      "boton": "Xóa khỏi danh sách",
+      "borrado": "Xong: {{codigo}} đã được xóa khỏi danh sách.",
+      "oculto": "Xong: {{codigo}} không còn hiện trong danh sách. Vì đã nhận hộp, các hộp đó vẫn được tính trong báo cáo."
     }
   },
   "panel": {
@@ -835,7 +863,12 @@
       "A_PIE_CAPACIDAD_INVALIDA": "Số lượng phải từ 1 trở lên, hoặc không giới hạn.",
       "A_PIE_APERTURA_REQUERIDA": "Thiếu ngày giờ mở lấy số.",
       "A_PIE_APERTURA_DESPUES_DE_INICIO": "Phải mở lấy số trước khi bắt đầu phát.",
-      "A_PIE_CODIGO_HASTA_REQUERIDA": "Thiếu giờ ngừng yêu cầu mã của hôm nay."
+      "A_PIE_CODIGO_HASTA_REQUERIDA": "Thiếu giờ ngừng yêu cầu mã của hôm nay.",
+      "NOMBRE_INVALIDO": "Hãy nhập tên mẫu từ 2 đến 60 chữ.",
+      "DESCRIPCION_MUY_LARGA": "Mô tả quá dài: tối đa 300 chữ.",
+      "DATOS_INVALIDOS": "Ngày này còn thiếu thông tin để lưu thành mẫu (ví dụ, giờ của hàng đi bộ).",
+      "DEMASIADAS_PLANTILLAS": "Đã có 30 mẫu. Hãy xóa bớt ở «Ngày mới» để lưu mẫu khác.",
+      "PLANTILLA_NO_EXISTE": "Mẫu này không còn nữa."
     },
     "activarSuscriptores": "Bật đăng ký sớm cho người theo dõi trên Facebook",
     "entran": "Người theo dõi được vào",
@@ -875,6 +908,35 @@
       "copiando": "Đang sao chép…",
       "listo": "Xong: đã sao chép từ {{fecha}}. Kiểm tra lại rồi bấm «Tạo ngày».",
       "error": "Không sao chép được. Hãy điền tay hoặc thử lại."
+    },
+    "codigoDelDiaCreado": "Mã của ngày cho hàng đi bộ:",
+    "codigoDelDiaCartel": "Mã cũng có trong ngày đó, ở mục «Hàng đi bộ», cùng áp phích để in.",
+    "plantillas": {
+      "usar": "Dùng một mẫu đã lưu",
+      "usada": "Xong: đã dùng «{{nombre}}». Chọn ngày, kiểm tra lại và bấm «Tạo ngày».",
+      "ninguna": "Lúc nào cũng giống nhau? Mở một ngày trong danh sách và bấm «Lưu thành mẫu»: sau đó dùng ở đây chỉ với một lần bấm.",
+      "borrar": "Xóa mẫu",
+      "confirmarBorrar": "Xóa mẫu «{{nombre}}»? Các ngày đã tạo bằng mẫu này không thay đổi.",
+      "guardarComo": "Lưu thành mẫu",
+      "guardarAyuda": "Lưu khung giờ, số chỗ, giờ mở đăng ký và hàng đi bộ với một cái tên, để tạo các ngày khác giống vậy chỉ với một lần bấm.",
+      "preparando": "Đang chuẩn bị…",
+      "nombre": "Tên mẫu",
+      "nombreEjemplo": "Ví dụ: Thứ Hai bình thường",
+      "descripcion": "Mô tả (không bắt buộc)",
+      "descripcionEjemplo": "Ví dụ: khi xe tải lớn đến",
+      "yaExiste": "Đã có mẫu tên «{{nombre}}»: nếu lưu, mẫu đó sẽ bị thay.",
+      "guardar": "Lưu mẫu",
+      "reemplazar": "Thay mẫu",
+      "guardando": "Đang lưu…",
+      "guardada": "Xong: đã lưu mẫu «{{nombre}}». Dùng mẫu này ở «Ngày mới».",
+      "resumenCarros": "Xe từ {{desde}} đến {{hasta}}, {{porHorario}} mỗi khung giờ",
+      "resumenTotal": "tổng cộng {{total}}",
+      "resumenAbre_other": "Mở đăng ký trước {{count}} ngày, lúc {{hora}}",
+      "resumenAPie": "Đi bộ từ {{hora}}, {{cupo}} số",
+      "resumenAPieSinLimite": "Đi bộ từ {{hora}}, không giới hạn số",
+      "resumenCodigo": "Có mã của ngày",
+      "resumenCodigoHasta": "Có mã của ngày đến {{hora}}",
+      "cargando": "Đang tìm các mẫu…"
     }
   },
   "incidencias": {
@@ -939,7 +1001,8 @@
       "cuenta": "Đã báo: {{avisadas}} trên {{total}}",
       "boton": "WhatsApp",
       "avisada": "Đã báo",
-      "sinTelefono": "Không có số điện thoại"
+      "sinTelefono": "Không có số điện thoại",
+      "botonSms": "Tin nhắn SMS"
     },
     "publico": {
       "retraso": "Buổi phát ngày {{fecha}} bị trễ {{minutos}} phút. Mọi người vào theo thứ tự như cũ, trễ {{minutos}} phút so với giờ của mình.",
@@ -997,7 +1060,7 @@
       },
       "buscar": {
         "titulo": "Nếu không quét được mã QR",
-        "texto": "Ở hàng xe, bấm “Tìm theo tên hoặc mã”: bạn thấy ngay danh sách người của hôm nay. Gõ một phần tên (dù không chắc cách viết: “Javier” cũng tìm ra “Xavier”) hoặc mã của họ, bấm vào người đó rồi bấm “Ghi nhận đã nhận hàng”. Ở hàng đi bộ, gõ số thứ tự hoặc các chữ số trong mã của họ bên dưới máy ảnh: kết quả hiện ra khi bạn gõ. Bấm vào số để phát, hoặc bấm “i” để xem chi tiết."
+        "texto": "Ở hàng xe, bấm “Tìm theo tên hoặc mã”: bạn thấy ngay danh sách người của hôm nay. Gõ một phần tên (dù không chắc cách viết: “Javier” cũng tìm ra “Xavier”) hoặc mã của họ, bấm vào người đó rồi bấm “Ghi nhận đã nhận hàng”. Ở hàng đi bộ, gõ số thứ tự hoặc các chữ số trong mã của họ bên dưới máy ảnh: kết quả hiện ra khi bạn gõ. Bấm vào số để phát, hoặc bấm “i” để xem chi tiết. Khi tìm, các thẻ cũng hiện ra cùng ghi chú: kiểm tra đúng người rồi phát hộp ngay tại đó."
       },
       "sinCita": {
         "titulo": "Nếu có người đến mà không có lịch hẹn",
@@ -1008,12 +1071,12 @@
         "texto": "Bao nhiêu người đã đến, còn bao nhiêu người, và danh sách trong ngày. Nút “Xem” mở hồ sơ của một người. Quản trị viên còn thấy mã QR của họ ở đó và có thể đánh dấu đã phát một thùng chưa được ghi lại."
       },
       "registrar": {
-        "titulo": "Đăng ký một người",
-        "texto": "Dành cho người không tự đăng ký được, như người lớn tuổi không có điện thoại: bạn cho họ một lịch hẹn vào một ngày. Thẻ dài hạn được cấp ở mục «Thẻ vào»."
+        "titulo": "Thêm một người",
+        "texto": "Trong «Người đăng ký», bấm «Thêm người» và chọn cấp gì: lịch hẹn cho một ngày (cho người không tự đăng ký được, như người lớn tuổi không có điện thoại), thẻ vĩnh viễn hoặc thẻ ưu tiên."
       },
       "horarios": {
         "titulo": "Khung giờ và số chỗ",
-        "texto": "Ở đây bạn tạo các ngày phát, khung giờ và số chỗ của mỗi khung. Nếu xe tải đến trễ hoặc cần dời hay hủy một ngày, hãy dùng “Ngày này có sự cố”."
+        "texto": "Ở đây bạn tạo các ngày phát, khung giờ và số chỗ của mỗi khung. Mở một ngày và bấm “Lưu thành mẫu”: sau đó, ở “Ngày mới”, bạn dùng mẫu chỉ với một lần bấm. Nếu xe tải đến trễ hoặc cần dời hay hủy một ngày, hãy dùng “Ngày này có sự cố”."
       },
       "reportes": {
         "titulo": "Báo cáo",
@@ -1049,15 +1112,15 @@
       },
       "personas": {
         "titulo": "Mọi người",
-        "texto": "Tìm một người theo tên, số điện thoại hoặc mã CB, kể cả khi họ đăng ký nhiều lần. Từ đó bạn cấp thẻ hoặc chuyển họ thành VIP."
+        "texto": "Khi mở ra, bạn thấy những người đăng ký gần đây nhất, mới nhất ở trên: lúc mấy giờ, ở thành phố nào, lịch hẹn của họ và họ tự đăng ký trực tuyến hay được đăng ký từ trang quản lý. Bấm vào một người để xem hồ sơ. Để tìm, hãy gõ tên, số điện thoại hoặc mã CB; từ đó bạn cấp thẻ hoặc chuyển họ thành VIP."
       },
       "pases": {
         "titulo": "Thẻ dài hạn",
-        "texto": "Khi cấp thẻ, trước tiên chọn người đó đã có mã CB hay chưa. Nếu chưa, bạn đăng ký cho họ ngay tại đó. Thẻ dùng được ở hàng xe và hàng đi bộ, và bạn có thể đánh dấu là VIP."
+        "texto": "Khi cấp thẻ, trước tiên chọn người đó đã có mã CB hay chưa. Nếu chưa, bạn đăng ký cho họ ngay tại đó. Nếu đã có người khác trùng tên có thẻ, hệ thống sẽ báo trước. Trong danh sách, mỗi thẻ có nút «Tùy chọn»: xem mã QR, cấp mã mới, thu hồi và những việc khác."
       },
       "voluntarios": {
         "titulo": "Giờ vào và ra của tình nguyện viên",
-        "texto": "Mỗi tình nguyện viên có thẻ với mã QR màu xanh lá. Khi họ đến và khi họ về, hãy quét thẻ trong «Tình nguyện viên»: lần đầu là giờ vào, lần sau là giờ ra. Số giờ của họ cũng ở đó."
+        "texto": "Mỗi tình nguyện viên có thẻ với mã QR màu xanh lá. Khi họ đến và khi họ về, hãy quét thẻ trong «Tình nguyện viên»: lần đầu là giờ vào, lần sau là giờ ra; số giờ của họ cũng ở đó. Bạn cũng có thể quét thẻ trong «Quét mã», không cần đổi màn hình."
       }
     },
     "escena": {
@@ -1207,7 +1270,8 @@
       "FILA_INVALIDA": "Hãy chọn hàng: xe hơi hoặc đi bộ.",
       "NO_ES_DIA_DE_ENTREGA": "Hôm đó không có phát (hoặc đã hủy).",
       "PASE_REVOCADO": "Hôm đó người này không còn thẻ.",
-      "PASE_YA_ENTREGADO": "Hôm đó đã nhận thùng bằng thẻ này: mỗi ngày một thùng."
+      "PASE_YA_ENTREGADO": "Hôm đó đã nhận thùng bằng thẻ này: mỗi ngày một thùng.",
+      "PASE_ACTIVO": "Thẻ này vẫn còn hiệu lực: hãy thu hồi trước."
     }
   },
   "sinCita": {
@@ -1786,6 +1850,10 @@
       "anular_entregas": {
         "nombre": "Hoàn tác lần phát",
         "ayuda": "Hoàn tác một lần phát hôm nay bị ghi nhầm (nhầm người). Sẽ ghi lại ai làm và lý do."
+      },
+      "dar_pase_preferente": {
+        "nombre": "Cấp thẻ ưu tiên",
+        "ayuda": "Chỉ thẻ ưu tiên (người cao tuổi, đi lại khó khăn). Không được thu hồi thẻ hay cấp mã mới."
       }
     },
     "nunca": {
@@ -2406,7 +2474,44 @@
     },
     "verPase": "Xem thẻ của họ",
     "copiar": "Sao chép liên kết để gửi",
-    "copiado": "Đã sao chép liên kết"
+    "copiado": "Đã sao chép liên kết",
+    "recientes": {
+      "titulo": "Đăng ký gần đây",
+      "ayuda": "Mới nhất ở trên. Bấm vào một người để xem hồ sơ.",
+      "cargando": "Đang tải danh sách đăng ký…",
+      "error": "Không tải được danh sách đăng ký gần đây. Bạn có thể tìm người ở phía trên.",
+      "sinRegistros": "Chưa có ai đăng ký.",
+      "hoy": "Hôm nay",
+      "ayer": "Hôm qua",
+      "cuantos_other": "{{count}} lần đăng ký",
+      "cita": "Lịch hẹn: {{dia}}, {{hora}}",
+      "citaAPie": "Hàng đi bộ: {{dia}}",
+      "sinCita": "Không có lịch hẹn",
+      "soloPase": "Có thẻ, không có lịch hẹn",
+      "origen": {
+        "sola": "Tự đăng ký trực tuyến",
+        "panel": "Từ trang quản lý",
+        "pase": "Thẻ từ trang quản lý"
+      }
+    },
+    "agregar": {
+      "boton": "Thêm người",
+      "titulo": "Thêm người",
+      "cerrar": "Đóng",
+      "pregunta": "Bạn sẽ cấp gì cho người này?",
+      "cita": {
+        "titulo": "Lịch hẹn cho một ngày",
+        "ayuda": "Thông tin của họ và một khung giờ, cho người không tự đăng ký được."
+      },
+      "pase": {
+        "titulo": "Thẻ vĩnh viễn",
+        "ayuda": "Thông tin của họ, không cần ngày hay khung giờ. Dùng được cho đến khi bị thu hồi."
+      },
+      "preferente": {
+        "titulo": "Thẻ ưu tiên",
+        "ayuda": "Người cao tuổi hoặc đi lại khó khăn: chỉ cần tên."
+      }
+    }
   },
   "diaEntrega": {
     "elegir": "Chọn một ngày",
@@ -2443,7 +2548,8 @@
     "enviado": "đã gửi",
     "pendiente": "chưa gửi",
     "marcarEnviado": "Đánh dấu đã gửi",
-    "marcarPendiente": "Đánh dấu chưa gửi"
+    "marcarPendiente": "Đánh dấu chưa gửi",
+    "abrirSms": "Mở tin nhắn SMS"
   },
   "turnoAPie": {
     "titulo": "Hàng đi bộ",
@@ -2553,7 +2659,9 @@
       "listo": "Xong, áp phích đã được tải xuống.",
       "error": "Không chuẩn bị được áp phích. Hãy thử lại.",
       "mensaje": "Quét ở đây để lấy số",
-      "recuadro": "Mã hôm nay:"
+      "recuadro": "Mã hôm nay:",
+      "botonDelDia": "Tải áp phích của ngày này",
+      "ayudaConCodigo": "«Tải áp phích» có ô trống để viết mã bằng tay và dùng được mọi ngày. «Tải áp phích của ngày này» đã in sẵn mã của ngày đó."
     },
     "hasta": {
       "titulo": "Yêu cầu mã đến mấy giờ?",

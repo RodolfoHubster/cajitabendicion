@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: vi.fn() } }))
 
+import es from '../i18n/es.json'
 import { supabase } from '../lib/supabase'
 import {
   ANTICIPOS,
@@ -10,11 +11,14 @@ import {
   actualizarBloque,
   actualizarDiaEntrega,
   anticipoDe,
+  borrarPlantillaDia,
   calcularAnticipado,
   cambiarAccesoSuscriptores,
   contarHorarios,
   crearDiaEntrega,
+  guardarPlantillaDia,
   listarDiasEntrega,
+  listarPlantillasDia,
   suscriptoresSinEfecto,
   totalDeLugares,
 } from './diasEntrega'
@@ -194,5 +198,43 @@ describe('cuanta gente cabe', () => {
     expect(totalDeLugares('14:00', '15:00', '-3')).toBeNull()
     expect(totalDeLugares('14:00', '15:00', '2.5')).toBeNull()
     expect(totalDeLugares('18:30', '14:00', 20)).toBeNull()
+  })
+})
+
+describe('las plantillas de Horarios (seccion 61)', () => {
+  it('se listan', async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ id: 'p1', nombre: 'Lunes normal' }], error: null })
+    await expect(listarPlantillasDia()).resolves.toEqual([{ id: 'p1', nombre: 'Lunes normal' }])
+    expect(supabase.rpc).toHaveBeenCalledWith('listar_plantillas_dia', {})
+  })
+
+  it('se guardan con el nombre limpio, y una descripcion vacia va como null', async () => {
+    supabase.rpc.mockResolvedValue({ data: 'p1', error: null })
+    await guardarPlantillaDia({ nombre: '  Lunes normal ', datos: { filas: 'carro' }, descripcion: '   ' })
+    expect(supabase.rpc).toHaveBeenCalledWith('guardar_plantilla_dia', {
+      p_nombre: 'Lunes normal',
+      p_datos: { filas: 'carro' },
+      p_descripcion: null,
+    })
+  })
+
+  it('los errores llegan con su codigo, y cada uno tiene su texto', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: 'P0001: DEMASIADAS_PLANTILLAS' } })
+    await expect(guardarPlantillaDia({ nombre: 'Lunes', datos: {} })).rejects.toThrow('DEMASIADAS_PLANTILLAS')
+    for (const codigo of [
+      'NOMBRE_INVALIDO',
+      'DESCRIPCION_MUY_LARGA',
+      'DATOS_INVALIDOS',
+      'DEMASIADAS_PLANTILLAS',
+      'PLANTILLA_NO_EXISTE',
+    ]) {
+      expect(es.diasAdmin.errores[codigo], codigo).toBeTruthy()
+    }
+  })
+
+  it('se borran por su id', async () => {
+    supabase.rpc.mockResolvedValue({ data: true, error: null })
+    await expect(borrarPlantillaDia('p1')).resolves.toBe(true)
+    expect(supabase.rpc).toHaveBeenCalledWith('borrar_plantilla_dia', { p_id: 'p1' })
   })
 })

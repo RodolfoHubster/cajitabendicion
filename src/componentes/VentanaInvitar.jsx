@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaWhatsapp } from 'react-icons/fa6'
-import { LuCircleCheck, LuInfo, LuSkipForward, LuX } from 'react-icons/lu'
+import { LuCircleCheck, LuInfo, LuMessageSquareText, LuSkipForward, LuX } from 'react-icons/lu'
 import {
   enlaceInvitacion,
+  enlaceInvitacionSms,
   juntarNombres,
   leerInvitadas,
   marcarInvitada,
@@ -147,18 +148,37 @@ export default function VentanaInvitar({ fecha, filas, alCerrar }) {
                     <FaWhatsapp aria-hidden="true" className="h-5 w-5" />
                     <span className="min-w-0">{t('invitar.abrirOtraVez')}</span>
                   </a>
+                  <a
+                    className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-principal px-4 text-base font-semibold text-principal sm:col-span-2"
+                    href={enlaceInvitacionSms(actual, fecha, sitio)}
+                  >
+                    <LuMessageSquareText aria-hidden="true" className="h-5 w-5" />
+                    <span className="min-w-0">{t('invitar.abrirSms')}</span>
+                  </a>
                 </div>
               ) : (
-                <a
-                  className="mt-3 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A47] px-4 text-base font-bold text-white transition hover:brightness-110"
-                  href={enlaceInvitacion(actual, fecha, sitio)}
-                  onClick={() => setAbierto(true)}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  <FaWhatsapp aria-hidden="true" className="h-6 w-6" />
-                  <span className="min-w-0">{t('invitar.abrir')}</span>
-                </a>
+                <div className="mt-3 grid gap-2">
+                  <a
+                    className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A47] px-4 text-base font-bold text-white transition hover:brightness-110"
+                    href={enlaceInvitacion(actual, fecha, sitio)}
+                    onClick={() => setAbierto(true)}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <FaWhatsapp aria-hidden="true" className="h-6 w-6" />
+                    <span className="min-w-0">{t('invitar.abrir')}</span>
+                  </a>
+                  {/* Seccion 61: quien no tiene WhatsApp, por mensaje de texto
+                      (lo manda este telefono, sin costo para la iglesia). */}
+                  <a
+                    className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-principal bg-superficie px-4 text-base font-bold text-principal transition hover:bg-principal/5"
+                    href={enlaceInvitacionSms(actual, fecha, sitio)}
+                    onClick={() => setAbierto(true)}
+                  >
+                    <LuMessageSquareText aria-hidden="true" className="h-6 w-6" />
+                    <span className="min-w-0">{t('invitar.abrirSms')}</span>
+                  </a>
+                </div>
               )}
 
               <button
@@ -214,6 +234,13 @@ export default function VentanaInvitar({ fecha, filas, alCerrar }) {
                             target="_blank"
                           >
                             <FaWhatsapp aria-hidden="true" className="h-6 w-6" />
+                          </a>
+                          <a
+                            aria-label={t('invitar.abrirSms')}
+                            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl text-principal transition hover:bg-principal/10"
+                            href={enlaceInvitacionSms(envio, fecha, sitio)}
+                          >
+                            <LuMessageSquareText aria-hidden="true" className="h-6 w-6" />
                           </a>
                           <button
                             className="min-h-12 rounded-xl px-2 text-chica font-semibold text-principal underline underline-offset-4"

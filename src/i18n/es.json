@@ -277,6 +277,16 @@
       "rojo": "Rojo: ya recibió hoy, no le des otra.",
       "naranja": "Naranja: es de otra fecha o de otra fila. Lee lo que dice la pantalla antes de entregar.",
       "buscar": "Si el código no se lee, búscala debajo de la cámara: en carros, por nombre o por su código CB; a pie, por su número de turno."
+    },
+    "pases": {
+      "titulo": "Con pase permanente",
+      "conPase": "Pase permanente",
+      "yaRecibio": "Ya recibió su caja hoy"
+    },
+    "voluntario": {
+      "titulo": "Credencial de voluntario",
+      "inactivo": "Está dado de baja: su credencial no marca entrada. Si va a volver a servir, dalo de alta en «Voluntarios».",
+      "corregir": "Si fue un error, corrígelo en «Voluntarios», pestaña «Horas»."
     }
   },
   "pase": {
@@ -319,12 +329,14 @@
     "pregunta": {
       "renovar": "¿Generar un código nuevo para {{codigo}}? El que la persona trae ahora dejará de servir y tendrás que mandarle el nuevo.",
       "revocar": "¿Quitarle el pase a {{codigo}}? Dejará de servir al momento.",
-      "devolver": "¿Volver a darle el pase a {{codigo}}? Se le genera un código nuevo."
+      "devolver": "¿Volver a darle el pase a {{codigo}}? Se le genera un código nuevo.",
+      "borrar": "¿Borrar {{codigo}} de la lista? Si nunca recibió caja, se borra. Si ya recibió, solo deja de salir aquí y sus cajas siguen en los reportes."
     },
     "si": {
       "renovar": "Sí, generar otro",
       "revocar": "Sí, quitar el pase",
-      "devolver": "Sí, dárselo otra vez"
+      "devolver": "Sí, dárselo otra vez",
+      "borrar": "Sí, borrar de la lista"
     },
     "dar": "Dar pase permanente",
     "codigoPersona": "Código CB de la persona",
@@ -397,6 +409,23 @@
       "si": "Sí, marcar la entrega",
       "lista": "Listo: quedó marcada la caja de {{nombre}} del {{dia}}.",
       "hoy": "Recibió hoy"
+    },
+    "mismoNombre": {
+      "titulo_one": "Ya hay {{count}} pase con ese nombre",
+      "titulo_other": "Ya hay {{count}} pases con ese nombre",
+      "ayuda": "Si es la misma persona, no le des otro: ya tiene el suyo. Si es otra que se llama igual, vuelve a tocar el botón.",
+      "darIgual": "Es otra persona: dar el pase"
+    },
+    "opciones": {
+      "boton": "Opciones",
+      "motivo": "Motivo: {{motivo}}",
+      "ultima": "Última caja: {{fecha}}",
+      "quitado": "Retirado"
+    },
+    "borrar": {
+      "boton": "Borrar de la lista",
+      "borrado": "Listo: {{codigo}} se borró de la lista.",
+      "oculto": "Listo: {{codigo}} ya no sale en la lista. Como recibió cajas, esas siguen contando en los reportes."
     }
   },
   "panel": {
@@ -840,7 +869,12 @@
       "A_PIE_CAPACIDAD_INVALIDA": "Los turnos tienen que ser 1 o más, o sin límite.",
       "A_PIE_APERTURA_REQUERIDA": "Falta la fecha y hora en que se abren los turnos.",
       "A_PIE_APERTURA_DESPUES_DE_INICIO": "Los turnos tienen que abrirse antes de empezar a entregar.",
-      "A_PIE_CODIGO_HASTA_REQUERIDA": "Falta la hora hasta la que se pide el código del día."
+      "A_PIE_CODIGO_HASTA_REQUERIDA": "Falta la hora hasta la que se pide el código del día.",
+      "NOMBRE_INVALIDO": "Escribe un nombre de 2 a 60 letras para la plantilla.",
+      "DESCRIPCION_MUY_LARGA": "La descripción es muy larga: hasta 300 letras.",
+      "DATOS_INVALIDOS": "A esta fecha le falta algo para guardarla como plantilla (por ejemplo, la hora de la fila a pie).",
+      "DEMASIADAS_PLANTILLAS": "Ya hay 30 plantillas. Borra alguna en «Nueva fecha» para guardar otra.",
+      "PLANTILLA_NO_EXISTE": "Esa plantilla ya no existe."
     },
     "activarSuscriptores": "Activar acceso para suscriptores de Facebook",
     "entran": "Los suscriptores entran",
@@ -880,6 +914,36 @@
       "copiando": "Copiando…",
       "listo": "Listo: se copió lo del {{fecha}}. Revisa y toca «Crear fecha».",
       "error": "No se pudo copiar. Llénala a mano o vuelve a intentar."
+    },
+    "codigoDelDiaCreado": "Código del día para la fila a pie:",
+    "codigoDelDiaCartel": "También está en la fecha, en «Fila a pie», con el cartel para imprimir.",
+    "plantillas": {
+      "usar": "Usar una plantilla guardada",
+      "usada": "Listo: se usó «{{nombre}}». Escoge la fecha, revisa y toca «Crear fecha».",
+      "ninguna": "¿Siempre igual? Abre una fecha de la lista y toca «Guardar como plantilla»: aquí la usas con un toque.",
+      "borrar": "Borrar plantilla",
+      "confirmarBorrar": "¿Borrar la plantilla «{{nombre}}»? Las fechas que ya creaste con ella no cambian.",
+      "guardarComo": "Guardar como plantilla",
+      "guardarAyuda": "Guarda sus horarios, lugares, apertura y fila a pie con un nombre, para crear otras fechas igual con un toque.",
+      "preparando": "Preparando…",
+      "nombre": "Nombre de la plantilla",
+      "nombreEjemplo": "Por ejemplo: Lunes normal",
+      "descripcion": "Descripción (opcional)",
+      "descripcionEjemplo": "Por ejemplo: para cuando llega el camión grande",
+      "yaExiste": "Ya hay una plantilla llamada «{{nombre}}»: si guardas, se reemplaza.",
+      "guardar": "Guardar plantilla",
+      "reemplazar": "Reemplazar plantilla",
+      "guardando": "Guardando…",
+      "guardada": "Listo: se guardó la plantilla «{{nombre}}». Úsala en «Nueva fecha».",
+      "resumenCarros": "Carros de {{desde}} a {{hasta}}, {{porHorario}} por horario",
+      "resumenTotal": "{{total}} en total",
+      "resumenAbre_one": "Los registros abren {{count}} día antes, a las {{hora}}",
+      "resumenAbre_other": "Los registros abren {{count}} días antes, a las {{hora}}",
+      "resumenAPie": "A pie desde las {{hora}}, {{cupo}} turnos",
+      "resumenAPieSinLimite": "A pie desde las {{hora}}, sin límite de turnos",
+      "resumenCodigo": "Con código del día",
+      "resumenCodigoHasta": "Con código del día hasta las {{hora}}",
+      "cargando": "Buscando las plantillas…"
     }
   },
   "incidencias": {
@@ -944,7 +1008,8 @@
       "cuenta": "Avisadas: {{avisadas}} de {{total}}",
       "boton": "WhatsApp",
       "avisada": "Avisada",
-      "sinTelefono": "Sin teléfono"
+      "sinTelefono": "Sin teléfono",
+      "botonSms": "Mensaje de texto"
     },
     "publico": {
       "retraso": "La entrega del {{fecha}} va con {{minutos}} minutos de retraso. Todos pasan en el mismo orden, {{minutos}} minutos después de su hora.",
@@ -1002,7 +1067,7 @@
       },
       "buscar": {
         "titulo": "Si el QR no se deja leer",
-        "texto": "En la fila de carros toca «Buscar por nombre o código»: ves ahí mismo la gente de hoy. Escribe un pedazo del nombre (aunque no sepas cómo se escribe: «Javier» también encuentra a «Xavier») o su código, toca a la persona y luego «Registrar entrega». En la fila a pie, debajo de la cámara escribe el número de turno o los números de su código: los resultados salen mientras escribes. Toca el turno para entregar, o la «i» para ver su detalle."
+        "texto": "En la fila de carros toca «Buscar por nombre o código»: ves ahí mismo la gente de hoy. Escribe un pedazo del nombre (aunque no sepas cómo se escribe: «Javier» también encuentra a «Xavier») o su código, toca a la persona y luego «Registrar entrega». En la fila a pie, debajo de la cámara escribe el número de turno o los números de su código: los resultados salen mientras escribes. Toca el turno para entregar, o la «i» para ver su detalle. Los pases también salen al buscar, con su nota: revisa que sea la persona y entrega ahí mismo."
       },
       "sinCita": {
         "titulo": "Si llega alguien sin cita",
@@ -1013,12 +1078,12 @@
         "texto": "Cuántos han pasado, cuántos faltan y la lista del día. Con «Ver» abres la ficha de una persona. El administrador también ve ahí su QR y puede marcar como entregada una caja que no se registró."
       },
       "registrar": {
-        "titulo": "Registrar a una persona",
-        "texto": "Para quien no puede registrarse sola, como un adulto mayor sin celular: le das una cita para una fecha. Los pases permanentes se dan en «Pases»."
+        "titulo": "Agregar a una persona",
+        "texto": "En «Personas» toca «Agregar persona» y escoge qué le das: una cita para un día (para quien no puede registrarse sola, como un adulto mayor sin celular), un pase permanente o un pase preferente."
       },
       "horarios": {
         "titulo": "Horarios y cupos",
-        "texto": "Aquí creas las fechas de entrega, sus horarios y cuántos caben en cada uno. Si el camión llega tarde o hay que mover o cancelar un día, usa «Hay un problema este día»."
+        "texto": "Aquí creas las fechas de entrega, sus horarios y cuántos caben en cada uno. Abre una fecha y toca «Guardar como plantilla»: luego, en «Nueva fecha», la usas con un toque. Si el camión llega tarde o hay que mover o cancelar un día, usa «Hay un problema este día»."
       },
       "reportes": {
         "titulo": "Reportes",
@@ -1054,15 +1119,15 @@
       },
       "personas": {
         "titulo": "Personas",
-        "texto": "Busca a alguien por nombre, teléfono o código CB, aunque se haya registrado varias veces. Desde ahí mismo le das su pase o lo haces VIP."
+        "texto": "Al entrar ves los registros más recientes, lo nuevo arriba: a qué hora, de qué ciudad, su cita y si se registró en línea o desde el panel. Toca a alguien para ver su ficha. Para buscar, escribe su nombre, teléfono o código CB; desde ahí le das su pase o lo haces VIP."
       },
       "pases": {
         "titulo": "Pases permanentes",
-        "texto": "Al dar un pase, primero dices si la persona ya tiene código CB. Si no, la registras ahí mismo. El pase sirve en carro y a pie, y lo puedes marcar como VIP."
+        "texto": "Al dar un pase, primero dices si la persona ya tiene código CB. Si no, la registras ahí mismo. Si otra persona con el mismo nombre ya tiene pase, te avisa antes. En la lista, cada pase tiene su botón «Opciones»: ver su QR, renovar el código, retirarlo y lo demás."
       },
       "voluntarios": {
         "titulo": "Entrada y salida de los voluntarios",
-        "texto": "Cada voluntario tiene su credencial con un QR verde. Cuando llegue y cuando se vaya, escanéala en «Voluntarios»: la primera vez es su entrada y la segunda su salida. Ahí mismo ves sus horas."
+        "texto": "Cada voluntario tiene su credencial con un QR verde. Cuando llegue y cuando se vaya, escanéala en «Voluntarios»: la primera vez es su entrada y la segunda su salida; ahí mismo ves sus horas. También la puedes escanear en «Escanear», sin cambiar de pantalla."
       }
     },
     "escena": {
@@ -1214,7 +1279,8 @@
       "FILA_INVALIDA": "Escoge la fila: carros o a pie.",
       "NO_ES_DIA_DE_ENTREGA": "Ese día no hubo entrega (o se canceló).",
       "PASE_REVOCADO": "Ese día esta persona ya no tenía su pase.",
-      "PASE_YA_ENTREGADO": "Ese día ya recibió su caja con este pase: una sola caja por día."
+      "PASE_YA_ENTREGADO": "Ese día ya recibió su caja con este pase: una sola caja por día.",
+      "PASE_ACTIVO": "Ese pase sigue vigente: primero retíralo."
     }
   },
   "sinCita": {
@@ -1796,6 +1862,10 @@
       "anular_entregas": {
         "nombre": "Deshacer entregas",
         "ayuda": "Deshacer una entrega de hoy marcada por error (la persona equivocada). Queda anotado quién y por qué."
+      },
+      "dar_pase_preferente": {
+        "nombre": "Dar pase preferente",
+        "ayuda": "Solo el pase preferente (tercera edad, movilidad reducida). No deja retirar pases ni renovar códigos."
       }
     },
     "nunca": {
@@ -2423,7 +2493,45 @@
     },
     "verPase": "Ver su pase",
     "copiar": "Copiar enlace para mandárselo",
-    "copiado": "Enlace copiado"
+    "copiado": "Enlace copiado",
+    "recientes": {
+      "titulo": "Registros recientes",
+      "ayuda": "Lo más nuevo arriba. Toca a una persona para ver su ficha.",
+      "cargando": "Cargando los registros…",
+      "error": "No pudimos cargar los registros recientes. Puedes buscar a alguien arriba.",
+      "sinRegistros": "Todavía no hay registros.",
+      "hoy": "Hoy",
+      "ayer": "Ayer",
+      "cuantos_one": "{{count}} registro",
+      "cuantos_other": "{{count}} registros",
+      "cita": "Cita: {{dia}}, {{hora}}",
+      "citaAPie": "Fila a pie: {{dia}}",
+      "sinCita": "Sin cita",
+      "soloPase": "Con pase, sin cita",
+      "origen": {
+        "sola": "Se registró en línea",
+        "panel": "Desde el panel",
+        "pase": "Pase desde el panel"
+      }
+    },
+    "agregar": {
+      "boton": "Agregar persona",
+      "titulo": "Agregar persona",
+      "cerrar": "Cerrar",
+      "pregunta": "¿Qué le vas a dar?",
+      "cita": {
+        "titulo": "Cita para un día",
+        "ayuda": "Sus datos y un horario, para quien no pudo registrarse sola."
+      },
+      "pase": {
+        "titulo": "Pase permanente",
+        "ayuda": "Sus datos, sin fecha ni horario. Sirve hasta que se lo quiten."
+      },
+      "preferente": {
+        "titulo": "Pase preferente",
+        "ayuda": "Tercera edad o movilidad reducida: con su nombre basta."
+      }
+    }
   },
   "diaEntrega": {
     "elegir": "Elige un día",
@@ -2466,7 +2574,8 @@
     "enviado": "enviado",
     "pendiente": "falta",
     "marcarEnviado": "Marcar enviado",
-    "marcarPendiente": "Marcar que falta"
+    "marcarPendiente": "Marcar que falta",
+    "abrirSms": "Abrir mensaje de texto (SMS)"
   },
   "turnoAPie": {
     "titulo": "Fila a pie",
@@ -2578,7 +2687,9 @@
       "listo": "Listo, el cartel se descargó.",
       "error": "No se pudo preparar el cartel. Vuelve a intentar.",
       "mensaje": "Escanea aquí para sacar tu turno",
-      "recuadro": "Código del día:"
+      "recuadro": "Código del día:",
+      "botonDelDia": "Descargar cartel de este día",
+      "ayudaConCodigo": "«Descargar cartel» trae el recuadro en blanco para escribir el código a mano y sirve cualquier día. «Descargar cartel de este día» ya trae impreso el código de esta fecha."
     },
     "hasta": {
       "titulo": "¿Hasta qué hora se pide el código?",

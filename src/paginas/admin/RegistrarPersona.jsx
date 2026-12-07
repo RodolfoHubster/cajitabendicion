@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuCircleCheck, LuInfo } from 'react-icons/lu'
 import { useOutletContext } from 'react-router-dom'
+import AvisoMismoNombre from '../../componentes/AvisoMismoNombre'
 import AvisoPrivacidad from '../../componentes/AvisoPrivacidad'
 import Boton from '../../componentes/Boton'
 import Campo from '../../componentes/Campo'
@@ -26,7 +27,7 @@ import {
 } from '../../datos/disponibilidad'
 import { DOMICILIO_VACIO, PAISES_DOMICILIO, validarDomicilio } from '../../datos/domicilio'
 import { faltaParaRegistrar, registrarDesdePanel } from '../../datos/panel'
-import { crearPase } from '../../datos/pases'
+import { crearPase, pasesConMismoNombre } from '../../datos/pases'
 import { normalizarTelefono } from '../../datos/telefono'
 import { formatearNombre, sugerirCorreo, validarCorreo, validarNombre } from '../../datos/validaciones'
 
@@ -46,6 +47,9 @@ const CAMPOS = [
   'interior',
   'consentimiento',
 ]
+
+//  Para saber si el aviso de "mismo nombre" ya se vio con este nombre.
+const claveDeNombre = (nombres, apellidos) => `${nombres} ${apellidos}`.trim().replace(/\s+/g, ' ').toLowerCase()
 
 const ESTILO_SELECT =
   'min-h-14 w-full rounded-xl border border-principal/25 bg-superficie px-3 text-base text-principal shadow-sm outline-none focus:border-principal focus:ring-4 focus:ring-principal/15'
@@ -67,6 +71,11 @@ const ESTILO_SELECT =
  * Pases ("¿Ya tiene codigo CB?" -> "No"): los mismos datos, sin fecha ni
  * horario, y al terminar se le da su pase permanente (VIP si el
  * administrador lo marca). alTerminar({ codigo, nombre, token, vip }).
+ *
+ * Seccion 61 (4 de diciembre de 2026): vive en "Agregar persona" de
+ * Personas (ya no en el menu). Con cita tambien avisa con alTerminar({
+ * codigo, nombre }), para que salga en los recientes. Antes de dar el pase,
+ * si ya hay uno vigente con ese nombre, lo ensena y pide un segundo toque.
  */
 export default function RegistrarPersona({ modo = 'cita', alTerminar } = {}) {
   const { t, i18n } = useTranslation()
@@ -100,6 +109,8 @@ export default function RegistrarPersona({ modo = 'cita', alTerminar } = {}) {
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState(null)
   const [registrada, setRegistrada] = useState(null)
+  //  { clave, pases }: pases vigentes con el mismo nombre (solo al dar pase).
+  const [mismoNombre, setMismoNombre] = useState(null)
 
   const busqueda = useCodigoPostal(domicilio.pais, domicilio.codigoPostal)
 
@@ -183,10 +194,22 @@ export default function RegistrarPersona({ modo = 'cita', alTerminar } = {}) {
       return
     }
 
-    setEnviando(true)
-
     const nombres = formatearNombre(datos.nombres)
     const apellidos = formatearNombre(datos.apellidos)
+
+    //  Seccion 61: si ya hay un pase con ese nombre, primero se ensena.
+    if (esPase && mismoNombre?.clave !== claveDeNombre(nombres, apellidos)) {
+      setEnviando(true)
+      //  Si no se pudo preguntar (sin senal, base sin actualizar), se sigue.
+      const iguales = await pasesConMismoNombre({ nombre: `${nombres} ${apellidos}` }).catch(() => [])
+      setEnviando(false)
+      if (iguales.length > 0) {
+        setMismoNombre({ clave: claveDeNombre(nombres, apellidos), pases: iguales })
+        return
+      }
+    }
+
+    setEnviando(true)
 
     try {
       const alta = await registrarDesdePanel({
@@ -217,7 +240,9 @@ export default function RegistrarPersona({ modo = 'cita', alTerminar } = {}) {
           nombre: `${nombres} ${apellidos}`,
           enCarroDe: deAcompanante ? normalizarCodigoCorto(codigoDuenio) : null,
         })
+        alTerminar?.({ codigo: alta.codigo_corto, nombre: `${nombres} ${apellidos}` })
       }
+      setMismoNombre(null)
       setMotivoPase('')
       setVip(false)
       setComoViene('propio')
@@ -287,6 +312,11 @@ export default function RegistrarPersona({ modo = 'cita', alTerminar } = {}) {
     )
   }
 
+  const avisado =
+    esPase && mismoNombre?.clave === claveDeNombre(formatearNombre(datos.nombres), formatearNombre(datos.apellidos))
+      ? mismoNombre.pases
+      : null
+
   const dias = agruparPorFecha(bloques ?? [])
   const horarios = (bloques ?? []).filter((bloque) => bloque.fecha === fecha)
 
@@ -296,7 +326,7 @@ export default function RegistrarPersona({ modo = 'cita', alTerminar } = {}) {
   return (
     <div className={esPase ? undefined : 'max-w-3xl'}>
       <Envoltura>
-        {!esPase && <h1 className="mb-1 text-2xl font-bold">{t('registrarPanel.titulo')}</h1>}
+        {!esPase && <h2 className="mb-1 text-2xl font-bold">{t('registrarPanel.titulo')}</h2>}
         {!esPase && <p className="mb-4 text-base text-principal/70">{t('registrarPanel.ayuda')}</p>}
 
         {/* En Pases no se preguntan los lugares: estos dos no salen. */}
@@ -471,6 +501,8 @@ export default function RegistrarPersona({ modo = 'cita', alTerminar } = {}) {
 
           <AvisoPrivacidad acepto={acepto} alCambiar={setAcepto} error={errorDe('consentimiento')} panel />
 
+          <AvisoMismoNombre pases={avisado} />
+
           {error && (
             <p className="rounded-xl bg-ya-recibio/10 p-3 text-base text-ya-recibio" role="alert">
               {t(`registro.errores.${error}`, {
@@ -485,9 +517,11 @@ export default function RegistrarPersona({ modo = 'cita', alTerminar } = {}) {
           <Boton disabled={enviando} type="submit">
             {enviando
               ? t('registrarPanel.registrando')
-              : esPase
-                ? t('pases.registrarYDar')
-                : t('registrarPanel.registrar')}
+              : avisado
+                ? t('pases.mismoNombre.darIgual')
+                : esPase
+                  ? t('pases.registrarYDar')
+                  : t('registrarPanel.registrar')}
           </Boton>
         </form>
       </Envoltura>

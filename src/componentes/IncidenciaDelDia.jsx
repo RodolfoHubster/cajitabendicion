@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaWhatsapp } from 'react-icons/fa6'
-import { LuCircleCheck, LuTriangleAlert } from 'react-icons/lu'
+import { LuCircleCheck, LuMessageSquareText, LuTriangleAlert } from 'react-icons/lu'
 import Campo from './Campo'
 import { EsqueletoLista } from './Esqueleto'
 import { formatearHora } from '../datos/disponibilidad'
@@ -10,6 +10,7 @@ import {
   TIPOS_INCIDENCIA,
   anunciarRetraso,
   cancelarEntrega,
+  enlaceSms,
   enlaceWhatsApp,
   fechaLarga,
   incidenciaVigente,
@@ -414,13 +415,14 @@ function AvisarPorWhatsApp({ fecha, incidencia }) {
           </p>
           <ul className="divide-y divide-principal/10">
             {personas.map((p) => {
-              const enlace = enlaceWhatsApp(
-                p.telefono,
-                textoWhatsApp(incidencia, p, {
-                  cita: `${origen}/confirmacion/${p.token_qr}`,
-                  calendario: `${origen}/calendario`,
-                }),
-              )
+              const texto = textoWhatsApp(incidencia, p, {
+                cita: `${origen}/confirmacion/${p.token_qr}`,
+                calendario: `${origen}/calendario`,
+              })
+              const enlace = enlaceWhatsApp(p.telefono, texto)
+              //  Seccion 61: para quien no tiene WhatsApp, el mismo aviso por
+              //  mensaje de texto (lo manda este telefono, sin costo).
+              const sms = enlaceSms(p.telefono, texto)
               const ya = avisadas.has(p.codigo_corto)
 
               return (
@@ -432,18 +434,30 @@ function AvisarPorWhatsApp({ fecha, incidencia }) {
                     </span>
                   </span>
                   {enlace ? (
-                    <a
-                      className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-base font-bold transition ${
-                        ya ? 'border border-puede-pasar/40 text-puede-pasar' : 'bg-marca text-white hover:brightness-110'
-                      }`}
-                      href={enlace}
-                      onClick={() => marcar(p.codigo_corto)}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      {ya ? <LuCircleCheck aria-hidden="true" className="h-5 w-5" /> : <FaWhatsapp aria-hidden="true" className="h-5 w-5" />}
-                      {ya ? t('incidencias.avisar.avisada') : t('incidencias.avisar.boton')}
-                    </a>
+                    <span className="flex flex-wrap gap-2">
+                      <a
+                        className={`inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-base font-bold transition ${
+                          ya ? 'border border-puede-pasar/40 text-puede-pasar' : 'bg-marca text-white hover:brightness-110'
+                        }`}
+                        href={enlace}
+                        onClick={() => marcar(p.codigo_corto)}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {ya ? <LuCircleCheck aria-hidden="true" className="h-5 w-5" /> : <FaWhatsapp aria-hidden="true" className="h-5 w-5" />}
+                        {ya ? t('incidencias.avisar.avisada') : t('incidencias.avisar.boton')}
+                      </a>
+                      {sms && (
+                        <a
+                          className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-principal/30 bg-superficie px-4 text-base font-semibold text-principal transition hover:border-principal"
+                          href={sms}
+                          onClick={() => marcar(p.codigo_corto)}
+                        >
+                          <LuMessageSquareText aria-hidden="true" className="h-5 w-5" />
+                          {t('incidencias.avisar.botonSms')}
+                        </a>
+                      )}
+                    </span>
                   ) : (
                     <span className="text-base text-principal/70">{t('incidencias.avisar.sinTelefono')}</span>
                   )}

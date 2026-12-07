@@ -3,7 +3,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('../lib/supabase', () => ({ supabase: { rpc: vi.fn() } }))
 
 import { supabase } from '../lib/supabase'
-import { MAXIMO_ABIERTOS, agruparPersonas, alternarAbierto, buscarPersonas, codigoParaPase, sePuedeBuscar } from './personas'
+import {
+  MAXIMO_ABIERTOS,
+  agruparPersonas,
+  alternarAbierto,
+  buscarPersonas,
+  codigoParaPase,
+  diaLocal,
+  opcionesParaAgregar,
+  personasRecientes,
+  recientesPorDia,
+  sePuedeBuscar,
+} from './personas'
 
 const fila = (cambios) => ({
   codigo_corto: 'CB-0001',
@@ -117,5 +128,61 @@ describe('codigoParaPase', () => {
 
   it('sin registros, nada', () => {
     expect(codigoParaPase(null)).toBeNull()
+  })
+})
+
+describe('los registros recientes (seccion 61)', () => {
+  it('se piden con su limite', async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ codigo_corto: 'CB-1' }], error: null })
+    await expect(personasRecientes(50)).resolves.toEqual([{ codigo_corto: 'CB-1' }])
+    expect(supabase.rpc).toHaveBeenCalledWith('personas_recientes', { p_limite: 50 })
+  })
+
+  it('sin permiso, el codigo de siempre', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { code: '42501', message: 'permission denied' } })
+    await expect(personasRecientes()).rejects.toThrow('SIN_PERMISO')
+  })
+
+  it('el dia es el de San Diego, no el de la computadora', () => {
+    //  7:30 de la manana del 4 en UTC son las 11:30 de la noche del 3 en San Diego.
+    expect(diaLocal('2026-12-04T07:30:00Z')).toBe('2026-12-03')
+    expect(diaLocal('2026-12-04T08:30:00Z')).toBe('2026-12-04')
+  })
+
+  it('se juntan por dia, en el orden en que llegan', () => {
+    const filas = [
+      { codigo_corto: 'CB-3', registrada_en: '2026-12-04T20:00:00Z' },
+      { codigo_corto: 'CB-2', registrada_en: '2026-12-04T09:00:00Z' },
+      { codigo_corto: 'CB-1', registrada_en: '2026-12-04T07:00:00Z' },
+    ]
+    expect(recientesPorDia(filas).map(({ dia, filas: delDia }) => [dia, delDia.map((f) => f.codigo_corto)])).toEqual([
+      ['2026-12-04', ['CB-3', 'CB-2']],
+      ['2026-12-03', ['CB-1']],
+    ])
+    expect(recientesPorDia(null)).toEqual([])
+  })
+})
+
+describe('"Agregar persona": lo que puede dar cada quien (seccion 61)', () => {
+  it('el administrador, todo', () => {
+    expect(opcionesParaAgregar('admin', [])).toEqual(['cita', 'pase', 'preferente'])
+  })
+
+  it('con registrar personas, la cita; con dar pases tambien, los pases', () => {
+    expect(opcionesParaAgregar('voluntario', ['registrar_personas'])).toEqual(['cita'])
+    expect(opcionesParaAgregar('voluntario', ['registrar_personas', 'dar_pases'])).toEqual(['cita', 'pase', 'preferente'])
+  })
+
+  it('dar pases sin registrar personas: solo el preferente, que no pide datos', () => {
+    expect(opcionesParaAgregar('voluntario', ['dar_pases'])).toEqual(['preferente'])
+  })
+
+  it('la palomita de solo preferentes', () => {
+    expect(opcionesParaAgregar('voluntario', ['dar_pase_preferente'])).toEqual(['preferente'])
+  })
+
+  it('sin palomitas, nada', () => {
+    expect(opcionesParaAgregar('voluntario', [])).toEqual([])
+    expect(opcionesParaAgregar(null)).toEqual([])
   })
 })

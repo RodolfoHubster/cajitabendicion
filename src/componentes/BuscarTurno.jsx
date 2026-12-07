@@ -5,6 +5,7 @@ import Boton from './Boton'
 import DeshacerEntrega from './DeshacerEntrega'
 import { EsqueletoLista } from './Esqueleto'
 import LlegoTarde from './LlegoTarde'
+import PasesEncontrados from './PasesEncontrados'
 import { dibujarQR } from '../datos/cita'
 import {
   buscarTurnos,
@@ -66,6 +67,9 @@ const senaDe = (nombre) => String(nombre ?? '').replace(/^Turno \d+\s*(·\s*)?/,
  *
  * alCambio: para que la fila de la voluntaria se vuelva a pedir.
  *
+ * Seccion 61: abajo, los pases que se parecen a lo escrito (por nombre con
+ * "ABC", o por su codigo CB), con su boton de entregar: alEntregarPase(pase).
+ *
  * El codigo solo se ve en el detalle: es lo que prueba de quien es el turno,
  * y la persona de enfrente alcanza a ver la pantalla.
  */
@@ -78,6 +82,7 @@ export default function BuscarTurno({
   alAnular,
   alRegresar,
   alCambio,
+  alEntregarPase,
 }) {
   const { t } = useTranslation()
   const [texto, setTexto] = useState('')
@@ -275,6 +280,18 @@ export default function BuscarTurno({
             )
           })}
         </ul>
+      )}
+
+      {texto && (
+        <PasesEncontrados
+          alEntregar={(pase) => {
+            limpiar()
+            alEntregarPase?.(pase)
+          }}
+          ocupado={ocupado}
+          texto={texto}
+          version={version}
+        />
       )}
     </div>
   )

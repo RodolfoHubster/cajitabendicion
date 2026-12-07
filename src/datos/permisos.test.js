@@ -120,3 +120,22 @@ describe('errores', () => {
     await expect(listarPermisos()).rejects.toThrow('SIN_PERMISO')
   })
 })
+
+describe('una seccion que se abre con varias palomitas (seccion 61)', () => {
+  const personas = { permiso: ['ver_personas', 'registrar_personas'] }
+
+  it('entra con cualquiera de ellas', () => {
+    expect(puedeEntrar(personas, 'voluntario', ['registrar_personas'])).toBe(true)
+    expect(puedeEntrar(personas, 'voluntario', ['ver_personas'])).toBe(true)
+  })
+
+  it('sin ninguna de ellas, no', () => {
+    expect(puedeEntrar(personas, 'voluntario', ['dar_pases'])).toBe(false)
+    expect(puedeEntrar(personas, 'voluntario', [])).toBe(false)
+  })
+
+  it('la palomita de solo pases preferentes existe, con su nombre en los tres idiomas', () => {
+    expect(CLAVES_PERMISOS).toContain('dar_pase_preferente')
+    for (const textos of [es, en, vi_]) expect(textos.permisos.claves.dar_pase_preferente.nombre).toBeTruthy()
+  })
+})

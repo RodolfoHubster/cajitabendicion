@@ -11,6 +11,8 @@ import {
   MS_RECIEN_ENTREGADO,
   anularEntrega,
   buscarParaEscaneo,
+  pasesParaEscaneo,
+  registrarEntregaPasePorCodigo,
   clasificarErrorCamara,
   cuentaDeLista,
   listaParaEscaneo,
@@ -274,5 +276,28 @@ describe('entregaDirecta (escanear = entregar, en el caso de todos los días)', 
   it('pasado el minuto, FUERA_DE_PLAZO llega tal cual', async () => {
     supabase.rpc.mockResolvedValue({ data: null, error: { message: 'P0001: FUERA_DE_PLAZO' } })
     await expect(anularEntrega('CB-1', 'Era otro')).rejects.toThrow(/^FUERA_DE_PLAZO$/)
+  })
+})
+
+describe('los pases en la busqueda del escaner (seccion 61)', () => {
+  beforeEach(() => supabase.rpc.mockReset())
+
+  it('con menos de 2 letras ni se pregunta', async () => {
+    await expect(pasesParaEscaneo('a')).resolves.toEqual([])
+    await expect(pasesParaEscaneo('   ')).resolves.toEqual([])
+    await expect(pasesParaEscaneo(null)).resolves.toEqual([])
+    expect(supabase.rpc).not.toHaveBeenCalled()
+  })
+
+  it('busca por lo escrito', async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ codigo_corto: 'CB-1', nombre: 'Rosa' }], error: null })
+    await expect(pasesParaEscaneo('Rosa')).resolves.toEqual([{ codigo_corto: 'CB-1', nombre: 'Rosa' }])
+    expect(supabase.rpc).toHaveBeenCalledWith('pases_para_escaneo', { p_texto: 'Rosa' })
+  })
+
+  it('entregar un pase por su codigo devuelve lo mismo que escanearlo', async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ resultado: 'VALIDO_PASE', nombre: 'Rosa' }], error: null })
+    await expect(registrarEntregaPasePorCodigo('CB-1')).resolves.toEqual({ resultado: 'VALIDO_PASE', nombre: 'Rosa' })
+    expect(supabase.rpc).toHaveBeenCalledWith('registrar_entrega_pase_por_codigo', { p_codigo: 'CB-1' })
   })
 })

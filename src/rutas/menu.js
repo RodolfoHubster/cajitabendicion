@@ -10,18 +10,22 @@ import { puedeEntrar } from '../datos/permisos'
  *
  * El orden es el de la pantalla, agrupado: arriba lo del dia de la
  * entrega (Escanear primero), abajo lo que se toca una vez al mes.
+ *
+ * `permiso` puede ser una lista: la seccion sale con cualquiera de ellas
+ * (seccion 61). "Registrar persona" ya no esta: es "Agregar persona" dentro
+ * de Personas.
  */
 export const GRUPOS = ['dia', 'personas', 'preparar', 'numeros', 'administracion']
 
 export const SECCIONES = [
   { a: '/escanear', clave: 'escanear', grupo: 'dia', roles: ['admin', 'voluntario'] },
   { a: '/admin', clave: 'citasHoy', grupo: 'dia', exacta: true, permiso: 'ver_citas_del_dia' },
-  { a: '/admin/registrar', clave: 'registrar', grupo: 'dia', permiso: 'registrar_personas' },
+
   //  Entrada y salida de los voluntarios (seccion 48): el administrador y
   //  quien "atiende voluntarios" (seccion 49, por persona).
   { a: '/admin/voluntarios', clave: 'voluntarios', grupo: 'dia', permiso: 'atender_voluntarios' },
-  { a: '/admin/personas', clave: 'personas', grupo: 'personas', permiso: 'ver_personas' },
-  { a: '/admin/pases', clave: 'pases', grupo: 'personas', permiso: 'dar_pases' },
+  { a: '/admin/personas', clave: 'personas', grupo: 'personas', permiso: ['ver_personas', 'registrar_personas'] },
+  { a: '/admin/pases', clave: 'pases', grupo: 'personas', permiso: ['dar_pases', 'dar_pase_preferente'] },
   { a: '/admin/horarios', clave: 'horarios', grupo: 'preparar', roles: ['admin'] },
   { a: '/admin/avisos', clave: 'avisos', grupo: 'preparar', permiso: 'editar_textos' },
   { a: '/admin/qr', clave: 'codigosQr', grupo: 'preparar', roles: ['admin'] },

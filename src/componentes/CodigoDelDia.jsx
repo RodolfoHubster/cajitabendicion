@@ -25,7 +25,9 @@ const BOTON =
  * horaInicio ('14:00') son para avisar y para sugerir la hora.
  *
  * El cartel: el QR de /turno con el logo, listo para imprimir, con un
- * recuadro en blanco para escribir a mano el codigo de ese dia.
+ * recuadro en blanco para escribir a mano el codigo de ese dia. Seccion 61:
+ * con el codigo prendido, un segundo boton baja el cartel de este dia con
+ * el codigo ya escrito.
  */
 export default function CodigoDelDia({ fecha, abreEn = '', horaInicio = '' }) {
   const { t } = useTranslation()
@@ -107,7 +109,8 @@ export default function CodigoDelDia({ fecha, abreEn = '', horaInicio = '' }) {
     }
   }
 
-  async function descargarCartel() {
+  //  conCodigo: el de este dia, con el codigo ya escrito en el recuadro.
+  async function descargarCartel(conCodigo = false) {
     setCartel('dibujando')
     try {
       const blob = await dibujarCartelQr({
@@ -116,8 +119,10 @@ export default function CodigoDelDia({ fecha, abreEn = '', horaInicio = '' }) {
         programa: ORGANIZACION.programa,
         iglesia: ORGANIZACION.iglesia,
         recuadro: t('codigoDelDia.cartel.recuadro'),
+        valorRecuadro: conCodigo && codigo ? codigo : '',
       })
-      const resultado = await guardarImagen(blob, 'cajita-cartel-turnos-a-pie.png')
+      const nombre = conCodigo && codigo ? `cajita-cartel-turnos-${fecha}.png` : 'cajita-cartel-turnos-a-pie.png'
+      const resultado = await guardarImagen(blob, nombre)
       setCartel(resultado === 'descargada' ? 'descargada' : null)
     } catch {
       setCartel('error')
@@ -206,11 +211,21 @@ export default function CodigoDelDia({ fecha, abreEn = '', horaInicio = '' }) {
       )}
 
       <div>
-        <button className={BOTON} disabled={cartel === 'dibujando'} onClick={descargarCartel} type="button">
-          <LuDownload aria-hidden="true" className="h-5 w-5 text-accion" />
-          <span className="min-w-0">{cartel === 'dibujando' ? t('codigoDelDia.cartel.dibujando') : t('codigoDelDia.cartel.boton')}</span>
-        </button>
-        <p className="mt-1 text-base text-principal/70">{t('codigoDelDia.cartel.ayuda')}</p>
+        <div className="flex flex-wrap gap-2">
+          <button className={BOTON} disabled={cartel === 'dibujando'} onClick={() => descargarCartel(false)} type="button">
+            <LuDownload aria-hidden="true" className="h-5 w-5 text-accion" />
+            <span className="min-w-0">{cartel === 'dibujando' ? t('codigoDelDia.cartel.dibujando') : t('codigoDelDia.cartel.boton')}</span>
+          </button>
+          {codigo && (
+            <button className={BOTON} disabled={cartel === 'dibujando'} onClick={() => descargarCartel(true)} type="button">
+              <LuDownload aria-hidden="true" className="h-5 w-5 text-accion" />
+              <span className="min-w-0">{t('codigoDelDia.cartel.botonDelDia')}</span>
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-base text-principal/70">
+          {codigo ? t('codigoDelDia.cartel.ayudaConCodigo') : t('codigoDelDia.cartel.ayuda')}
+        </p>
         {cartel === 'descargada' && (
           <p className="mt-1 text-base font-semibold text-puede-pasar" role="status">
             {t('codigoDelDia.cartel.listo')}

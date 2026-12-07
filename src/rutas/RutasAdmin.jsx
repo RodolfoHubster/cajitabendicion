@@ -1,4 +1,4 @@
-import { Route } from 'react-router-dom'
+import { Navigate, Route } from 'react-router-dom'
 import Avisos from '../paginas/admin/Avisos'
 import CitasDeHoy from '../paginas/admin/CitasDeHoy'
 import CodigosQr from '../paginas/admin/CodigosQr'
@@ -10,7 +10,7 @@ import Login from '../paginas/admin/Login'
 import Pases from '../paginas/admin/Pases'
 import Permisos from '../paginas/admin/Permisos'
 import Personas from '../paginas/admin/Personas'
-import RegistrarPersona from '../paginas/admin/RegistrarPersona'
+
 import Reportes from '../paginas/admin/Reportes'
 import Voluntarios from '../paginas/admin/Voluntarios'
 import Escanear from '../paginas/escaneo/Escanear'
@@ -34,16 +34,15 @@ export default function RutasAdmin() {
             <Route element={<CitasDeHoy />} path="/admin/citas-hoy" />
           </Route>
 
-          <Route element={<SoloRol permiso="registrar_personas" />}>
-            <Route element={<RegistrarPersona />} path="/admin/registrar" />
-          </Route>
-
-          <Route element={<SoloRol permiso="dar_pases" />}>
+          {/* Seccion 61: tambien quien solo da pases preferentes. */}
+          <Route element={<SoloRol permiso={['dar_pases', 'dar_pase_preferente']} />}>
             <Route element={<Pases />} path="/admin/pases" />
           </Route>
 
-          <Route element={<SoloRol permiso="ver_personas" />}>
+          {/* Seccion 61: "Registrar persona" ahora es "Agregar persona", aqui. */}
+          <Route element={<SoloRol permiso={['ver_personas', 'registrar_personas']} />}>
             <Route element={<Personas />} path="/admin/personas" />
+            <Route element={<Navigate replace to="/admin/personas?agregar=cita" />} path="/admin/registrar" />
           </Route>
 
           <Route element={<SoloRol permiso="ver_reportes" />}>

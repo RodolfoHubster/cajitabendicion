@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   claveTelefono,
   enlaceInvitacion,
+  enlaceInvitacionSms,
   envioDe,
   juntarNombres,
   leerInvitadas,
@@ -80,6 +81,13 @@ describe('el mensaje', () => {
     const enlace = enlaceInvitacion(envio, '2026-10-01', 'https://citas.casadealabanzasd.com')
     expect(enlace.startsWith('https://wa.me/16195550101?text=')).toBe(true)
     expect(decodeURIComponent(enlace.split('text=')[1])).toContain('Hola María y José')
+  })
+
+  it('y por mensaje de texto, el mismo mensaje (seccion 61)', () => {
+    const [envio] = prepararInvitaciones(FILAS).envios
+    const enlace = enlaceInvitacionSms(envio, '2026-10-01', 'https://citas.casadealabanzasd.com')
+    expect(enlace.startsWith('sms:+16195550101?&body=')).toBe(true)
+    expect(decodeURIComponent(enlace.split('body=')[1])).toContain('Hola María y José')
   })
 })
 

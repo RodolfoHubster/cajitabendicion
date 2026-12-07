@@ -24,6 +24,8 @@ export const CLAVES_PERMISOS = [
   'ver_personas',
   'ver_reportes',
   'dar_pases',
+  //  Seccion 61: solo pases preferentes, sin quitar pases ni renovar codigos.
+  'dar_pase_preferente',
   'editar_textos',
 ]
 
@@ -85,5 +87,8 @@ export function puedeEntrar(seccion, rol, permisos = []) {
   //  todavia no mande alguna (una migracion sin correr no le esconde nada).
   if (rol === 'admin') return true
 
-  return permisos.includes(seccion.permiso)
+  //  Seccion 61: una seccion puede abrirse con cualquiera de varias palomitas
+  //  (Personas: ver personas o registrarlas; Pases: dar pases o solo los
+  //  preferentes).
+  return [].concat(seccion.permiso).some((permiso) => permisos.includes(permiso))
 }

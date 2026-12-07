@@ -31,6 +31,62 @@ export async function buscarPersonas(texto) {
   return data ?? []
 }
 
+/**
+ * Los registros mas recientes (seccion 61), sin buscar: lo mas nuevo
+ * arriba, con su ciudad, su cita y como se registro (origen: 'sola',
+ * 'panel' o 'pase').
+ */
+export async function personasRecientes(limite = 200) {
+  const { data, error } = await supabase.rpc('personas_recientes', { p_limite: limite })
+
+  if (error) {
+    throw new Error(clasificarError(error))
+  }
+
+  return data ?? []
+}
+
+//  El dia de San Diego de una marca de tiempo: '2026-12-03T23:30:00Z' -> '2026-12-03'.
+export function diaLocal(marca) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date(marca))
+}
+
+/**
+ * Los recientes, por dia de registro, en el orden en que llegan (el mas
+ * nuevo primero): [{ dia: '2026-12-03', filas: [...] }].
+ */
+export function recientesPorDia(filas) {
+  const dias = []
+  for (const fila of filas ?? []) {
+    const dia = diaLocal(fila.registrada_en)
+    const ultimo = dias.at(-1)
+    if (ultimo?.dia === dia) ultimo.filas.push(fila)
+    else dias.push({ dia, filas: [fila] })
+  }
+  return dias
+}
+
+/**
+ * "Agregar persona" (seccion 61): lo que puede dar quien entro, en orden.
+ * 'cita' pide registrar personas; 'pase', ademas dar pases; 'preferente',
+ * dar pases o solo los preferentes. Al administrador, todo.
+ */
+export function opcionesParaAgregar(rol, permisos = []) {
+  const esAdmin = rol === 'admin'
+  const registrar = esAdmin || permisos.includes('registrar_personas')
+  const pases = esAdmin || permisos.includes('dar_pases')
+  return [
+    registrar && 'cita',
+    registrar && pases && 'pase',
+    (pases || permisos.includes('dar_pase_preferente')) && 'preferente',
+  ].filter(Boolean)
+}
+
 const masReciente = (a, b) => (a > b ? a : b)
 
 /**
