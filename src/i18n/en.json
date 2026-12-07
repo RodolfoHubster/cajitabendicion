@@ -1366,7 +1366,6 @@
     "guardando": "Saving…",
     "listo": "Done: {{correo}} is now {{rol}}.",
     "listoPendiente": "Done: {{correo}} will be {{rol}} as soon as they sign in with Google for the first time.",
-    "avisoGoogle": "If they will sign in with Google, their email also has to be in “Test users” in Google Cloud. Ask whoever manages the system.",
     "lista": "Team",
     "buscar": "Search by email",
     "filtroEstado": "Status",

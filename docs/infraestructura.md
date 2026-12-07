@@ -209,8 +209,8 @@ El pastor y los voluntarios pueden entrar al panel con su cuenta de Google.
 Google solo confirma quién es; el permiso lo da la tabla `personal`.
 
 - **Google Cloud**, proyecto `cajitabendicion`, en *Google Auth Platform*:
-  - Público externo. Mientras esté en estado **Prueba**, solo pueden entrar
-    los correos agregados en *Usuarios de prueba* (límite de 100).
+  - Público externo, **publicada el 7 de diciembre de 2026** (*En
+    producción*). Ya no hay *Usuarios de prueba* que llenar.
   - Cliente web con orígenes `https://citas.casadealabanzasd.com` y
     `http://localhost:5173`, y como redirección la *Callback URL* que muestra
     Supabase.
@@ -219,9 +219,16 @@ Google solo confirma quién es; el permiso lo da la tabla `personal`.
     la documentación de Google, con eso no hace falta revisión. **Sin subir
     logo**: el logo sí pide revisión. Publicada, cualquier cuenta de Google
     puede *intentar* entrar, pero el permiso lo sigue dando la tabla
-    `personal`: quien no está ahí ve "sin acceso". Si al publicar Google
-    pidiera comprobar el dominio con un TXT en el dominio principal, **no se
-    hace** (ver "Regla absoluta") y se sigue en Prueba.
+    `personal`: quien no está ahí ve "sin acceso".
+  - **La verificación de la marca no se hizo, y no hace falta.** Solo sirve
+    para que la pantalla de Google diga "Cajita de Bendición" con su logo en
+    lugar del dominio de Supabase; sin ella se entra igual. Google la negó
+    el 7 de diciembre por dos cosas: el aviso de privacidad estaba vacío en
+    la base real, y pide comprobar en Search Console el dominio principal
+    `casadealabanzasd.com` con un **TXT en GoDaddy** (no acepta solo
+    `citas.`). Ese TXT **no se pone** sin que lo decida el pastor (ver
+    "Regla absoluta"). Si algún día se quiere: el TXT de Search Console, el
+    aviso en `/privacidad` con texto, y volver a pedir la verificación.
 - **Supabase → Authentication → Sign In / Providers → Google**: activado con
   el ID y el secreto del cliente. El secreto vive solo ahí, nunca en el repo.
 - **Supabase → Authentication → URL Configuration**: Site URL
@@ -232,9 +239,7 @@ Para dar acceso a alguien nuevo:
 
 1. En el panel, **Equipo y accesos → Dar acceso**, con su Gmail y su rol.
    Funciona aunque todavía no haya entrado: el rol se aplica solo la primera
-   vez que entre con Google. **No hace falta nada en Supabase.**
-2. Solo mientras la app de Google siga en **Prueba**: agregar su Gmail en
-   *Usuarios de prueba*. Ya publicada, este paso desaparece.
+   vez que entre con Google. **No hace falta nada en Supabase ni en Google.**
 
 El SQL Editor (`select definir_personal('correo@gmail.com', 'admin');`) es
 solo para emergencias: si nadie puede entrar al panel.

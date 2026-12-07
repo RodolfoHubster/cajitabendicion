@@ -1366,7 +1366,6 @@
     "guardando": "Guardando…",
     "listo": "Listo: {{correo}} ya es {{rol}}.",
     "listoPendiente": "Listo: {{correo}} será {{rol}} en cuanto entre con Google por primera vez.",
-    "avisoGoogle": "Si va a entrar con Google, su correo también tiene que estar en «Usuarios de prueba» de Google Cloud. Pídeselo a quien administra el sistema.",
     "lista": "Equipo",
     "buscar": "Buscar por correo",
     "filtroEstado": "Estado",

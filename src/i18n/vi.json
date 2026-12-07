@@ -1357,7 +1357,6 @@
     "guardando": "Đang lưu…",
     "listo": "Xong: {{correo}} giờ là {{rol}}.",
     "listoPendiente": "Xong: {{correo}} sẽ là {{rol}} ngay khi đăng nhập bằng Google lần đầu.",
-    "avisoGoogle": "Nếu người đó đăng nhập bằng Google, email của họ cũng phải có trong «Người dùng thử» của Google Cloud. Hãy nhờ người quản lý hệ thống.",
     "lista": "Nhóm",
     "buscar": "Tìm theo email",
     "filtroEstado": "Trạng thái",

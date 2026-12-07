@@ -163,7 +163,6 @@ function DarAcceso({ alGuardar }) {
                 rol: t(`rol.nombre.${aviso.rol}`),
               })}
             </Aviso>
-            {aviso.tipo === 'pendiente' && <p className="text-base text-principal/70">{t('equipo.avisoGoogle')}</p>}
           </div>
         )}
 
