@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LuTriangleAlert } from 'react-icons/lu'
-import { fechaLarga, incidenciasPublicas } from '../datos/incidencias'
+import { diasSinEntregaPublicos, fechaLarga, incidenciasPublicas } from '../datos/incidencias'
 
 /**
  * El aviso de la portada y del calendario: retraso, entrega movida o
- * cancelada, de hoy en adelante.
+ * cancelada, de hoy en adelante. Y los dias sin entrega de la semana que
+ * viene, con su motivo (seccion 63).
  *
  * Aparece cuando llega (no lleva esqueleto): casi nunca hay nada que
  * avisar, y un hueco reservado para un aviso que no existe estorbaria mas.
@@ -16,7 +17,11 @@ export default function AvisoIncidencias({ className = '' }) {
 
   useEffect(() => {
     let vivo = true
-    incidenciasPublicas().then((l) => vivo && setLista(l))
+    Promise.all([incidenciasPublicas(), diasSinEntregaPublicos()]).then(([incidencias, sinEntrega]) => {
+      if (!vivo) return
+      const dias = sinEntrega.map((d) => ({ fecha: d.fecha, tipo: 'sinEntrega', mensaje: d.motivo }))
+      setLista([...incidencias, ...dias].sort((a, b) => a.fecha.localeCompare(b.fecha)))
+    })
     return () => {
       vivo = false
     }

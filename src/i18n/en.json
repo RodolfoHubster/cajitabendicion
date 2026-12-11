@@ -941,6 +941,90 @@
       "alCrear": "Also save as a template",
       "alCrearAyuda": "For next time: pick it at the top with one tap and change anything you need.",
       "tambienGuardada": "The template «{{nombre}}» was saved too."
+    },
+    "mes": {
+      "boton": "Create the month",
+      "titulo": "Create the month",
+      "ayuda": "All the remaining Mondays and Thursdays of the month at once, each with its template. If there is no delivery on a day, uncheck it and write why.",
+      "mes": "Month",
+      "plantillaLunes": "Monday template",
+      "plantillaJueves": "Thursday template",
+      "sinPlantillas": "First save a template: in “New date”, when you create a date, check “Also save as a template” at the bottom.",
+      "fechas": "Dates in {{mes}}",
+      "cargando": "Looking up the month’s dates…",
+      "nadaQueCrear": "There are no Mondays or Thursdays left this month. Pick the next one.",
+      "todasCreadas": "All the dates for this month are already created.",
+      "yaCreada": "Already created",
+      "conPlantilla": "With “{{nombre}}”. Appointments open {{cuando}}.",
+      "conPlantillaAPie": "With “{{nombre}}”. Walk-up only, from {{hora}}.",
+      "sinPlantillaDia": "Pick the template first.",
+      "sinEntrega": "No delivery this day.",
+      "motivo": "Why is there no delivery?",
+      "motivoEjemplo": "For example: Christmas Eve",
+      "motivoAyuda": "People see days without delivery as a notice, with the reason, the week before. Dates that are already created don’t change.",
+      "resumen_one": "{{count}} date will be created.",
+      "resumen_other": "{{count}} dates will be created.",
+      "resumenSinEntrega_one": "And {{count}} day without delivery.",
+      "resumenSinEntrega_other": "And {{count}} days without delivery.",
+      "crear": "Create the month",
+      "creando": "Creating…",
+      "creado_one": "Done: {{count}} date was created.",
+      "creado_other": "Done: {{count}} dates were created.",
+      "creadoSinEntrega_one": "And {{count}} day without delivery.",
+      "creadoSinEntrega_other": "And {{count}} days without delivery.",
+      "creadoCalendario": "To send the dates and walk-up codes to the team, tap “Month calendar”.",
+      "ningunaCreada": "No date was created.",
+      "errores": {
+        "SIN_FECHAS": "There are no dates to create.",
+        "DEMASIADAS_FECHAS": "That is too many dates at once.",
+        "FECHA_REPETIDA": "That date is in the list twice.",
+        "MOTIVO_INVALIDO": "Write why there is no delivery (2 to 80 letters).",
+        "DATOS_INVALIDOS": "Something is missing in that day’s template. Check it in “New date”.",
+        "DIA_YA_EXISTE": "That date is already created. Close and open “Create the month” again.",
+        "FECHA_PASADA": "That date has already passed.",
+        "FECHA_INVALIDA": "Pick a month.",
+        "HORARIO_INVALIDO": "The template’s times don’t add up: the last slot cannot be before the first.",
+        "CAPACIDAD_INVALIDA": "The template’s spots must be 0 or more.",
+        "APERTURA_REQUERIDA": "The template doesn’t say when appointments open.",
+        "APERTURA_DESPUES_DE_INICIO": "In the template, walk-up numbers open after the delivery starts.",
+        "DIA_CERRADO": "Registrations are closed for that day.",
+        "DIA_NO_EXISTE": "That date no longer exists. Try again.",
+        "FILA_A_PIE_NO_EXISTE": "That day has no walk-up line to put a code on.",
+        "SIN_PLANTILLA": "Pick the template for that day.",
+        "FUNCION_NO_INSTALADA": "This option is not turned on yet. Let the person who maintains the system know.",
+        "SIN_PERMISO": "Your account does not have permission for this. Please sign in again.",
+        "SIN_CONEXION": "No connection. Check your internet and try again.",
+        "ERROR_DESCONOCIDO": "Could not complete. Please try again."
+      }
+    },
+    "calendario": {
+      "boton": "Month calendar",
+      "titulo": "Month calendar",
+      "ayuda": "An image with the month’s dates, each day’s walk-up code and when appointments open, to send to the team.",
+      "aviso": "Team only: it has the walk-up codes. Don’t post it.",
+      "cargando": "Putting the calendar together…",
+      "sinFechas": "This month has no dates yet. Create them with “Create the month”.",
+      "vista": "{{mes}} calendar",
+      "guardar": "Save or share the image",
+      "preparando": "Getting it ready…",
+      "descargada": "Done: the image was downloaded.",
+      "cerrar": "Close",
+      "imagen": {
+        "programa": "CAJITA DE BENDICIÓN",
+        "subtitulo": "Distribution calendar",
+        "chip": "INTERNAL USE · TEAM",
+        "codigoAPie": "Walk-up code",
+        "entrega": "Delivery",
+        "cerrado": "Closed",
+        "citasEnAuto_one": "Car appointments · day {{dias}}",
+        "citasEnAuto_other": "Car appointments · days {{dias}}",
+        "horario": "{{desde}} to {{hasta}} · every 15 min · {{porHorario}} spots per slot",
+        "detalle_one": "{{count}} slot · {{cupos}} spots per day",
+        "detalle_other": "{{count}} slots · {{cupos}} spots per day",
+        "aperturas": "APPOINTMENTS OPEN TO THE PUBLIC",
+        "pie1": "San Diego time. The codes are for the walk-up line.",
+        "pie2": "Don’t post this image. Show each code only at the entrance, on its day."
+      }
     }
   },
   "incidencias": {
@@ -1011,7 +1095,8 @@
     "publico": {
       "retraso": "The {{fecha}} delivery is running {{minutos}} minutes late. Everyone goes in the same order, {{minutos}} minutes after their time.",
       "movida": "The {{fecha}} delivery moved to {{fechaNueva}}, same time. Your same code works.",
-      "cancelada": "The {{fecha}} delivery was cancelled. If you had an appointment, you can book a new one in the calendar."
+      "cancelada": "The {{fecha}} delivery was cancelled. If you had an appointment, you can book a new one in the calendar.",
+      "sinEntrega": "There is no delivery on {{fecha}}."
     },
     "miCita": {
       "retraso": "Your day’s delivery is running {{minutos}} minutes late: your new approximate time is {{hora}}. Your same code works.",
@@ -1080,7 +1165,7 @@
       },
       "horarios": {
         "titulo": "Slots and capacity",
-        "texto": "Here you create delivery dates, their time slots and how many fit in each. In “New date”, pick a template at the top with one tap and change anything you need. To save one, check “Also save as a template” at the bottom when you create the date. If the truck is late or a day must be moved or cancelled, use “There is a problem this day”."
+        "texto": "Here you create delivery dates, their time slots and how many fit. “Create the month” makes all the Mondays and Thursdays at once, each with its template; if there is no delivery on a day, uncheck it and write why. “Month calendar” gives you the image for the team, with the walk-up codes. Templates are saved in “New date”, with “Also save as a template”. If the truck is late or a day must be moved or cancelled, use “There is a problem this day”."
       },
       "reportes": {
         "titulo": "Reports",

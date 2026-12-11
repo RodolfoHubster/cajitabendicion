@@ -941,6 +941,90 @@
       "alCrear": "Guardar también como plantilla",
       "alCrearAyuda": "Para la próxima vez: la escoges arriba con un toque y cambias lo que haga falta.",
       "tambienGuardada": "También se guardó la plantilla «{{nombre}}»."
+    },
+    "mes": {
+      "boton": "Crear el mes",
+      "titulo": "Crear el mes",
+      "ayuda": "Todos los lunes y jueves que faltan del mes, de una vez, cada uno con su plantilla. Si un día no hay entrega, quítale la palomita y escribe por qué.",
+      "mes": "Mes",
+      "plantillaLunes": "Plantilla de los lunes",
+      "plantillaJueves": "Plantilla de los jueves",
+      "sinPlantillas": "Primero guarda una plantilla: en «Nueva fecha», al crear una fecha, palomea abajo «Guardar también como plantilla».",
+      "fechas": "Fechas de {{mes}}",
+      "cargando": "Buscando las fechas del mes…",
+      "nadaQueCrear": "Ya no quedan lunes ni jueves en este mes. Escoge el que sigue.",
+      "todasCreadas": "Todas las fechas de este mes ya están creadas.",
+      "yaCreada": "Ya está creada",
+      "conPlantilla": "Con «{{nombre}}». Las citas abren el {{cuando}}.",
+      "conPlantillaAPie": "Con «{{nombre}}». Solo a pie, desde las {{hora}}.",
+      "sinPlantillaDia": "Falta escoger la plantilla.",
+      "sinEntrega": "No hay entrega este día.",
+      "motivo": "¿Por qué no hay entrega?",
+      "motivoEjemplo": "Por ejemplo: Nochebuena",
+      "motivoAyuda": "Los días sin entrega le salen a la gente como aviso, con su motivo, la semana antes. Las fechas que ya están creadas no cambian.",
+      "resumen_one": "Se va a crear {{count}} fecha.",
+      "resumen_other": "Se van a crear {{count}} fechas.",
+      "resumenSinEntrega_one": "Y {{count}} día sin entrega.",
+      "resumenSinEntrega_other": "Y {{count}} días sin entrega.",
+      "crear": "Crear el mes",
+      "creando": "Creando…",
+      "creado_one": "Listo: se creó {{count}} fecha.",
+      "creado_other": "Listo: se crearon {{count}} fechas.",
+      "creadoSinEntrega_one": "Y {{count}} día sin entrega.",
+      "creadoSinEntrega_other": "Y {{count}} días sin entrega.",
+      "creadoCalendario": "Para mandarle las fechas y los códigos a pie al equipo, toca «Calendario del mes».",
+      "ningunaCreada": "No se creó ninguna fecha.",
+      "errores": {
+        "SIN_FECHAS": "No hay ninguna fecha que crear.",
+        "DEMASIADAS_FECHAS": "Son demasiadas fechas de una vez.",
+        "FECHA_REPETIDA": "Esa fecha está dos veces.",
+        "MOTIVO_INVALIDO": "Escribe por qué no hay entrega (de 2 a 80 letras).",
+        "DATOS_INVALIDOS": "A la plantilla de ese día le falta algo. Revísala en «Nueva fecha».",
+        "DIA_YA_EXISTE": "Esa fecha ya está creada. Cierra y vuelve a abrir «Crear el mes».",
+        "FECHA_PASADA": "Esa fecha ya pasó.",
+        "FECHA_INVALIDA": "Escoge un mes.",
+        "HORARIO_INVALIDO": "Los horarios de la plantilla no cuadran: el último no puede ser antes del primero.",
+        "CAPACIDAD_INVALIDA": "Los lugares de la plantilla tienen que ser 0 o más.",
+        "APERTURA_REQUERIDA": "La plantilla no dice cuándo abren las citas.",
+        "APERTURA_DESPUES_DE_INICIO": "En la plantilla, los turnos a pie se abren después de empezar a entregar.",
+        "DIA_CERRADO": "Ese día tiene los registros cerrados.",
+        "DIA_NO_EXISTE": "Esa fecha ya no existe. Vuelve a intentar.",
+        "FILA_A_PIE_NO_EXISTE": "Ese día no quedó con fila a pie para ponerle código.",
+        "SIN_PLANTILLA": "Falta escoger la plantilla de ese día.",
+        "FUNCION_NO_INSTALADA": "Esta opción todavía no está activada. Avísale a quien le da mantenimiento al sistema.",
+        "SIN_PERMISO": "Tu cuenta no tiene permiso para esto. Vuelve a iniciar sesión.",
+        "SIN_CONEXION": "No hay conexión. Revisa tu internet y vuelve a intentar.",
+        "ERROR_DESCONOCIDO": "No se pudo completar. Vuelve a intentar."
+      }
+    },
+    "calendario": {
+      "boton": "Calendario del mes",
+      "titulo": "Calendario del mes",
+      "ayuda": "Una imagen con las fechas del mes, el código a pie de cada día y cuándo abren las citas, para mandársela al equipo.",
+      "aviso": "Solo para el equipo: lleva los códigos a pie. No la publiques.",
+      "cargando": "Armando el calendario…",
+      "sinFechas": "Este mes todavía no tiene fechas. Créalas con «Crear el mes».",
+      "vista": "Calendario de {{mes}}",
+      "guardar": "Guardar o compartir la imagen",
+      "preparando": "Preparando…",
+      "descargada": "Listo: la imagen se descargó.",
+      "cerrar": "Cerrar",
+      "imagen": {
+        "programa": "CAJITA DE BENDICIÓN",
+        "subtitulo": "Calendario de distribución",
+        "chip": "USO INTERNO · EQUIPO",
+        "codigoAPie": "Código a pie",
+        "entrega": "Entrega",
+        "cerrado": "Cerrado",
+        "citasEnAuto_one": "Citas en auto · día {{dias}}",
+        "citasEnAuto_other": "Citas en auto · días {{dias}}",
+        "horario": "{{desde}} a {{hasta}} · cada 15 min · {{porHorario}} cupos por horario",
+        "detalle_one": "{{count}} horario · {{cupos}} cupos por día",
+        "detalle_other": "{{count}} horarios · {{cupos}} cupos por día",
+        "aperturas": "APERTURA DE CITAS AL PÚBLICO",
+        "pie1": "Hora de San Diego. Los códigos son para la fila a pie.",
+        "pie2": "No publiques esta imagen. Muestra cada código solo en la entrada, el día que le toca."
+      }
     }
   },
   "incidencias": {
@@ -1011,7 +1095,8 @@
     "publico": {
       "retraso": "La entrega del {{fecha}} va con {{minutos}} minutos de retraso. Todos pasan en el mismo orden, {{minutos}} minutos después de su hora.",
       "movida": "La entrega del {{fecha}} se movió al {{fechaNueva}}, a la misma hora. Tu mismo código sirve.",
-      "cancelada": "Se canceló la entrega del {{fecha}}. Si tenías cita, puedes sacar una nueva en el calendario."
+      "cancelada": "Se canceló la entrega del {{fecha}}. Si tenías cita, puedes sacar una nueva en el calendario.",
+      "sinEntrega": "No hay entrega el {{fecha}}."
     },
     "miCita": {
       "retraso": "La entrega de tu día va con {{minutos}} minutos de retraso: tu nueva hora aproximada es {{hora}}. Tu mismo código sirve.",
@@ -1080,7 +1165,7 @@
       },
       "horarios": {
         "titulo": "Horarios y cupos",
-        "texto": "Aquí creas las fechas de entrega, sus horarios y cuántos caben en cada uno. En «Nueva fecha», arriba, escoge una plantilla con un toque y cambia lo que haga falta. Para guardar una, al crear la fecha palomea abajo «Guardar también como plantilla». Si el camión llega tarde o hay que mover o cancelar un día, usa «Hay un problema este día»."
+        "texto": "Aquí creas las fechas de entrega, sus horarios y cuántos caben. «Crear el mes» hace todos los lunes y jueves de una vez, cada uno con su plantilla; si un día no hay entrega, quítale la palomita y escribe por qué. «Calendario del mes» te da la imagen para el equipo, con los códigos a pie. Las plantillas se guardan en «Nueva fecha», con «Guardar también como plantilla». Si el camión llega tarde o hay que mover o cancelar un día, usa «Hay un problema este día»."
       },
       "reportes": {
         "titulo": "Reportes",

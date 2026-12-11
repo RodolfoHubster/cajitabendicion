@@ -229,6 +229,15 @@ pierde el turno), `saltar_turno()`, `fila_de_turnos()`
 (`saltado_en`), `buscar_personas()` (sin anónimos por nombre) y
 `reporte_por_dias()` (`cambios_a_pie`).
 
+## Crear el mes y el calendario del equipo (sección 63)
+
+| Objeto | Qué hace |
+|---|---|
+| `dias_sin_entrega` | Los días que no hay entrega (Nochebuena, Fin de año), con su motivo y quién lo puso. Sin horarios. Si luego se crea la fecha, la entrega manda. RLS sin políticas. |
+| `crear_mes(dias, sin_entrega)` | Solo admin. Todas las fechas del mes en una llamada, todo o nada: cada una como «Nueva fecha» (`crear_dia_entrega`, `guardar_fila_a_pie`, `crear_dia_a_pie`, `codigo_turno_a_pie`, `codigo_turno_a_pie_hasta`), con el código a pie distinto a los demás del mes; y los días sin entrega. La fecha que falló va en el `hint`. `SIN_FECHAS`, `DEMASIADAS_FECHAS` (31), `FECHA_REPETIDA`, `MOTIVO_INVALIDO` (2–80), `DATOS_INVALIDOS`, `DIA_YA_EXISTE`, `FECHA_PASADA`. Formato en `docs/creacion-mensual.md`. |
+| `dias_sin_entrega_publicos()` | Cualquiera. Fecha y motivo de los días sin entrega de los siguientes 7 días, para el aviso de Inicio y Calendario. |
+| `calendario_del_mes(mes)` | Solo admin (junta los códigos a pie del mes). Un renglón por fecha: `entrega`, `sin_entrega` o `cancelada` (por «Hay un problema este día»), horario y cupos de carros sin los horarios cerrados, cuándo abren las citas, la fila a pie y su código. |
+
 ## El aviso de privacidad (sección 62)
 
 | Objeto | Qué hace |

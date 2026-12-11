@@ -249,7 +249,8 @@
     "publico": {
       "retraso": "Ang pamimigay sa {{fecha}} ay {{minutos}} minutong huli. Pareho ang pagkakasunod-sunod, {{minutos}} minuto pagkatapos ng oras ng bawat isa.",
       "movida": "Inilipat ang pamimigay sa {{fecha}} sa {{fechaNueva}}, parehong oras. Gumagana pa rin ang code mo.",
-      "cancelada": "Kinansela ang pamimigay sa {{fecha}}. Kung may appointment ka, puwede kang mag-book ng bago sa kalendaryo."
+      "cancelada": "Kinansela ang pamimigay sa {{fecha}}. Kung may appointment ka, puwede kang mag-book ng bago sa kalendaryo.",
+      "sinEntrega": "Walang pamimigay sa {{fecha}}."
     },
     "miCita": {
       "retraso": "Ang pamimigay sa araw mo ay {{minutos}} minutong huli: ang bago mong tinatayang oras ay {{hora}}. Gumagana pa rin ang code mo.",

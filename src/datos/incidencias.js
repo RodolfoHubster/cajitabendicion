@@ -78,6 +78,19 @@ export async function incidenciasPublicas() {
 }
 
 /** Lo que le toca a una cita (su retraso, si se movio o se cancelo). Nunca falla. */
+/**
+ * Los dias sin entrega de los siguientes 7 dias, con su motivo (seccion
+ * 63, «Crear el mes»). Como incidenciasPublicas(): si falla, no hay aviso.
+ */
+export async function diasSinEntregaPublicos() {
+  try {
+    const { data, error } = await supabase.rpc('dias_sin_entrega_publicos', {})
+    return error ? [] : (data ?? [])
+  } catch {
+    return []
+  }
+}
+
 export async function incidenciaDeCita(token) {
   try {
     return (await llamar('incidencia_de_cita', { p_token: token })) ?? []

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaCarSide, FaPersonWalking } from 'react-icons/fa6'
-import { LuKeyRound, LuLayers, LuPlus } from 'react-icons/lu'
+import { LuCalendarDays, LuCalendarPlus, LuKeyRound, LuLayers, LuPlus } from 'react-icons/lu'
 import Boton from '../../componentes/Boton'
+import CalendarioDelMes from '../../componentes/CalendarioDelMes'
 import CamposApertura from '../../componentes/CamposApertura'
 import Campo from '../../componentes/Campo'
 import CamposFilaAPie from '../../componentes/CamposFilaAPie'
 import CodigoCopiable from '../../componentes/CodigoCopiable'
+import CrearMes from '../../componentes/CrearMes'
 import DiaEntregaAdmin from '../../componentes/DiaEntregaAdmin'
 import InterruptorSuscriptores from '../../componentes/InterruptorSuscriptores'
 import PlantillaAlCrear from '../../componentes/PlantillaAlCrear'
@@ -38,6 +40,10 @@ const ESTILO_SELECT =
 
 const BOTON_CANCELAR =
   'inline-flex min-h-14 w-full items-center justify-center rounded-xl border border-principal/25 bg-superficie px-4 text-base font-bold text-principal transition hover:border-principal'
+
+//  «Crear el mes» y «Calendario del mes»: junto a «Nueva fecha», sin naranja.
+const BOTON_SECUNDARIO =
+  'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-principal/25 bg-superficie px-4 text-base font-bold text-principal transition hover:border-principal sm:w-auto sm:px-6'
 
 const mensajeError = (t, codigo) =>
   t(`diasAdmin.errores.${codigo}`, { defaultValue: t('diasAdmin.errores.ERROR_DESCONOCIDO') })
@@ -412,6 +418,11 @@ export default function HorariosAdmin() {
   const [codigoDia, setCodigoDia] = useState(null)
   //  La plantilla que se guardo al crear la fecha, si se pidio.
   const [plantillaGuardada, setPlantillaGuardada] = useState(null)
+  //  Lo que esta abierto aparte de "Nueva fecha" (seccion 63): 'mes'
+  //  (Crear el mes) o 'calendario' (Calendario del mes). null: nada.
+  const [otro, setOtro] = useState(null)
+  //  Lo que se creo con "Crear el mes": { creadas, sin_entrega }.
+  const [mesCreado, setMesCreado] = useState(null)
 
   //  El registro para suscriptores de Facebook, prendido o apagado (seccion
   //  60). null: todavia no se sabe, o no se pudo leer; mientras, cada fecha
@@ -476,6 +487,20 @@ export default function HorariosAdmin() {
     recargar()
   }
 
+  function alCrearMes(resultado) {
+    setOtro(null)
+    setMesCreado(resultado)
+    recargar()
+  }
+
+  //  Al abrir algo, se quita el aviso de lo que se creo antes.
+  function abrir(que) {
+    setCreada(null)
+    setMesCreado(null)
+    if (que === 'nueva') setCreando(true)
+    else setOtro(que)
+  }
+
   return (
     <div className="space-y-4">
       <Tarjeta>
@@ -484,19 +509,36 @@ export default function HorariosAdmin() {
             <h1 className="text-2xl font-bold">{t('diasAdmin.titulo')}</h1>
             <p className="text-base text-principal/70">{t('diasAdmin.ayuda')}</p>
           </div>
-          {!creando && (
-            <Boton
-              className="sm:w-auto sm:px-6"
-              onClick={() => {
-                setCreada(null)
-                setCreando(true)
-              }}
-            >
+          {!creando && !otro && (
+            <Boton className="sm:w-auto sm:px-6" onClick={() => abrir('nueva')}>
               <LuPlus aria-hidden="true" className="h-5 w-5" />
               <span className="min-w-0">{t('diasAdmin.nueva')}</span>
             </Boton>
           )}
         </div>
+
+        {!creando && !otro && (
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <button className={BOTON_SECUNDARIO} onClick={() => abrir('mes')} type="button">
+              <LuCalendarPlus aria-hidden="true" className="h-5 w-5 shrink-0 text-accion" />
+              <span className="min-w-0">{t('diasAdmin.mes.boton')}</span>
+            </button>
+            <button className={BOTON_SECUNDARIO} onClick={() => abrir('calendario')} type="button">
+              <LuCalendarDays aria-hidden="true" className="h-5 w-5 shrink-0 text-accion" />
+              <span className="min-w-0">{t('diasAdmin.calendario.boton')}</span>
+            </button>
+          </div>
+        )}
+
+        {mesCreado && (
+          <div className="mt-3 space-y-1 rounded-xl bg-puede-pasar/10 p-3" role="status">
+            <p className="text-base font-semibold text-puede-pasar">
+              {t('diasAdmin.mes.creado', { count: mesCreado.creadas })}
+              {mesCreado.sin_entrega > 0 && ` ${t('diasAdmin.mes.creadoSinEntrega', { count: mesCreado.sin_entrega })}`}
+            </p>
+            <p className="text-base text-principal">{t('diasAdmin.mes.creadoCalendario')}</p>
+          </div>
+        )}
 
         {creada !== null && (
           <div className="mt-3 space-y-2 rounded-xl bg-puede-pasar/10 p-3" role="status">
@@ -532,6 +574,9 @@ export default function HorariosAdmin() {
       {creando && (
         <NuevoDia alCancelar={() => setCreando(false)} alCrear={alCrear} suscriptores={conSuscriptores} />
       )}
+
+      {otro === 'mes' && <CrearMes alCancelar={() => setOtro(null)} alCrear={alCrearMes} />}
+      {otro === 'calendario' && <CalendarioDelMes alCerrar={() => setOtro(null)} />}
 
       {/* Sin tarjeta alrededor (30 de noviembre de 2026): cada fecha ya es
           su tarjeta, y una dentro de otra dejaba poco espacio en el celular. */}

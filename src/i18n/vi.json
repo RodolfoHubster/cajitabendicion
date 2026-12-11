@@ -934,6 +934,84 @@
       "alCrear": "Lưu thêm thành mẫu",
       "alCrearAyuda": "Cho lần sau: chọn mẫu ở phía trên chỉ với một lần bấm rồi sửa những gì cần.",
       "tambienGuardada": "Mẫu «{{nombre}}» cũng đã được lưu."
+    },
+    "mes": {
+      "boton": "Tạo cả tháng",
+      "titulo": "Tạo cả tháng",
+      "ayuda": "Tất cả các thứ Hai và thứ Năm còn lại trong tháng, tạo một lần, mỗi ngày theo mẫu của nó. Nếu ngày nào không phát, bỏ dấu chọn và ghi lý do.",
+      "mes": "Tháng",
+      "plantillaLunes": "Mẫu cho thứ Hai",
+      "plantillaJueves": "Mẫu cho thứ Năm",
+      "sinPlantillas": "Trước tiên hãy lưu một mẫu: ở “Ngày mới”, khi tạo ngày, đánh dấu “Lưu thêm thành mẫu” ở phía dưới.",
+      "fechas": "Các ngày trong {{mes}}",
+      "cargando": "Đang tìm các ngày trong tháng…",
+      "nadaQueCrear": "Tháng này không còn thứ Hai hay thứ Năm nào. Hãy chọn tháng sau.",
+      "todasCreadas": "Tất cả các ngày của tháng này đã được tạo.",
+      "yaCreada": "Đã tạo rồi",
+      "conPlantilla": "Theo “{{nombre}}”. Mở hẹn vào {{cuando}}.",
+      "conPlantillaAPie": "Theo “{{nombre}}”. Chỉ đi bộ, từ {{hora}}.",
+      "sinPlantillaDia": "Hãy chọn mẫu trước.",
+      "sinEntrega": "Ngày này không phát.",
+      "motivo": "Vì sao không phát?",
+      "motivoEjemplo": "Ví dụ: Đêm Giáng sinh",
+      "motivoAyuda": "Mọi người sẽ thấy ngày không phát như một thông báo, kèm lý do, từ tuần trước. Các ngày đã tạo không thay đổi.",
+      "resumen_other": "Sẽ tạo {{count}} ngày.",
+      "resumenSinEntrega_other": "Và {{count}} ngày không phát.",
+      "crear": "Tạo cả tháng",
+      "creando": "Đang tạo…",
+      "creado_other": "Xong: đã tạo {{count}} ngày.",
+      "creadoSinEntrega_other": "Và {{count}} ngày không phát.",
+      "creadoCalendario": "Để gửi các ngày và mã đi bộ cho đội, hãy bấm “Lịch của tháng”.",
+      "ningunaCreada": "Chưa tạo ngày nào.",
+      "errores": {
+        "SIN_FECHAS": "Không có ngày nào để tạo.",
+        "DEMASIADAS_FECHAS": "Quá nhiều ngày một lúc.",
+        "FECHA_REPETIDA": "Ngày này có hai lần.",
+        "MOTIVO_INVALIDO": "Hãy ghi lý do không phát (từ 2 đến 80 ký tự).",
+        "DATOS_INVALIDOS": "Mẫu của ngày đó còn thiếu gì đó. Hãy xem lại ở “Ngày mới”.",
+        "DIA_YA_EXISTE": "Ngày này đã được tạo. Hãy đóng rồi mở lại “Tạo cả tháng”.",
+        "FECHA_PASADA": "Ngày này đã qua.",
+        "FECHA_INVALIDA": "Hãy chọn một tháng.",
+        "HORARIO_INVALIDO": "Giờ trong mẫu không khớp: khung giờ cuối không được trước khung giờ đầu.",
+        "CAPACIDAD_INVALIDA": "Số chỗ trong mẫu phải từ 0 trở lên.",
+        "APERTURA_REQUERIDA": "Mẫu chưa ghi khi nào mở hẹn.",
+        "APERTURA_DESPUES_DE_INICIO": "Trong mẫu, số đi bộ mở sau khi đã bắt đầu phát.",
+        "DIA_CERRADO": "Ngày đó đã đóng đăng ký.",
+        "DIA_NO_EXISTE": "Ngày này không còn nữa. Hãy thử lại.",
+        "FILA_A_PIE_NO_EXISTE": "Ngày đó không có hàng đi bộ để đặt mã.",
+        "SIN_PLANTILLA": "Hãy chọn mẫu cho ngày đó.",
+        "FUNCION_NO_INSTALADA": "Tùy chọn này chưa được bật. Hãy báo cho người bảo trì hệ thống.",
+        "SIN_PERMISO": "Tài khoản của bạn không có quyền làm việc này. Vui lòng đăng nhập lại.",
+        "SIN_CONEXION": "Không có kết nối. Hãy kiểm tra internet rồi thử lại.",
+        "ERROR_DESCONOCIDO": "Không thể hoàn tất. Vui lòng thử lại."
+      }
+    },
+    "calendario": {
+      "boton": "Lịch của tháng",
+      "titulo": "Lịch của tháng",
+      "ayuda": "Một hình có các ngày trong tháng, mã đi bộ của từng ngày và khi nào mở hẹn, để gửi cho đội.",
+      "aviso": "Chỉ cho đội: có mã đi bộ. Đừng đăng lên.",
+      "cargando": "Đang làm lịch…",
+      "sinFechas": "Tháng này chưa có ngày nào. Hãy tạo bằng “Tạo cả tháng”.",
+      "vista": "Lịch {{mes}}",
+      "guardar": "Lưu hoặc chia sẻ hình",
+      "preparando": "Đang chuẩn bị…",
+      "descargada": "Xong: đã tải hình xuống.",
+      "cerrar": "Đóng",
+      "imagen": {
+        "programa": "CAJITA DE BENDICIÓN",
+        "subtitulo": "Lịch phát hàng",
+        "chip": "NỘI BỘ · ĐỘI",
+        "codigoAPie": "Mã đi bộ",
+        "entrega": "Có phát",
+        "cerrado": "Đóng",
+        "citasEnAuto_other": "Hẹn bằng xe · các ngày {{dias}}",
+        "horario": "{{desde}} đến {{hasta}} · mỗi 15 phút · {{porHorario}} chỗ mỗi khung giờ",
+        "detalle_other": "{{count}} khung giờ · {{cupos}} chỗ mỗi ngày",
+        "aperturas": "MỞ HẸN CHO MỌI NGƯỜI",
+        "pie1": "Giờ San Diego. Các mã dành cho hàng đi bộ.",
+        "pie2": "Đừng đăng hình này. Chỉ đưa mỗi mã ở lối vào, đúng ngày của nó."
+      }
     }
   },
   "incidencias": {
@@ -1004,7 +1082,8 @@
     "publico": {
       "retraso": "Buổi phát ngày {{fecha}} bị trễ {{minutos}} phút. Mọi người vào theo thứ tự như cũ, trễ {{minutos}} phút so với giờ của mình.",
       "movida": "Buổi phát ngày {{fecha}} đã được dời sang {{fechaNueva}}, cùng giờ. Mã của bạn vẫn dùng được.",
-      "cancelada": "Buổi phát ngày {{fecha}} đã bị hủy. Nếu bạn có lịch hẹn, bạn có thể đặt lịch mới trong lịch."
+      "cancelada": "Buổi phát ngày {{fecha}} đã bị hủy. Nếu bạn có lịch hẹn, bạn có thể đặt lịch mới trong lịch.",
+      "sinEntrega": "Không có buổi phát ngày {{fecha}}."
     },
     "miCita": {
       "retraso": "Buổi phát của ngày bạn bị trễ {{minutos}} phút: giờ mới dự kiến của bạn là {{hora}}. Mã của bạn vẫn dùng được.",
@@ -1073,7 +1152,7 @@
       },
       "horarios": {
         "titulo": "Khung giờ và số chỗ",
-        "texto": "Ở đây bạn tạo các ngày phát, khung giờ và số chỗ của mỗi khung. Ở “Ngày mới”, chọn một mẫu ở phía trên chỉ với một lần bấm rồi sửa những gì cần. Để lưu một mẫu, khi tạo ngày hãy đánh dấu “Lưu thêm thành mẫu” ở phía dưới. Nếu xe tải đến trễ hoặc cần dời hay hủy một ngày, hãy dùng “Ngày này có sự cố”."
+        "texto": "Ở đây bạn tạo các ngày phát, khung giờ và số chỗ. “Tạo cả tháng” tạo tất cả thứ Hai và thứ Năm một lần, mỗi ngày theo mẫu của nó; nếu ngày nào không phát, bỏ dấu chọn và ghi lý do. “Lịch của tháng” cho bạn hình để gửi cho đội, có mã đi bộ. Mẫu được lưu ở “Ngày mới”, bằng “Lưu thêm thành mẫu”. Nếu xe tải đến trễ hoặc cần dời hay hủy một ngày, hãy dùng “Ngày này có sự cố”."
       },
       "reportes": {
         "titulo": "Báo cáo",

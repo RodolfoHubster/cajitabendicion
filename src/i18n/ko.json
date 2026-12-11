@@ -248,7 +248,8 @@
     "publico": {
       "retraso": "{{fecha}} 배부가 {{minutos}}분 늦어집니다. 순서는 같고, 모두 자기 시간보다 {{minutos}}분 늦게 들어갑니다.",
       "movida": "{{fecha}} 배부가 {{fechaNueva}}(으)로 옮겨졌습니다. 시간은 같습니다. 코드도 그대로 쓰면 됩니다.",
-      "cancelada": "{{fecha}} 배부가 취소되었습니다. 예약이 있었다면 달력에서 새로 예약할 수 있습니다."
+      "cancelada": "{{fecha}} 배부가 취소되었습니다. 예약이 있었다면 달력에서 새로 예약할 수 있습니다.",
+      "sinEntrega": "{{fecha}}에는 배부가 없습니다."
     },
     "miCita": {
       "retraso": "그날 배부가 {{minutos}}분 늦어집니다. 새 예상 시간은 {{hora}}입니다. 코드는 그대로 쓰면 됩니다.",

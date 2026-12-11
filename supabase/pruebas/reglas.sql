@@ -9,7 +9,7 @@
 --  escaneos de prueba. No queda nada guardado y no se tocan las fechas
 --  reales (las de prueba estan a unos 9 meses de hoy).
 --
---  Requiere todas las migraciones, hasta 2026-12-04-panel-mas-a-la-mano.sql.
+--  Requiere todas las migraciones, hasta 2026-12-10-crear-el-mes.sql.
 --  El catalogo real de codigos postales no hace falta: las pruebas traen los suyos.
 --
 --  Las pruebas del panel, del escaneo y de roles se hacen "como" la primera
@@ -4618,6 +4618,186 @@ begin
     exception when others then
       update personal set rol = 'admin' where usuario_id = v_admin;
       perform pg_temp.comprobar('El panel, más a la mano: las pruebas corrieron completas', false, sqlerrm);
+    end;
+
+    -- ==========================================================
+    --  63. Crear el mes de una vez y el calendario del equipo
+    -- ==========================================================
+    declare
+      --  Un mes muy adelante, donde no hay nada de verdad.
+      v_c_mes   date := date_trunc('month', current_date + 500)::date;
+      v_c_a     date;
+      v_c_b     date;
+      v_c_c     date;
+      v_c_d     date;
+      v_c_e     date;
+      v_c_f     date;
+      v_c_cerca date;
+      v_c_dia_a jsonb;
+      v_c_dia_b jsonb;
+      v_c_dia_c jsonb;
+      v_c_r     jsonb;
+      v_c_fila  record;
+      v_c_def   text;
+      v_c_hint  text;
+    begin
+      v_c_a := v_c_mes + 2;
+      v_c_b := v_c_mes + 5;
+      v_c_c := v_c_mes + 9;
+      v_c_d := v_c_mes + 12;
+      v_c_e := v_c_mes + 15;
+      v_c_f := v_c_mes + 19;
+
+      --  Como las arma la pantalla con la plantilla de cada dia.
+      v_c_dia_a := jsonb_build_object('fecha', v_c_a, 'filas', 'ambas', 'hora_inicio', '14:30', 'hora_fin', '18:30',
+        'capacidad', 25, 'abre_en', to_char(v_c_a - 2, 'YYYY-MM-DD') || 'T05:00',
+        'a_pie', jsonb_build_object('hora', '14:00', 'cupo', null, 'abre_en', null, 'codigo', true, 'hasta', '13:00'));
+      v_c_dia_b := jsonb_build_object('fecha', v_c_b, 'filas', 'carro', 'hora_inicio', '14:30', 'hora_fin', '18:30',
+        'capacidad', 20, 'abre_en', to_char(v_c_b - 2, 'YYYY-MM-DD') || 'T14:30');
+      v_c_dia_c := jsonb_build_object('fecha', v_c_c, 'filas', 'a_pie',
+        'a_pie', jsonb_build_object('hora', '15:00', 'cupo', 80, 'abre_en', null, 'codigo', true, 'hasta', null));
+
+      -- ---------- Todo el mes en una llamada ----------
+      v_c_r := crear_mes(jsonb_build_array(v_c_dia_a, v_c_dia_b, v_c_dia_c),
+                         jsonb_build_array(jsonb_build_object('fecha', v_c_d, 'motivo', '  Noche   buena ')));
+      perform pg_temp.comprobar('Crear el mes: dice cuántas fechas y cuántos días sin entrega',
+        v_c_r = '{"creadas": 3, "sin_entrega": 1}'::jsonb, v_c_r::text);
+      perform pg_temp.comprobar('Crear el mes: los horarios de carro de 15 en 15, con su cupo',
+        (select count(*) = 17 and bool_and(b.capacidad = 25) from bloques b where b.fecha = v_c_a and b.fila = 'carro'));
+      perform pg_temp.comprobar('Crear el mes: las citas abren cuando dice la plantilla',
+        (select d.abre_en = (v_c_a - 2 + time '05:00') at time zone 'America/Los_Angeles'
+           from dias_entrega d where d.fecha = v_c_a));
+      perform pg_temp.comprobar('Crear el mes: la fila a pie sin límite, abriendo una hora antes',
+        (select b.hora = '14:00' and b.capacidad = cupo_sin_limite() from bloques b where b.fecha = v_c_a and b.fila = 'a_pie')
+        and (select d.a_pie_abre_en = (v_c_a + time '13:00') at time zone 'America/Los_Angeles'
+               from dias_entrega d where d.fecha = v_c_a));
+      perform pg_temp.comprobar('Crear el mes: el código a pie del día, hasta la hora de la plantilla',
+        (select d.a_pie_codigo ~ '^\d{4}$' and d.a_pie_codigo_hasta = '13:00' from dias_entrega d where d.fecha = v_c_a));
+      perform pg_temp.comprobar('Crear el mes: solo carros, sin fila a pie ni código',
+        (select count(*) = 17 from bloques b where b.fecha = v_c_b)
+        and (select d.a_pie_codigo is null and d.a_pie_abre_en is null from dias_entrega d where d.fecha = v_c_b));
+      perform pg_temp.comprobar('Crear el mes: solo a pie, con su cupo y su código',
+        (select count(*) = 1 and bool_and(b.fila = 'a_pie' and b.capacidad = 80) from bloques b where b.fecha = v_c_c)
+        and (select d.a_pie_codigo ~ '^\d{4}$' and d.a_pie_codigo_hasta is null from dias_entrega d where d.fecha = v_c_c));
+      perform pg_temp.comprobar('Crear el mes: el día sin entrega, con su motivo limpio y sin horarios',
+        (select s.motivo = 'Noche buena' from dias_sin_entrega s where s.fecha = v_c_d)
+        and not exists (select 1 from dias_entrega d where d.fecha = v_c_d));
+
+      -- ---------- Lo que no se puede ----------
+      begin
+        perform crear_mes(jsonb_build_array(jsonb_set(v_c_dia_b, '{fecha}', to_jsonb(v_c_f)), v_c_dia_b), '[]'::jsonb);
+        perform pg_temp.comprobar('Crear el mes: si una fecha falla, marca error y dice cuál', false, 'no marcó error');
+      exception when others then
+        get stacked diagnostics v_c_hint = pg_exception_hint;
+        perform pg_temp.comprobar('Crear el mes: si una fecha falla, marca error y dice cuál',
+          sqlerrm like '%DIA_YA_EXISTE%' and v_c_hint = v_c_b::text, sqlerrm || ' / ' || coalesce(v_c_hint, ''));
+      end;
+      perform pg_temp.comprobar('Crear el mes: y no se crea ninguna (todo o nada)',
+        not exists (select 1 from dias_entrega d where d.fecha = v_c_f));
+      perform pg_temp.esperar_error('Crear el mes: la misma fecha dos veces no',
+        format('select crear_mes(%L::jsonb, %L::jsonb)',
+               jsonb_build_array(jsonb_set(v_c_dia_b, '{fecha}', to_jsonb(v_c_f))),
+               jsonb_build_array(jsonb_build_object('fecha', v_c_f, 'motivo', 'Lluvia'))), 'FECHA_REPETIDA');
+      perform pg_temp.esperar_error('Crear el mes: sin ninguna fecha no',
+        'select crear_mes(''[]''::jsonb, ''[]''::jsonb)', 'SIN_FECHAS');
+      perform pg_temp.esperar_error('Crear el mes: un día sin entrega lleva su motivo',
+        format('select crear_mes(''[]''::jsonb, %L::jsonb)',
+               jsonb_build_array(jsonb_build_object('fecha', v_c_f, 'motivo', ' x '))), 'MOTIVO_INVALIDO');
+      perform pg_temp.esperar_error('Crear el mes: un día sin entrega no puede ser de antes',
+        format('select crear_mes(''[]''::jsonb, %L::jsonb)',
+               jsonb_build_array(jsonb_build_object('fecha', current_date - 1, 'motivo', 'Ayer'))), 'FECHA_PASADA');
+      perform pg_temp.esperar_error('Crear el mes: una fecha con entrega no se marca sin entrega (eso es «Hay un problema este día»)',
+        format('select crear_mes(''[]''::jsonb, %L::jsonb)',
+               jsonb_build_array(jsonb_build_object('fecha', v_c_b, 'motivo', 'Lluvia'))), 'DIA_YA_EXISTE');
+
+      -- ---------- El calendario del mes ----------
+      perform actualizar_bloque((select b.id from bloques b where b.fecha = v_c_a and b.fila = 'carro'
+                                  order by b.hora desc limit 1), null, true);
+      perform cancelar_entrega(v_c_b, 'Lluvia');
+      select * into v_c_fila from calendario_del_mes(v_c_mes + 20) c where c.fecha = v_c_a;
+      perform pg_temp.comprobar('Calendario del mes: el horario y los cupos de carros, sin los horarios cerrados',
+        v_c_fila.tipo = 'entrega' and v_c_fila.carros_desde = '14:30' and v_c_fila.carros_hasta = '18:15'
+        and v_c_fila.carros_horarios = 16 and v_c_fila.carros_por_horario = 25 and v_c_fila.carros_cupos = 400,
+        row_to_json(v_c_fila)::text);
+      perform pg_temp.comprobar('Calendario del mes: cuándo abren las citas y el código a pie del día',
+        v_c_fila.abre_en = v_c_a - 2 + time '05:00' and v_c_fila.con_a_pie and v_c_fila.a_pie_hora = '14:00'
+        and v_c_fila.codigo_del_dia = (select d.a_pie_codigo from dias_entrega d where d.fecha = v_c_a)
+        and v_c_fila.codigo_hasta = '13:00', row_to_json(v_c_fila)::text);
+      perform pg_temp.comprobar('Calendario del mes: un día solo a pie no tiene carros ni apertura de citas',
+        (select c.carros_horarios = 0 and c.abre_en is null and c.con_a_pie from calendario_del_mes(v_c_mes) c where c.fecha = v_c_c));
+      perform pg_temp.comprobar('Calendario del mes: el día sin entrega, con su motivo',
+        (select c.tipo = 'sin_entrega' and c.motivo = 'Noche buena' from calendario_del_mes(v_c_mes) c where c.fecha = v_c_d));
+      perform pg_temp.comprobar('Calendario del mes: una entrega cancelada sale cancelada, con su mensaje',
+        (select c.tipo = 'cancelada' and c.motivo = 'Lluvia' from calendario_del_mes(v_c_mes) c where c.fecha = v_c_b));
+      perform pg_temp.comprobar('Calendario del mes: solo lo de ese mes',
+        (select count(*) = 4 from calendario_del_mes(v_c_mes)));
+
+      -- ---------- El motivo se cambia, y si luego sí hay entrega ----------
+      perform crear_mes('[]'::jsonb, jsonb_build_array(jsonb_build_object('fecha', v_c_d, 'motivo', 'Nochebuena')));
+      perform pg_temp.comprobar('Crear el mes: el motivo de un día sin entrega se cambia, sin repetirlo',
+        (select count(*) = 1 and bool_and(s.motivo = 'Nochebuena') from dias_sin_entrega s where s.fecha = v_c_d));
+      perform crear_mes(jsonb_build_array(jsonb_set(v_c_dia_b, '{fecha}', to_jsonb(v_c_d))), '[]'::jsonb);
+      perform pg_temp.comprobar('Crear el mes: un día sin entrega que se vuelve a palomear ya tiene entrega',
+        exists (select 1 from dias_entrega d where d.fecha = v_c_d)
+        and not exists (select 1 from dias_sin_entrega s where s.fecha = v_c_d)
+        and (select count(*) = 1 and bool_and(c.tipo = 'entrega') from calendario_del_mes(v_c_mes) c where c.fecha = v_c_d));
+      perform crear_mes('[]'::jsonb, jsonb_build_array(jsonb_build_object('fecha', v_c_f, 'motivo', 'Posada')));
+      perform crear_dia_entrega(v_c_f, '14:30', '15:00', 10, v_c_f - 2 + time '05:00', null);
+      perform pg_temp.comprobar('Calendario del mes: si luego se crea la fecha con «Nueva fecha», la entrega manda',
+        (select count(*) = 1 and bool_and(c.tipo = 'entrega') from calendario_del_mes(v_c_mes) c where c.fecha = v_c_f));
+
+      -- ---------- El código a pie, distinto en cada día del mes ----------
+      --  codigo_turno_a_pie() saca 4 numeros al azar. Para probar el choque
+      --  sin depender de la suerte, por un momento da siempre '1234' (y
+      --  '5678' al pedir uno nuevo), y el lunes de este mes ya tiene '1234'.
+      --  Al final se pone la de verdad otra vez.
+      update dias_entrega set a_pie_codigo = '1234' where fecha = v_c_a;
+      v_c_def := pg_get_functiondef('codigo_turno_a_pie(date, boolean, boolean)'::regprocedure);
+      execute $x$
+        create or replace function codigo_turno_a_pie(p_fecha date, p_activo boolean default null, p_nuevo boolean default false)
+        returns text language sql as $f$
+          update dias_entrega set a_pie_codigo = case when p_nuevo then '5678' else '1234' end
+           where fecha = p_fecha returning a_pie_codigo
+        $f$
+      $x$;
+      perform crear_mes(jsonb_build_array(jsonb_set(v_c_dia_c, '{fecha}', to_jsonb(v_c_e))), '[]'::jsonb);
+      execute v_c_def;
+      perform pg_temp.comprobar('Crear el mes: el código a pie no repite el de otro día del mes',
+        (select d.a_pie_codigo = '5678' from dias_entrega d where d.fecha = v_c_e),
+        (select d.a_pie_codigo from dias_entrega d where d.fecha = v_c_e));
+      perform pg_temp.comprobar('Crear el mes: la función del código quedó como estaba',
+        pg_get_functiondef('codigo_turno_a_pie(date, boolean, boolean)'::regprocedure) = v_c_def);
+
+      -- ---------- El aviso al público ----------
+      select min(g)::date into v_c_cerca
+        from generate_series(current_date + 1, current_date + 6, interval '1 day') g
+       where not exists (select 1 from dias_entrega d where d.fecha = g::date);
+      if v_c_cerca is not null then
+        perform crear_mes('[]'::jsonb, jsonb_build_array(jsonb_build_object('fecha', v_c_cerca, 'motivo', 'Posada de la iglesia')));
+        perform pg_temp.comprobar('Sin entrega, al público: el de esta semana sale con su motivo',
+          exists (select 1 from dias_sin_entrega_publicos() p where p.fecha = v_c_cerca and p.motivo = 'Posada de la iglesia'));
+      end if;
+      perform pg_temp.comprobar('Sin entrega, al público: los de más adelante todavía no',
+        not exists (select 1 from dias_sin_entrega_publicos() p where p.fecha >= v_c_mes));
+
+      -- ---------- Quién puede ----------
+      update personal set rol = 'voluntario' where usuario_id = v_admin;
+      perform pg_temp.esperar_error('Crear el mes: solo el administrador',
+        'select crear_mes(''[]''::jsonb, ''[]''::jsonb)', 'SIN_PERMISO');
+      perform pg_temp.esperar_error('Calendario del mes: solo el administrador (junta los códigos a pie)',
+        format('select * from calendario_del_mes(%L::date)', v_c_mes), 'SIN_PERMISO');
+      update personal set rol = 'admin' where usuario_id = v_admin;
+
+      perform pg_temp.comprobar('Crear el mes: sin cuenta solo se lee el aviso, y la tabla no se lee directo',
+        not has_function_privilege('anon', 'crear_mes(jsonb, jsonb)', 'execute')
+        and not has_function_privilege('anon', 'calendario_del_mes(date)', 'execute')
+        and has_function_privilege('anon', 'dias_sin_entrega_publicos()', 'execute')
+        and has_function_privilege('authenticated', 'crear_mes(jsonb, jsonb)', 'execute')
+        and (select relrowsecurity from pg_class where relname = 'dias_sin_entrega')
+        and not exists (select 1 from pg_policies where tablename = 'dias_sin_entrega'));
+    exception when others then
+      update personal set rol = 'admin' where usuario_id = v_admin;
+      perform pg_temp.comprobar('Crear el mes: las pruebas corrieron completas', false, sqlerrm);
     end;
   end if;
 

@@ -250,7 +250,8 @@
     "publico": {
       "retraso": "La distribution du {{fecha}} a {{minutos}} min de retard. Chacun passe dans le même ordre, {{minutos}} min après son heure.",
       "movida": "La distribution du {{fecha}} est déplacée au {{fechaNueva}}, à la même heure. Votre code reste valable.",
-      "cancelada": "La distribution du {{fecha}} est annulée. Si vous aviez un rendez-vous, vous pouvez en reprendre un dans le calendrier."
+      "cancelada": "La distribution du {{fecha}} est annulée. Si vous aviez un rendez-vous, vous pouvez en reprendre un dans le calendrier.",
+      "sinEntrega": "Il n’y a pas de distribution le {{fecha}}."
     },
     "miCita": {
       "retraso": "La distribution de votre jour a {{minutos}} min de retard : votre nouvelle heure approximative est {{hora}}. Votre code reste valable.",

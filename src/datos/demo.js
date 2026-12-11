@@ -297,6 +297,7 @@ export function respuestaDemo(
     }
 
     case 'incidencias_publicas':
+    case 'dias_sin_entrega_publicos':
     case 'incidencia_de_cita':
       return ok([])
 

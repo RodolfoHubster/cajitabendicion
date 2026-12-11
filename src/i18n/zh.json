@@ -248,7 +248,8 @@
     "publico": {
       "retraso": "{{fecha}} 的发放会晚 {{minutos}} 分钟。顺序不变，每人比原定时间晚 {{minutos}} 分钟。",
       "movida": "{{fecha}} 的发放改到了 {{fechaNueva}}，时间不变。您的号码照样能用。",
-      "cancelada": "{{fecha}} 的发放取消了。如果您有预约，可以在日历里重新预约。"
+      "cancelada": "{{fecha}} 的发放取消了。如果您有预约，可以在日历里重新预约。",
+      "sinEntrega": "{{fecha}} 没有发放。"
     },
     "miCita": {
       "retraso": "您那天的发放会晚 {{minutos}} 分钟：您新的大约时间是 {{hora}}。您的号码照样能用。",

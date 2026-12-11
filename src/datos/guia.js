@@ -47,7 +47,7 @@ export const PASOS_GUIA = [
   { clave: 'pases', desde: 10, seccion: 'pases' },
   //  7 de diciembre de 2026 (version 11): las plantillas arriba de "Nueva
   //  fecha" y "Guardar tambien como plantilla" al crearla.
-  { clave: 'horarios', desde: 11, seccion: 'horarios' },
+  { clave: 'horarios', desde: 12, seccion: 'horarios' },
   { clave: 'filaAPie', desde: 5, seccion: 'horarios' },
   { clave: 'reportes', desde: 5, seccion: 'reportes' },
   { clave: 'avisos', desde: 5, seccion: 'avisos' },

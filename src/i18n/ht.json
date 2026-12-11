@@ -249,7 +249,8 @@
     "publico": {
       "retraso": "Distribisyon {{fecha}} an an reta {{minutos}} minit. Tout moun pase nan menm lòd la, {{minutos}} minit apre lè yo.",
       "movida": "Distribisyon {{fecha}} an deplase pou {{fechaNueva}}, menm lè a. Menm kòd ou a bon toujou.",
-      "cancelada": "Yo anile distribisyon {{fecha}} an. Si ou te gen randevou, ou ka pran yon lòt nan kalandriye a."
+      "cancelada": "Yo anile distribisyon {{fecha}} an. Si ou te gen randevou, ou ka pran yon lòt nan kalandriye a.",
+      "sinEntrega": "Pa gen distribisyon {{fecha}}."
     },
     "miCita": {
       "retraso": "Distribisyon jou pa w la an reta {{minutos}} minit: nouvo lè apeprè ou se {{hora}}. Menm kòd ou a bon toujou.",

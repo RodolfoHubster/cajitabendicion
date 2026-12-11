@@ -249,7 +249,8 @@
     "publico": {
       "retraso": "Qaybinta {{fecha}} waxay dib u dhacaysaa {{minutos}} daqiiqo. Qof walba isla kaalintiisa ayuu ku galayaa, {{minutos}} daqiiqo ka dib waqtigiisa.",
       "movida": "Qaybinta {{fecha}} waxaa loo wareejiyay {{fechaNueva}}, isla waqtigii. Koodkaagu wali wuu shaqeeyaa.",
-      "cancelada": "Qaybinta {{fecha}} waa la joojiyay. Haddii aad ballan lahayd, kalandarka mar kale ka qabso."
+      "cancelada": "Qaybinta {{fecha}} waa la joojiyay. Haddii aad ballan lahayd, kalandarka mar kale ka qabso.",
+      "sinEntrega": "Ma jirto qaybin {{fecha}}."
     },
     "miCita": {
       "retraso": "Qaybinta maalintaada waxay dib u dhacaysaa {{minutos}} daqiiqo: waqtigaaga cusub oo qiyaas ah waa {{hora}}. Koodkaagu wali wuu shaqeeyaa.",

@@ -416,6 +416,9 @@ Estos archivos **no** se cargan solos. Ábrelos cuando el trabajo los toque:
 - `docs/base-de-pruebas.md` — la base de pruebas: cómo se arma y qué se prueba dónde
 - `docs/infraestructura.md` — dominio, DNS, hosting, correo
 - `docs/logos.md` — archivos de marca
+- `docs/creacion-mensual.md` — «Crear el mes» (todos los lunes y jueves de
+  una vez, con su plantilla), días sin entrega con motivo y el calendario del
+  mes para el equipo. Qué se acordó y cómo quedó
 - `docs/claude-code.md` — cómo está armado este andamiaje
 
 Las convenciones de UI, i18n, SQL, capa de datos y pruebas viven en
