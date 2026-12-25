@@ -51,7 +51,8 @@
       "numeros": "Numbers",
       "administracion": "Administration"
     },
-    "voluntarios": "Volunteers"
+    "voluntarios": "Volunteers",
+    "tarjetas": "Printed cards"
   },
   "escaneo": {
     "apunta": "Looking for a code…",
@@ -1207,6 +1208,10 @@
         "titulo": "Permanent passes",
         "texto": "When giving a pass, first say whether the person already has a CB code. If not, you register them right there. If someone else with the same name already has a pass, it warns you first. In the list, each pass has an “Options” button: see its QR, get a new code, remove it and more."
       },
+      "tarjetas": {
+        "titulo": "Printed cards",
+        "texto": "In “Printed cards” you print blank cards: FASTPASS (goes straight through) or appointment with a time (still waits in line), 8 per sheet. When you give one to someone, scan it and enter just their name: it becomes their pass. If they lose it, scan a new one with their CB code and the old one stops working."
+      },
       "voluntarios": {
         "titulo": "Volunteer check-in and check-out",
         "texto": "Each volunteer has a badge with a green QR. When they arrive and when they leave, scan it in «Volunteers»: the first scan is their check-in and the second their check-out; their hours are there too. You can also scan it in «Scan», without changing screens."
@@ -1228,6 +1233,7 @@
       "ver": "View",
       "cita": "Appointment",
       "pase": "Permanent pass",
+      "tarjeta": "Now it's their pass",
       "suQr": "Their QR",
       "jueves": "Thursday",
       "incidencia": {
@@ -3337,5 +3343,112 @@
     "titulo": "Privacy notice",
     "cargando": "Loading the notice…",
     "sinTexto": "There is no information here yet."
+  },
+  "tarjetas": {
+    "titulo": "Printed cards",
+    "ayuda": "Cards to laminate: they print blank, with their QR and T- code, without a name. When you give one to someone, scan it in Scan and enter their name: it becomes their permanent pass.",
+    "imprimir": {
+      "tipo": "Which card?",
+      "hora": "Printed time",
+      "cuantas": "How many?",
+      "hojas_one": "{{count}} sheet ({{tarjetas}} cards)",
+      "hojas_other": "{{count}} sheets ({{tarjetas}} cards)",
+      "creando": "Preparing…",
+      "boton": "Create and print"
+    },
+    "tipos": {
+      "fastpass": "FASTPASS",
+      "fastpassAyuda": "Goes straight through, no line (like VIP).",
+      "cita": "Appointment with time",
+      "citaAyuda": "Has a time printed for reference only: they still wait in line."
+    },
+    "asignar": {
+      "titulo": "Assign by its code",
+      "ayuda": "If the QR won't scan, type the T- code printed below it.",
+      "tarjeta": "Card {{codigo}}",
+      "codigoTarjeta": "Card code",
+      "seguir": "Continue",
+      "cancelar": "Cancel",
+      "quien": "Who is it for?",
+      "nueva": "New person",
+      "registrada": "Already registered or has another card",
+      "nombre": "Name",
+      "telefono": "Phone (optional)",
+      "sinNombreImpreso": "The name is not printed on the card: it only shows when scanned.",
+      "codigoPersona": "Their CB code, or the T- of the card they had",
+      "cambiarAyuda": "If they had another card, that one stops working right away and this one replaces it.",
+      "guardando": "Saving…",
+      "boton": "Assign card",
+      "lista": "Done: {{codigo}} now belongs to {{nombre}} ({{cb}}).",
+      "cambiada": "Done: {{codigo}} now belongs to {{nombre}} ({{cb}}). Card {{vieja}} no longer works."
+    },
+    "estados": {
+      "SIN_ASIGNAR": "Blank",
+      "ASIGNADA": "Assigned",
+      "PASE_RETIRADO": "Pass removed",
+      "YA_NO_SIRVE": "No longer valid",
+      "todas": "All"
+    },
+    "lista": {
+      "titulo": "Printed cards",
+      "cargando": "Loading cards…",
+      "ninguna": "No cards here.",
+      "reimprimir_one": "Print {{count}} blank card again",
+      "reimprimir_other": "Print the {{count}} blank ones again",
+      "anular": "Void",
+      "motivoAnular": "Why is card {{codigo}} being voided? (for example: it was lost)",
+      "anulada": "Card {{codigo}} no longer works."
+    },
+    "hoja": {
+      "titulo_one": "{{count}} card ready to print",
+      "titulo_other": "{{count}} cards ready to print",
+      "ayuda": "Print on letter paper at actual size (100%), laminate and cut along the dotted line.",
+      "imprimir": "Print"
+    },
+    "escaner": {
+      "sinAsignar": "Unassigned card",
+      "pideAdmin": "It doesn't belong to anyone yet and gives no box. Ask an administrator to assign it.",
+      "asignada": "Card assigned",
+      "viejaYaNo": "Card {{vieja}} no longer works.",
+      "entregarHoy": "Give today's box",
+      "YA_NO_SIRVE": "This card no longer works",
+      "YA_NO_SIRVEAyuda": "It was replaced by another or voided. It gives no box.",
+      "ASIGNADA": "Card assigned",
+      "ASIGNADAAyuda": "Search below by name or code to give the box.",
+      "PASE_RETIRADO": "Their pass was removed",
+      "PASE_RETIRADOAyuda": "It gives no box until the pass is given back."
+    },
+    "errores": {
+      "TIPO_INVALIDO": "Choose which card to print.",
+      "HORA_REQUERIDA": "Choose the time to print.",
+      "CANTIDAD_INVALIDA": "You can print 1 to 80 at a time.",
+      "TARJETA_NO_EXISTE": "There is no card with that code. Check the T- and its 5 numbers.",
+      "TARJETA_YA_ASIGNADA": "This card already belongs to someone. To give another, scan a blank one.",
+      "TARJETA_ANULADA": "This card no longer works. Use a blank one.",
+      "PERSONA_NO_EXISTE": "No one was found with that code. Check the CB or T-.",
+      "NOMBRE_INVALIDO": "Enter their name (at least 2 letters).",
+      "TELEFONO_INVALIDO": "Check the phone, or leave it empty.",
+      "MOTIVO_REQUERIDO": "Write why it is being voided.",
+      "SIN_CODIGOS_DISPONIBLES": "Could not give a code right now. Try again.",
+      "SIN_PERMISO": "Only an administrator can do this.",
+      "SIN_CONEXION": "No signal. Check your connection and try again.",
+      "FUNCION_NO_INSTALADA": "Cards need an update. Let whoever maintains the system know.",
+      "ERROR_DESCONOCIDO": "Something went wrong. Try again."
+    },
+    "impresa": {
+      "qrAlt": "Código QR de la tarjeta {{codigo}}",
+      "cajita": "Cajita",
+      "de": "de",
+      "bendicion": "Bendición",
+      "lema": "Alimentando cuerpos, compartiendo esperanza",
+      "acceso": "Acceso más rápido · Fast entry",
+      "calle": "4250 El Cajon Boulevard",
+      "ciudad": "San Diego, California",
+      "juntos": "Juntos llevamos esperanza ♥",
+      "cita": "Cita / Appointment",
+      "paraLas": "para las",
+      "aproximada": "Hora aproximada · haga fila al llegar",
+      "sitio": "citas.casadealabanzasd.com"
+    }
   }
 }

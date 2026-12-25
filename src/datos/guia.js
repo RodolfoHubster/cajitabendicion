@@ -45,6 +45,8 @@ export const PASOS_GUIA = [
   //  Seccion 61: dentro de Personas ("Agregar persona").
   { clave: 'registrar', desde: 10, seccion: 'personas', permiso: 'registrar_personas' },
   { clave: 'pases', desde: 10, seccion: 'pases' },
+  //  23 de diciembre de 2026 (version 13): las tarjetas impresas con QR.
+  { clave: 'tarjetas', desde: 13, seccion: 'tarjetas' },
   //  7 de diciembre de 2026 (version 11): las plantillas arriba de "Nueva
   //  fecha" y "Guardar tambien como plantilla" al crearla.
   { clave: 'horarios', desde: 12, seccion: 'horarios' },

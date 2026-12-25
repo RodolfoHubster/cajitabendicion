@@ -18,6 +18,7 @@ import LlegoTarde from '../../componentes/LlegoTarde'
 import PanelTurnos from '../../componentes/PanelTurnos'
 import SelloPreferente from '../../componentes/SelloPreferente'
 import SelloVip from '../../componentes/SelloVip'
+import TarjetaEscaneada from '../../componentes/TarjetaEscaneada'
 import { Hueso } from '../../componentes/Esqueleto'
 import Tarjeta from '../../componentes/Tarjeta'
 import TurnoQueVa from '../../componentes/TurnoQueVa'
@@ -49,6 +50,7 @@ import {
 } from '../../datos/filaAPie'
 import { esDeOtraFila, filaDe, miFila } from '../../datos/filas'
 import { hoyLocal } from '../../datos/panel'
+import { buscarTarjeta } from '../../datos/tarjetas'
 import { PUEDE_PASAR, avisoDelResultado, avisoLeido, prepararSonido, sonarAunEnSilencio } from '../../datos/sonido'
 
 // Colores del logo, segun CLAUDE.md: verde puede pasar, rojo ya recibio.
@@ -92,6 +94,8 @@ const PREVIAS_ESPECIALES = [
   'TURNO_ANULADO',
   //  Seccion 61: la credencial de un voluntario, ya con su entrada marcada.
   'VOLUNTARIO',
+  //  Seccion 66: una tarjeta impresa que todavia no es el pase de nadie.
+  'TARJETA',
 ]
 
 // Respuestas de la autorizacion que NO terminan el tramite: se muestran en
@@ -407,6 +411,10 @@ export default function Escanear() {
       const cita = await verCita(token)
       // No es una cita: puede ser un pase permanente, que no se quema.
       const pase = cita ? null : await verPase(token)
+      //  Seccion 66: ni cita ni pase, puede ser una tarjeta impresa en blanco
+      //  (o una que ya no sirve). Si la base aun no sabe de tarjetas, sigue
+      //  como antes.
+      const tarjeta = cita || pase ? null : await buscarTarjeta(token).catch(() => null)
       //  Un turno anulado (seccion 46) no se intenta entregar: se dice.
       //  Un QR que no es de nadie: se dice que es (el cartel, otra pagina).
       const vistaPrevia = cita
@@ -415,7 +423,9 @@ export default function Escanear() {
           : { ...cita, token }
         : pase
           ? { ...pase, token, pase: true }
-          : { resultado: 'NO_EXISTE', token, ajeno: queEsElQR(token) }
+          : tarjeta
+            ? { resultado: 'TARJETA', token, tarjeta }
+            : { resultado: 'NO_EXISTE', token, ajeno: queEsElQR(token) }
 
       //  El caso de todos los dias: escanear ya es entregar (ver
       //  entregaDirecta). Lo demas se sigue revisando antes.
@@ -706,6 +716,7 @@ export default function Escanear() {
             {previaEspecial && (
               <>
                 <AvisoEspecial
+                  esAdmin={esAdmin}
                   alEntrar={() => navegar('/admin/login', { state: { destino: '/escanear' } })}
                   alReintentar={() => alLeer(previa.token)}
                   previa={previa}
@@ -1012,10 +1023,17 @@ export default function Escanear() {
  *   SIN_SESION          se cerro la sesion: volver a entrar
  *   TURNO_ANULADO       lo llamaron, no estaba y se anulo: turno nuevo
  *   RECIEN_ENTREGADO    es el que se acaba de entregar
+ *   TARJETA             una tarjeta impresa sin asignar, o que ya no sirve
  */
-function AvisoEspecial({ previa, alReintentar, alEntrar }) {
+function AvisoEspecial({ previa, alReintentar, alEntrar, esAdmin = false }) {
   const { t } = useTranslation()
   const r = previa.resultado
+
+  //  Seccion 66: tarjeta impresa en blanco (el administrador la asigna aqui).
+  //  Al entregar se vuelve a leer: ya es un pase y entrega como cualquiera.
+  if (r === 'TARJETA') {
+    return <TarjetaEscaneada key={previa.token} alEntregar={alReintentar} esAdmin={esAdmin} tarjeta={previa.tarjeta} />
+  }
 
   if (r === 'RECIEN_ENTREGADO') {
     return (

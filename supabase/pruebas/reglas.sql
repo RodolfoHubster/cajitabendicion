@@ -1870,6 +1870,145 @@ begin
       perform pg_temp.comprobar('Preferente: las pruebas no terminaron', false, sqlerrm);
     end;
 
+    -- ---------- Tarjetas impresas con QR (sección 66) ----------
+    declare
+      v_fp    record;
+      v_ct    record;
+      v_otra  record;
+      v_asig  record;
+      v_tar   record;
+      v_cb    text;
+    begin
+      perform pg_temp.esperar_error('Tarjetas: tipo que no existe no',
+        'select * from crear_tarjetas(''oro'', null, 8)', 'TIPO_INVALIDO');
+      perform pg_temp.esperar_error('Tarjetas: la de cita sin hora no',
+        'select * from crear_tarjetas(''cita'', null, 8)', 'HORA_REQUERIDA');
+      perform pg_temp.esperar_error('Tarjetas: cero no',
+        'select * from crear_tarjetas(''fastpass'', null, 0)', 'CANTIDAD_INVALIDA');
+      perform pg_temp.esperar_error('Tarjetas: más de 80 de un jalón no',
+        'select * from crear_tarjetas(''fastpass'', null, 81)', 'CANTIDAD_INVALIDA');
+
+      perform pg_temp.comprobar('Tarjetas: se imprimen 8 fastpass con código T- de 5 números y sin hora',
+        (select count(*) = 8 and bool_and(c.codigo ~ '^T-\d{5}$' and c.hora is null and length(c.token) = 48)
+           from crear_tarjetas('fastpass', '15:05', 8) c));
+      select * into v_fp from crear_tarjetas('fastpass', null, 1);
+      select * into v_ct from crear_tarjetas('cita', '15:05', 1);
+      select * into v_otra from crear_tarjetas('cita', '16:00', 1);
+      perform pg_temp.comprobar('Tarjetas: la de cita guarda su hora', v_ct.hora = '15:05'::time);
+
+      perform pg_temp.comprobar('Tarjetas: en blanco, el escáner la ve sin asignar y sin nombre',
+        (select b.estado = 'SIN_ASIGNAR' and b.nombre is null and b.tipo = 'fastpass' from buscar_tarjeta(v_fp.token) b));
+      perform pg_temp.comprobar('Tarjetas: también por su T- tecleado de cualquier forma',
+        (select b.codigo = v_fp.codigo from buscar_tarjeta(lower(replace(v_fp.codigo, '-', ' '))) b));
+      select r.resultado into v_texto from registrar_entrega(v_fp.token) r;
+      perform pg_temp.comprobar('Tarjetas: en blanco no entrega caja', v_texto = 'NO_EXISTE', v_texto);
+      perform pg_temp.comprobar('Tarjetas: algo que no es tarjeta no sale',
+        not exists (select 1 from buscar_tarjeta('T-00000')) and not exists (select 1 from buscar_tarjeta('cb-1234')));
+
+      perform pg_temp.esperar_error('Tarjetas: asignar sin nombre no',
+        format('select * from asignar_tarjeta(%L, '' '')', v_fp.token), 'NOMBRE_INVALIDO');
+      perform pg_temp.esperar_error('Tarjetas: un teléfono a medias no',
+        format('select * from asignar_tarjeta(%L, ''Don Tarjeta'', ''123'')', v_fp.token), 'TELEFONO_INVALIDO');
+      perform pg_temp.esperar_error('Tarjetas: una que no existe no se asigna',
+        'select * from asignar_tarjeta(''T-00000'', ''Don Tarjeta'')', 'TARJETA_NO_EXISTE');
+
+      select * into v_asig from asignar_tarjeta(v_fp.token, '  Don   Tarjeta Rápida ');
+      v_cb := v_asig.codigo_corto;
+      perform pg_temp.comprobar('Tarjetas: con solo el nombre queda su persona con código CB, sin domicilio',
+        v_cb ~ '^CB-\d{5}$' and v_asig.nombre = 'Don Tarjeta Rápida'
+        and exists (select 1 from personas p where p.codigo_corto = v_cb and p.sin_domicilio), v_cb);
+      perform pg_temp.comprobar('Tarjetas: el fastpass la hace VIP y la tarjeta ya dice de quién es',
+        (select b.estado = 'ASIGNADA' and b.vip and b.codigo_corto = v_cb from buscar_tarjeta(v_fp.codigo) b));
+      perform pg_temp.comprobar('Tarjetas: el escáner la reconoce como pase VIP',
+        (select pa.vip and pa.activo from pase_por_token(v_fp.token) pa));
+      perform pg_temp.esperar_error('Tarjetas: una ya asignada no se vuelve a asignar',
+        format('select * from asignar_tarjeta(%L, ''Otra Persona'')', v_fp.codigo), 'TARJETA_YA_ASIGNADA');
+
+      select r.resultado into v_texto from registrar_entrega(v_fp.token) r;
+      perform pg_temp.comprobar('Tarjetas: asignada entrega como pase', v_texto = 'VALIDO_PASE', v_texto);
+      select r.resultado into v_texto from registrar_entrega(v_fp.token) r;
+      perform pg_temp.comprobar('Tarjetas: una caja por fecha, aunque se escanee otra vez', v_texto <> 'VALIDO_PASE', v_texto);
+      perform pg_temp.comprobar('Tarjetas: no le crea cita ni aparta lugar',
+        not exists (select 1 from citas c join personas p on p.id = c.persona_id where p.codigo_corto = v_cb));
+      perform pg_temp.comprobar('Tarjetas: el escáner la encuentra por su T-',
+        (select l.codigo_corto = v_cb from pases_para_escaneo(v_fp.codigo) l limit 1));
+
+      --  Cambiar de tarjeta: la nueva con el T- de la vieja.
+      select * into v_asig from asignar_tarjeta(v_ct.token, null, null, v_fp.codigo);
+      perform pg_temp.comprobar('Tarjetas: cambiar de tarjeta deja a la misma persona y dice cuál cambió',
+        v_asig.codigo_corto = v_cb and v_asig.cambio_de = v_fp.codigo, coalesce(v_asig.cambio_de, 'sin cambio'));
+      perform pg_temp.comprobar('Tarjetas: la vieja ya no sirve, ni sale de quién era',
+        (select b.estado = 'YA_NO_SIRVE' and b.nombre is null from buscar_tarjeta(v_fp.token) b));
+      select r.resultado into v_texto from registrar_entrega(v_fp.token) r;
+      perform pg_temp.comprobar('Tarjetas: la vieja ya no entrega', v_texto = 'NO_EXISTE', v_texto);
+      perform pg_temp.comprobar('Tarjetas: una de cita no le quita lo VIP',
+        (select pa.vip from pase_por_token(v_ct.token) pa));
+      perform pg_temp.esperar_error('Tarjetas: la que ya no sirve no revive',
+        format('select * from asignar_tarjeta(%L, ''Otra Persona'')', v_fp.token), 'TARJETA_ANULADA');
+      perform pg_temp.comprobar('Tarjetas: la lista dice que la vieja se cambió por la nueva',
+        (select l.estado = 'YA_NO_SIRVE' and l.motivo_anulacion = 'Cambiada por ' || v_ct.codigo and l.token is null
+           from listar_tarjetas() l where l.codigo = v_fp.codigo));
+
+      --  A quien ya está registrado, con su código CB.
+      perform pg_temp.esperar_error('Tarjetas: con un código CB que no existe no',
+        format('select * from asignar_tarjeta(%L, null, null, ''CB-NOEXISTE'')', v_otra.token), 'PERSONA_NO_EXISTE');
+
+      --  Retirar el pase: la tarjeta lo dice. Anular: ya no entrega.
+      perform revocar_pase(v_cb, 'Prueba');
+      perform pg_temp.comprobar('Tarjetas: con el pase retirado, la tarjeta lo dice',
+        (select b.estado = 'PASE_RETIRADO' from buscar_tarjeta(v_ct.codigo) b));
+      perform pg_temp.esperar_error('Tarjetas: anular sin motivo no',
+        format('select anular_tarjeta(%L, '' '')', v_otra.codigo), 'MOTIVO_REQUERIDO');
+      perform pg_temp.comprobar('Tarjetas: una en blanco perdida se anula',
+        anular_tarjeta(v_otra.codigo, 'Se perdió') = v_otra.codigo);
+      perform pg_temp.esperar_error('Tarjetas: anulada no se asigna',
+        format('select * from asignar_tarjeta(%L, ''Otra Persona'')', v_otra.token), 'TARJETA_ANULADA');
+      perform pg_temp.esperar_error('Tarjetas: no se anula dos veces',
+        format('select anular_tarjeta(%L, ''Otra vez'')', v_otra.codigo), 'TARJETA_ANULADA');
+
+      select * into v_tar from crear_tarjetas('cita', '17:30', 1);
+      perform asignar_tarjeta(v_tar.codigo, 'Doña Anulada');
+      perform anular_tarjeta(v_tar.codigo, 'La perdió');
+      select r.resultado into v_texto from registrar_entrega(v_tar.token) r;
+      perform pg_temp.comprobar('Tarjetas: anular una asignada la deja sin entregar', v_texto = 'NO_EXISTE', v_texto);
+      perform pg_temp.comprobar('Tarjetas: pero la persona sigue con su pase',
+        exists (select 1 from pases pa join personas p on p.id = pa.persona_id where p.nombre = 'Doña Anulada' and pa.activo));
+
+      --  Permisos.
+      update personal set rol = 'voluntario' where usuario_id = v_admin;
+      perform pg_temp.comprobar('Tarjetas: un voluntario ve qué tarjeta es al escanear',
+        exists (select 1 from buscar_tarjeta(v_ct.codigo)));
+      perform pg_temp.esperar_error('Tarjetas: un voluntario no las asigna',
+        format('select * from asignar_tarjeta(%L, ''Otra Persona'')', v_tar.token), 'SIN_PERMISO');
+      perform pg_temp.esperar_error('Tarjetas: un voluntario no las imprime',
+        'select * from crear_tarjetas(''fastpass'', null, 8)', 'SIN_PERMISO');
+      perform pg_temp.esperar_error('Tarjetas: un voluntario no las anula',
+        format('select anular_tarjeta(%L, ''x'')', v_ct.codigo), 'SIN_PERMISO');
+      perform pg_temp.esperar_error('Tarjetas: un voluntario no ve la lista',
+        'select * from listar_tarjetas()', 'SIN_PERMISO');
+      update personal set rol = 'admin' where usuario_id = v_admin;
+
+      perform set_config('request.jwt.claim.sub', '', true);
+      perform pg_temp.esperar_error('Tarjetas: sin sesión no se ve qué tarjeta es',
+        format('select * from buscar_tarjeta(%L)', v_ct.token), 'SIN_SESION');
+      perform pg_temp.esperar_error('Tarjetas: sin sesión no se asigna',
+        format('select * from asignar_tarjeta(%L, ''X Y'')', v_ct.token), 'SIN_SESION');
+      perform set_config('request.jwt.claim.sub', v_admin::text, true);
+      perform pg_temp.comprobar('Tarjetas: desde el navegador sin cuenta nada',
+        not has_function_privilege('anon', 'crear_tarjetas(text, time, integer)', 'execute')
+        and not has_function_privilege('anon', 'asignar_tarjeta(text, text, text, text)', 'execute')
+        and not has_function_privilege('anon', 'buscar_tarjeta(text)', 'execute')
+        and not has_function_privilege('anon', 'anular_tarjeta(text, text)', 'execute')
+        and not has_function_privilege('anon', 'listar_tarjetas()', 'execute'));
+      perform pg_temp.comprobar('Tarjetas: la tabla nace con RLS y sin policies',
+        (select c.relrowsecurity from pg_class c where c.relname = 'tarjetas')
+        and not exists (select 1 from pg_policies where tablename = 'tarjetas'));
+    exception when others then
+      update personal set rol = 'admin' where usuario_id = v_admin;
+      perform set_config('request.jwt.claim.sub', v_admin::text, true);
+      perform pg_temp.comprobar('Tarjetas: las pruebas no terminaron', false, sqlerrm);
+    end;
+
     -- ---------- La ficha completa de una persona ----------
     --  Se toma a alguien registrado desde el panel, con domicilio de Tijuana.
     select p.codigo_corto into v_texto

@@ -442,6 +442,24 @@ function PasesEscena() {
   )
 }
 
+//  Seccion 66: la tarjeta en blanco, el nombre al escanearla, y ya es su pase.
+function TarjetasEscena() {
+  const { t } = useTranslation()
+
+  return (
+    <div className={CAJA}>
+      <div className="guia-anim guia-fase-1 flex items-center gap-2 rounded-lg border-2 border-accion bg-superficie px-2 py-1.5 shadow-tarjeta">
+        <QrDibujo className="h-10 w-10 rounded-md" />
+        <span className="text-xs font-bold text-principal">FASTPASS · T-48219</span>
+      </div>
+      <span className="guia-anim guia-fase-2 rounded-lg border-2 border-principal/20 bg-superficie px-3 py-1.5 text-xs font-bold text-principal">
+        {t('tarjetas.asignar.nombre')}: María
+      </span>
+      <span className="guia-anim guia-fase-3 text-sm font-bold text-puede-pasar">{t('guia.escena.tarjeta')}</span>
+    </div>
+  )
+}
+
 function Horarios() {
   const { t } = useTranslation()
 
@@ -748,6 +766,7 @@ const ESCENAS = {
   voluntarios: VoluntariosEscena,
   personas: PersonasEscena,
   pases: PasesEscena,
+  tarjetas: TarjetasEscena,
   horarios: Horarios,
   filaAPie: FilaAPieEscena,
   reportes: Reportes,

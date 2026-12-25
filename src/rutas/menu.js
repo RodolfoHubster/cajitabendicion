@@ -26,6 +26,8 @@ export const SECCIONES = [
   { a: '/admin/voluntarios', clave: 'voluntarios', grupo: 'dia', permiso: 'atender_voluntarios' },
   { a: '/admin/personas', clave: 'personas', grupo: 'personas', permiso: ['ver_personas', 'registrar_personas'] },
   { a: '/admin/pases', clave: 'pases', grupo: 'personas', permiso: ['dar_pases', 'dar_pase_preferente'] },
+  //  Las tarjetas impresas con QR (seccion 66): solo el administrador.
+  { a: '/admin/tarjetas', clave: 'tarjetas', grupo: 'personas', roles: ['admin'] },
   { a: '/admin/horarios', clave: 'horarios', grupo: 'preparar', roles: ['admin'] },
   { a: '/admin/avisos', clave: 'avisos', grupo: 'preparar', permiso: 'editar_textos' },
   { a: '/admin/qr', clave: 'codigosQr', grupo: 'preparar', roles: ['admin'] },

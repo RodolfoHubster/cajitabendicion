@@ -39,7 +39,7 @@ afterEach(() => {
 })
 
 const claves = (pasos) => pasos.map((paso) => paso.clave)
-const TODAS = ['citasHoy', 'voluntarios', 'horarios', 'pases', 'personas', 'reportes', 'avisos', 'equipo', 'permisos', 'escanear']
+const TODAS = ['citasHoy', 'voluntarios', 'horarios', 'pases', 'tarjetas', 'personas', 'reportes', 'avisos', 'equipo', 'permisos', 'escanear']
 
 describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
   it('un voluntario que solo escanea: lo del escáner, sin menú que explicar', () => {
@@ -70,7 +70,7 @@ describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
       'horarios',
       'filaAPie',
     ])
-    expect(VERSION_GUIA).toBe(12)
+    expect(VERSION_GUIA).toBe(13)
   })
 
   it('quien ya vio la versión 4 solo ve lo del 6 de octubre, si puede entrar ahí', () => {
@@ -157,6 +157,13 @@ describe('pasosDeGuia (cada quien ve solo lo que puede usar)', () => {
     expect(pasos).toContain('citasHoy')
     expect(pasos).not.toContain('horarios')
     expect(pasos).not.toContain('equipo')
+  })
+
+  it('versión 13 (23 de diciembre de 2026): las tarjetas impresas, solo a quien ve Tarjetas', () => {
+    const admin = pasosDeGuia({ rol: 'admin', permisos: [], secciones: ['escanear', 'pases', 'tarjetas'] })
+    expect(claves(pasosPendientes(admin, 12))).toEqual(['tarjetas'])
+    const voluntario = pasosDeGuia({ rol: 'voluntario', permisos: ['dar_pases'], secciones: ['escanear', 'pases'] })
+    expect(claves(pasosPendientes(voluntario, 12))).toEqual([])
   })
 
   it('el administrador ve la guía completa, en orden', () => {

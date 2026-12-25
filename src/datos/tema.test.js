@@ -176,6 +176,8 @@ describe('los colores respetan el modo oscuro', () => {
     //  Las hojas para imprimir (seccion 49): papel blanco en cualquier modo.
     'paginas/admin/ConstanciaHoras.jsx': 1,
     'paginas/admin/ImprimirCredenciales.jsx': 1,
+    //  Las tarjetas impresas (seccion 66): papel, con QR.
+    'componentes/TarjetaImpresa.jsx': 3,
     //  El circulo del logo en el video de Cajita de Bendicion.
     'componentes/PresentacionCajita.jsx': 1,
   }

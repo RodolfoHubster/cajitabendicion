@@ -12,6 +12,7 @@ import Permisos from '../paginas/admin/Permisos'
 import Personas from '../paginas/admin/Personas'
 
 import Reportes from '../paginas/admin/Reportes'
+import Tarjetas from '../paginas/admin/Tarjetas'
 import Voluntarios from '../paginas/admin/Voluntarios'
 import Escanear from '../paginas/escaneo/Escanear'
 import DisenoAdmin from './DisenoAdmin'
@@ -61,6 +62,8 @@ export default function RutasAdmin() {
             <Route element={<Equipo />} path="/admin/equipo" />
             <Route element={<Permisos />} path="/admin/permisos" />
             <Route element={<CodigosQr />} path="/admin/qr" />
+            {/* Seccion 66: imprimir y asignar tarjetas, solo administradores. */}
+            <Route element={<Tarjetas />} path="/admin/tarjetas" />
             <Route element={<ConstanciaHoras />} path="/admin/voluntarios/constancia/:id" />
           </Route>
 
