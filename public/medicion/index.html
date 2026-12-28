@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="robots" content="noindex" />
+    <title>Cajita de Bendición</title>
+    <!--
+      La etiqueta de Google Ads, SOLA en esta pagina. La app la abre en un
+      marco escondido desde las paginas generales (src/datos/anuncios.js,
+      donde esta explicado por que). No hay que poner nada mas aqui: lo que
+      este en esta pagina lo puede leer Google.
+    -->
+    <script>
+      ;(function () {
+        var ID = 'AW-18647690274'
+        var PAGINAS = ['/', '/calendario', '/fila', '/preguntas']
+
+        //  Abierta a mano, o con otra direccion: no se carga nada.
+        var pagina = new URLSearchParams(location.search).get('p')
+        if (window.top === window || PAGINAS.indexOf(pagina) < 0) return
+
+        window.dataLayer = window.dataLayer || []
+        function gtag() {
+          window.dataLayer.push(arguments)
+        }
+
+        //  Medir los anuncios si; usar la visita para ensenar anuncios, no.
+        gtag('consent', 'default', {
+          ad_storage: 'granted',
+          ad_user_data: 'granted',
+          ad_personalization: 'denied',
+          analytics_storage: 'denied',
+        })
+        gtag('set', {
+          allow_ad_personalization_signals: false,
+          allow_google_signals: false,
+          page_location: location.origin + pagina,
+          page_referrer: '',
+        })
+        gtag('js', new Date())
+        gtag('config', ID, { send_page_view: false, allow_enhanced_conversions: false })
+        gtag('event', 'page_view', { send_to: ID })
+
+        var script = document.createElement('script')
+        script.async = true
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID
+        document.head.appendChild(script)
+      })()
+    </script>
+  </head>
+  <body></body>
+</html>

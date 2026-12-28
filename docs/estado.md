@@ -47,8 +47,11 @@ encontrar rota el día de la entrega.
 - **Tarjetas impresas con QR** (23 dic 2026, sección 66): `/admin/tarjetas`
   (solo admin) imprime en blanco FASTPASS o de cita con hora, 8 por hoja
   carta; el admin la asigna al escanearla con solo el nombre y queda como su
-  pase. Falta: correr `2026-12-23-tarjetas.sql` en producción y que el pastor
-  vea una hoja impresa
+  pase. Falta que el pastor vea una hoja impresa
+- **Etiqueta de Google Ads** (28 dic 2026, `AW-18647690274`): cuenta las visitas
+  en Inicio, Calendario, Fila en vivo y Preguntas, desde un marco aparte que no
+  ve los códigos de la gente. Falta: el párrafo en el aviso de privacidad
+  (Textos y reglas → Privacidad) y que el pastor ponga su meta en Google Ads
 - Capa de datos en `src/datos/` con pruebas de Vitest al lado de cada archivo
 - **Ficha completa de la persona**: el botón "Ver" del panel abre el domicilio
   exacto, el contacto y las citas anteriores (`detalle_de_persona`,

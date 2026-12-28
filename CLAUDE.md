@@ -25,6 +25,7 @@ iglesia: Pastor David Villalobos.
 | Código corto | ID estable tipo matrícula (`CB-4871`), respaldo cuando el QR no se deja leer. Buscar por nombre no basta: se repiten. Desde el 10 de octubre de 2026 los nuevos son de **5 números** (`CB-48213`, sección 45): con 4 solo cabían 10,000 y cada registro y turno gasta uno para siempre. Los de 4 siguen valiendo. |
 | Entró sin cita | Solo panel, nunca público. Pide nombre y teléfono (opcional; decisión del pastor, 24 sep 2026), da comprobante `SC-1234`, guarda quién y a qué hora. Avisa si el nombre o el teléfono ya se anotaron hoy. Un error se **anula**, no se borra. |
 | Donaciones | Enlaces opcionales (PayPal, GoFundMe, suscripción de Facebook). **Nunca condicionan la cita**: cada invitación dice primero que los alimentos son gratuitos. |
+| Google Ads | Etiqueta `AW-18647690274` (Ad Grants, 28 dic 2026) **solo** en `/`, `/calendario`, `/fila` y `/preguntas`, y **en un marco aparte** (`public/medicion/`, `src/datos/anuncios.js`). Nunca en la página misma: el script de Google manda solo cada cambio de dirección, con el código de la cita o del pase, y no se puede apagar. Antes de tocarla: `node scripts/ver-que-sale-a-google.mjs`. |
 
 ### Lunes y jueves: se puede ir a los dos
 
