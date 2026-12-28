@@ -7,8 +7,6 @@ import Pie from './componentes/Pie'
 import RedDeSeguridad from './componentes/RedDeSeguridad'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { etiquetaParaPagina } from './datos/anuncios'
-import { enDemo } from './datos/demo'
 import { ponerManifiesto } from './datos/instalar'
 import AppRouter from './rutas/AppRouter'
 import IrArriba from './rutas/IrArriba'
@@ -23,12 +21,6 @@ export default function App() {
 
   //  En el panel se instala la app del equipo; en lo demas, la de la gente.
   useEffect(() => ponerManifiesto(pathname), [pathname])
-
-  //  Google Ads, solo en Inicio, Calendario, Fila en vivo y Preguntas
-  //  (src/datos/anuncios.js). En cualquier otra pagina se apaga.
-  useEffect(() => {
-    etiquetaParaPagina(pathname, { demo: enDemo() })
-  }, [pathname])
 
   //  El video para la pagina de la iglesia: a pantalla completa, sin el
   //  encabezado ni el pie (se ve encima de otra pagina).
