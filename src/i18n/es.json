@@ -51,7 +51,8 @@
       "numeros": "Números",
       "administracion": "Administración"
     },
-    "voluntarios": "Voluntarios"
+    "voluntarios": "Voluntarios",
+    "tarjetas": "Tarjetas impresas"
   },
   "escaneo": {
     "apunta": "Buscando un código…",
@@ -1207,6 +1208,10 @@
         "titulo": "Pases permanentes",
         "texto": "Al dar un pase, primero dices si la persona ya tiene código CB. Si no, la registras ahí mismo. Si otra persona con el mismo nombre ya tiene pase, te avisa antes. En la lista, cada pase tiene su botón «Opciones»: ver su QR, renovar el código, retirarlo y lo demás."
       },
+      "tarjetas": {
+        "titulo": "Tarjetas impresas",
+        "texto": "En «Tarjetas impresas» se imprimen las tarjetitas en blanco: FASTPASS (pasa directo) o de cita con su hora (hace fila igual), 8 por hoja. Al darle una a alguien, escanéala y pon solo su nombre: queda como su pase. Si la pierde, escanea una nueva con su código CB y la vieja deja de servir."
+      },
       "voluntarios": {
         "titulo": "Entrada y salida de los voluntarios",
         "texto": "Cada voluntario tiene su credencial con un QR verde. Cuando llegue y cuando se vaya, escanéala en «Voluntarios»: la primera vez es su entrada y la segunda su salida; ahí mismo ves sus horas. También la puedes escanear en «Escanear», sin cambiar de pantalla."
@@ -1228,6 +1233,7 @@
       "ver": "Ver",
       "cita": "Cita",
       "pase": "Pase permanente",
+      "tarjeta": "Ya es su pase",
       "suQr": "Su QR",
       "jueves": "Jueves",
       "incidencia": {
@@ -3337,5 +3343,112 @@
     "titulo": "Aviso de privacidad",
     "cargando": "Cargando el aviso…",
     "sinTexto": "Todavía no hay información aquí."
+  },
+  "tarjetas": {
+    "titulo": "Tarjetas impresas",
+    "ayuda": "Las tarjetitas para enmicar: se imprimen en blanco, con su QR y su código T-, sin nombre. Al dársela a alguien, escanéala en Escanear y pon su nombre: queda como su pase permanente.",
+    "imprimir": {
+      "tipo": "¿Qué tarjeta?",
+      "hora": "Hora impresa",
+      "cuantas": "¿Cuántas?",
+      "hojas_one": "{{count}} hoja ({{tarjetas}} tarjetas)",
+      "hojas_other": "{{count}} hojas ({{tarjetas}} tarjetas)",
+      "creando": "Preparando…",
+      "boton": "Crear e imprimir"
+    },
+    "tipos": {
+      "fastpass": "FASTPASS",
+      "fastpassAyuda": "Pasa directo, sin fila (como VIP).",
+      "cita": "De cita con hora",
+      "citaAyuda": "Lleva una hora impresa solo de referencia: hace fila igual."
+    },
+    "asignar": {
+      "titulo": "Asignar por su código",
+      "ayuda": "Si el QR no se deja leer, escribe el código T- que viene abajo.",
+      "tarjeta": "Tarjeta {{codigo}}",
+      "codigoTarjeta": "Código de la tarjeta",
+      "seguir": "Seguir",
+      "cancelar": "Cancelar",
+      "quien": "¿A quién se la das?",
+      "nueva": "Persona nueva",
+      "registrada": "Ya está registrada o trae otra tarjeta",
+      "nombre": "Nombre",
+      "telefono": "Teléfono (opcional)",
+      "sinNombreImpreso": "El nombre no sale en la tarjeta: solo aparece al escanearla.",
+      "codigoPersona": "Su código CB, o el T- de la tarjeta que traía",
+      "cambiarAyuda": "Si traía otra tarjeta, esa deja de servir al momento y esta queda en su lugar.",
+      "guardando": "Guardando…",
+      "boton": "Asignar tarjeta",
+      "lista": "Listo: {{codigo}} ya es de {{nombre}} ({{cb}}).",
+      "cambiada": "Listo: {{codigo}} ya es de {{nombre}} ({{cb}}). La tarjeta {{vieja}} ya no sirve."
+    },
+    "estados": {
+      "SIN_ASIGNAR": "En blanco",
+      "ASIGNADA": "Asignadas",
+      "PASE_RETIRADO": "Pase quitado",
+      "YA_NO_SIRVE": "Ya no sirven",
+      "todas": "Todas"
+    },
+    "lista": {
+      "titulo": "Tarjetas impresas",
+      "cargando": "Cargando tarjetas…",
+      "ninguna": "No hay tarjetas aquí.",
+      "reimprimir_one": "Volver a imprimir {{count}} tarjeta en blanco",
+      "reimprimir_other": "Volver a imprimir las {{count}} que siguen en blanco",
+      "anular": "Anular",
+      "motivoAnular": "¿Por qué se anula la tarjeta {{codigo}}? (por ejemplo: se perdió)",
+      "anulada": "La tarjeta {{codigo}} ya no sirve."
+    },
+    "hoja": {
+      "titulo_one": "{{count}} tarjeta lista para imprimir",
+      "titulo_other": "{{count}} tarjetas listas para imprimir",
+      "ayuda": "Imprime en papel carta a tamaño real (100 %), enmica y recorta por la línea punteada.",
+      "imprimir": "Imprimir"
+    },
+    "escaner": {
+      "sinAsignar": "Tarjeta sin asignar",
+      "pideAdmin": "Todavía no es de nadie y no entrega caja. Pídele a un administrador que la asigne.",
+      "asignada": "Tarjeta asignada",
+      "viejaYaNo": "La tarjeta {{vieja}} ya no sirve.",
+      "entregarHoy": "Entregar su caja de hoy",
+      "YA_NO_SIRVE": "Esta tarjeta ya no sirve",
+      "YA_NO_SIRVEAyuda": "Se cambió por otra o se anuló. No entrega caja.",
+      "ASIGNADA": "Tarjeta asignada",
+      "ASIGNADAAyuda": "Búscala abajo por su nombre o su código para entregar.",
+      "PASE_RETIRADO": "Su pase se quitó",
+      "PASE_RETIRADOAyuda": "No entrega caja mientras no se le devuelva el pase."
+    },
+    "errores": {
+      "TIPO_INVALIDO": "Escoge qué tarjeta imprimir.",
+      "HORA_REQUERIDA": "Escoge la hora que va impresa.",
+      "CANTIDAD_INVALIDA": "Se pueden imprimir de 1 a 80 a la vez.",
+      "TARJETA_NO_EXISTE": "No hay una tarjeta con ese código. Revisa el T- y sus 5 números.",
+      "TARJETA_YA_ASIGNADA": "Esta tarjeta ya es de alguien. Para dar otra, escanea una en blanco.",
+      "TARJETA_ANULADA": "Esta tarjeta ya no sirve. Usa una en blanco.",
+      "PERSONA_NO_EXISTE": "No se encontró a nadie con ese código. Revisa el CB o el T-.",
+      "NOMBRE_INVALIDO": "Escribe su nombre (al menos 2 letras).",
+      "TELEFONO_INVALIDO": "Revisa el teléfono, o déjalo vacío.",
+      "MOTIVO_REQUERIDO": "Escribe por qué se anula.",
+      "SIN_CODIGOS_DISPONIBLES": "No se pudo dar un código ahora. Intenta otra vez.",
+      "SIN_PERMISO": "Solo un administrador puede hacer esto.",
+      "SIN_CONEXION": "No hay señal. Revisa tu conexión e intenta otra vez.",
+      "FUNCION_NO_INSTALADA": "Falta una actualización para las tarjetas. Avisa a quien le da mantenimiento al sistema.",
+      "ERROR_DESCONOCIDO": "Algo falló. Intenta otra vez."
+    },
+    "impresa": {
+      "qrAlt": "Código QR de la tarjeta {{codigo}}",
+      "cajita": "Cajita",
+      "de": "de",
+      "bendicion": "Bendición",
+      "lema": "Alimentando cuerpos, compartiendo esperanza",
+      "acceso": "Acceso más rápido · Fast entry",
+      "calle": "4250 El Cajon Boulevard",
+      "ciudad": "San Diego, California",
+      "juntos": "Juntos llevamos esperanza ♥",
+      "cita": "Cita / Appointment",
+      "paraLas": "para las",
+      "aproximada": "Hora aproximada · haga fila al llegar",
+      "sitio": "citas.casadealabanzasd.com"
+    }
   }
 }

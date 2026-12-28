@@ -460,7 +460,24 @@ o `TELEFONO_YA_ANOTADO_HOY:SC-…`; con `confirmar_repetido` pasa.
 
 `citas_del_dia` sigue sin traer tokens: se piden de uno en uno, al tocar.
 
-## Códigos que devuelven
+## Tarjetas impresas con QR (sección 66)
+
+Migración `2026-12-23-tarjetas.sql`. Una tarjeta asignada **es** un pase: su
+token pasa a ser `pases.token`, así que `registrar_entrega()` no cambió.
+
+| Objeto | Líneas | Qué hace |
+|---|---|---|
+| `tarjetas` | 12040– | Código `T-12345`, token del QR, tipo (`fastpass` o `cita` con su `hora` impresa), lote, a qué pase se asignó y quién/cuándo, anulada (quién, cuándo, motivo). RLS sin políticas. |
+| `normalizar_codigo_tarjeta(texto)` | 12075– | `t 4821 9` → `T-48219`; lo demás, null. Sin permisos de nadie. |
+| `estado_tarjeta(tarjeta)` | 12099– | `SIN_ASIGNAR`, `ASIGNADA`, `PASE_RETIRADO` o `YA_NO_SIRVE` (anulada, cambiada, pase renovado o borrado). Nunca revive. |
+| `crear_tarjetas(tipo, hora, cantidad)` | 12122– | Solo admin. 1 a 80 en blanco; la de cita pide hora. `TIPO_INVALIDO`, `HORA_REQUERIDA`, `CANTIDAD_INVALIDA`. |
+| `buscar_tarjeta(texto)` | 12182– | Admin o voluntario. Por token o T-. El nombre solo si de verdad es suya todavía. |
+| `asignar_tarjeta(tarjeta, nombre, telefono, codigo_persona)` | 12242– | **Solo admin.** `FOR UPDATE` sobre la tarjeta. Nombre → persona nueva sin domicilio con su CB; código CB o T- anterior → esa persona, y sus tarjetas anteriores quedan anuladas. FASTPASS la hace VIP. `TARJETA_NO_EXISTE`, `TARJETA_YA_ASIGNADA`, `TARJETA_ANULADA`, `PERSONA_NO_EXISTE`, `NOMBRE_INVALIDO`, `TELEFONO_INVALIDO`. |
+| `anular_tarjeta(tarjeta, motivo)` | 12387– | Solo admin, con motivo. Si era el pase vigente de alguien, el pase sigue con otro token. |
+| `listar_tarjetas()` | 12439– | Solo admin. El token solo de las que siguen en blanco (para reimprimir). |
+| `pases_para_escaneo(texto)` | 12486– | Ahora también encuentra el pase por el T- de su tarjeta vigente. |
+
+
 
 Los que la app traduce a mensaje en `src/datos/errores.js` y en las
 traducciones: `VALIDO`, `YA_USADO`, `BLOQUE_LLENO`, `OTRA_FECHA`,

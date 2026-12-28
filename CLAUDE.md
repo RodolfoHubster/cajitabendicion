@@ -93,7 +93,29 @@ aparte con un aviso, porque puede ser otra persona. Citas de hoy y Reportes
 escogen el día de una lista de días de entrega (`fechas_de_entrega`), no de un
 calendario.
 
-### Modo de ejemplo para videos (`?demo=1`, desde el 3 de octubre de 2026)
+### Tarjetas impresas con QR (desde el 23 de diciembre de 2026, sección 66)
+
+Las tarjetitas enmicadas del pastor, ahora con QR. En **Tarjetas impresas**
+(solo admin) se imprimen **en blanco**, 8 por hoja carta: **FASTPASS** (pasa
+directo: su pase queda VIP) o **de cita** con una hora impresa que es **solo
+de referencia** (hace fila igual; no aparta lugar). Llevan QR y código
+`T-12345` (no CB: el CB se copia fácil) y **nunca el nombre**.
+
+- **Solo un admin asigna** (`asignar_tarjeta`, candado sobre la fila de la
+  tarjeta): la escanea en Escanear, o pone su T- en Tarjetas, y escribe solo
+  el nombre (teléfono opcional), o el código CB / la tarjeta anterior de quien
+  ya está registrado. La tarjeta **se vuelve su pase permanente**: el token
+  impreso pasa a ser `pases.token`. Por eso `registrar_entrega()` **no
+  cambió**: una caja por pase por fecha, como cualquier pase.
+- **Cambiar de tarjeta** = asignar la nueva a la misma persona: la anterior
+  deja de servir al momento. **Una tarjeta que ya no sirve nunca revive**
+  (`estado_tarjeta`: `SIN_ASIGNAR`, `ASIGNADA`, `PASE_RETIRADO`,
+  `YA_NO_SIRVE`). Anular (`anular_tarjeta`) pide motivo; si era de alguien,
+  su pase sigue con otro código.
+- Un voluntario que escanea una en blanco ve "Tarjeta sin asignar" y no
+  entrega caja.
+
+ (`?demo=1`, desde el 3 de octubre de 2026)
 
 Para grabar el video de cómo hacer la cita en la página oficial sin que nada
 se guarde: `citas.casadealabanzasd.com/?demo=1` lo prende en esa pestaña y
@@ -320,7 +342,7 @@ base porque el sistema sigue operando después de que termine el proyecto.
 
 ```
 src/paginas/publico/   Inicio, Calendario, Horarios, APie, Registro, Confirmacion, CambiarHorario, Pase, Preguntas, QuienesSomos
-src/paginas/admin/     CitasDeHoy, Personas, Horarios, Pases, Reportes, Equipo, Permisos, Avisos, CodigosQr, RegistrarPersona, Login
+src/paginas/admin/     CitasDeHoy, Personas, Horarios, Pases, Tarjetas, Reportes, Equipo, Permisos, Avisos, CodigosQr, RegistrarPersona, Login
 src/paginas/escaneo/   Escanear
 src/componentes/       UI compartida (Boton, Campo, LectorQR, ListaCitas, ...)
 src/datos/             capa de datos: una función por RPC de Supabase, con su .test.js al lado
@@ -337,7 +359,7 @@ Rutas públicas: `/` · `/calendario` · `/a-pie` · `/horarios/:fecha` ·
 `/registro` · `/confirmacion/:id` · `/cambiar/:id` · `/pase/:id` ·
 `/preguntas` · `/quienes-somos`.
 Personal: `/escanear` · `/admin/*` (citas-hoy, registrar, horarios, pases,
-personas, reportes, avisos, equipo, permisos, qr). Requieren sesión.
+personas, reportes, avisos, equipo, permisos, qr, tarjetas). Requieren sesión.
 
 ---
 

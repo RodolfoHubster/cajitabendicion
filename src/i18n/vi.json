@@ -56,7 +56,8 @@
       "numeros": "Số liệu",
       "administracion": "Quản trị"
     },
-    "voluntarios": "Tình nguyện viên"
+    "voluntarios": "Tình nguyện viên",
+    "tarjetas": "Thẻ in"
   },
   "escaneo": {
     "apunta": "Đang tìm mã…",
@@ -1194,6 +1195,10 @@
         "titulo": "Thẻ dài hạn",
         "texto": "Khi cấp thẻ, trước tiên chọn người đó đã có mã CB hay chưa. Nếu chưa, bạn đăng ký cho họ ngay tại đó. Nếu đã có người khác trùng tên có thẻ, hệ thống sẽ báo trước. Trong danh sách, mỗi thẻ có nút «Tùy chọn»: xem mã QR, cấp mã mới, thu hồi và những việc khác."
       },
+      "tarjetas": {
+        "titulo": "Thẻ in",
+        "texto": "Trong “Thẻ in” bạn in thẻ trống: FASTPASS (đi thẳng) hoặc hẹn có giờ (vẫn xếp hàng), 8 thẻ mỗi tờ. Khi đưa cho ai, quét thẻ và chỉ nhập tên: thẻ trở thành thẻ thông hành của họ. Nếu mất, quét thẻ mới với mã CB của họ và thẻ cũ ngừng hoạt động."
+      },
       "voluntarios": {
         "titulo": "Giờ vào và ra của tình nguyện viên",
         "texto": "Mỗi tình nguyện viên có thẻ với mã QR màu xanh lá. Khi họ đến và khi họ về, hãy quét thẻ trong «Tình nguyện viên»: lần đầu là giờ vào, lần sau là giờ ra; số giờ của họ cũng ở đó. Bạn cũng có thể quét thẻ trong «Quét mã», không cần đổi màn hình."
@@ -1215,6 +1220,7 @@
       "ver": "Xem",
       "cita": "Lịch hẹn",
       "pase": "Thẻ vào lâu dài",
+      "tarjeta": "Giờ là thẻ thông hành của họ",
       "suQr": "Mã QR của họ",
       "jueves": "Thứ Năm",
       "incidencia": {
@@ -3277,5 +3283,109 @@
     "titulo": "Thông báo quyền riêng tư",
     "cargando": "Đang tải thông báo…",
     "sinTexto": "Chưa có thông tin ở đây."
+  },
+  "tarjetas": {
+    "titulo": "Thẻ in",
+    "ayuda": "Thẻ để ép nhựa: in trống, có mã QR và mã T-, không có tên. Khi đưa cho ai, quét thẻ trong Quét và nhập tên: thẻ trở thành thẻ thông hành lâu dài của họ.",
+    "imprimir": {
+      "tipo": "Thẻ nào?",
+      "hora": "Giờ in trên thẻ",
+      "cuantas": "Bao nhiêu?",
+      "hojas_other": "{{count}} tờ ({{tarjetas}} thẻ)",
+      "creando": "Đang chuẩn bị…",
+      "boton": "Tạo và in"
+    },
+    "tipos": {
+      "fastpass": "FASTPASS",
+      "fastpassAyuda": "Đi thẳng, không xếp hàng (như VIP).",
+      "cita": "Hẹn có giờ",
+      "citaAyuda": "Có giờ in sẵn chỉ để tham khảo: vẫn xếp hàng."
+    },
+    "asignar": {
+      "titulo": "Gán bằng mã",
+      "ayuda": "Nếu không quét được QR, nhập mã T- in bên dưới.",
+      "tarjeta": "Thẻ {{codigo}}",
+      "codigoTarjeta": "Mã thẻ",
+      "seguir": "Tiếp tục",
+      "cancelar": "Hủy",
+      "quien": "Thẻ cho ai?",
+      "nueva": "Người mới",
+      "registrada": "Đã đăng ký hoặc có thẻ khác",
+      "nombre": "Tên",
+      "telefono": "Điện thoại (không bắt buộc)",
+      "sinNombreImpreso": "Tên không in trên thẻ: chỉ hiện khi quét.",
+      "codigoPersona": "Mã CB của họ, hoặc mã T- của thẻ cũ",
+      "cambiarAyuda": "Nếu họ có thẻ khác, thẻ đó ngừng hoạt động ngay và thẻ này thay thế.",
+      "guardando": "Đang lưu…",
+      "boton": "Gán thẻ",
+      "lista": "Xong: {{codigo}} giờ là của {{nombre}} ({{cb}}).",
+      "cambiada": "Xong: {{codigo}} giờ là của {{nombre}} ({{cb}}). Thẻ {{vieja}} không còn dùng được."
+    },
+    "estados": {
+      "SIN_ASIGNAR": "Còn trống",
+      "ASIGNADA": "Đã gán",
+      "PASE_RETIRADO": "Đã thu thẻ thông hành",
+      "YA_NO_SIRVE": "Không còn dùng được",
+      "todas": "Tất cả"
+    },
+    "lista": {
+      "titulo": "Thẻ in",
+      "cargando": "Đang tải thẻ…",
+      "ninguna": "Không có thẻ nào ở đây.",
+      "reimprimir_other": "In lại {{count}} thẻ còn trống",
+      "anular": "Hủy thẻ",
+      "motivoAnular": "Tại sao hủy thẻ {{codigo}}? (ví dụ: bị mất)",
+      "anulada": "Thẻ {{codigo}} không còn dùng được."
+    },
+    "hoja": {
+      "titulo_other": "{{count}} thẻ sẵn sàng để in",
+      "ayuda": "In trên giấy letter đúng kích thước (100%), ép nhựa và cắt theo đường chấm.",
+      "imprimir": "In"
+    },
+    "escaner": {
+      "sinAsignar": "Thẻ chưa gán",
+      "pideAdmin": "Thẻ chưa thuộc về ai và không nhận hộp. Nhờ quản trị viên gán thẻ.",
+      "asignada": "Đã gán thẻ",
+      "viejaYaNo": "Thẻ {{vieja}} không còn dùng được.",
+      "entregarHoy": "Phát hộp hôm nay",
+      "YA_NO_SIRVE": "Thẻ này không còn dùng được",
+      "YA_NO_SIRVEAyuda": "Đã được thay bằng thẻ khác hoặc đã hủy. Không nhận hộp.",
+      "ASIGNADA": "Đã gán thẻ",
+      "ASIGNADAAyuda": "Tìm bên dưới bằng tên hoặc mã để phát hộp.",
+      "PASE_RETIRADO": "Thẻ thông hành đã bị thu",
+      "PASE_RETIRADOAyuda": "Không nhận hộp cho đến khi được trả lại thẻ thông hành."
+    },
+    "errores": {
+      "TIPO_INVALIDO": "Chọn loại thẻ để in.",
+      "HORA_REQUERIDA": "Chọn giờ in trên thẻ.",
+      "CANTIDAD_INVALIDA": "Mỗi lần in được từ 1 đến 80 thẻ.",
+      "TARJETA_NO_EXISTE": "Không có thẻ với mã này. Kiểm tra T- và 5 chữ số.",
+      "TARJETA_YA_ASIGNADA": "Thẻ này đã thuộc về người khác. Để đưa thẻ khác, quét một thẻ trống.",
+      "TARJETA_ANULADA": "Thẻ này không còn dùng được. Dùng một thẻ trống.",
+      "PERSONA_NO_EXISTE": "Không tìm thấy ai với mã này. Kiểm tra CB hoặc T-.",
+      "NOMBRE_INVALIDO": "Nhập tên (ít nhất 2 chữ).",
+      "TELEFONO_INVALIDO": "Kiểm tra số điện thoại, hoặc để trống.",
+      "MOTIVO_REQUERIDO": "Viết lý do hủy.",
+      "SIN_CODIGOS_DISPONIBLES": "Không cấp được mã lúc này. Thử lại.",
+      "SIN_PERMISO": "Chỉ quản trị viên mới làm được việc này.",
+      "SIN_CONEXION": "Không có sóng. Kiểm tra kết nối và thử lại.",
+      "FUNCION_NO_INSTALADA": "Thẻ cần được cập nhật. Báo cho người bảo trì hệ thống.",
+      "ERROR_DESCONOCIDO": "Có lỗi xảy ra. Thử lại."
+    },
+    "impresa": {
+      "qrAlt": "Código QR de la tarjeta {{codigo}}",
+      "cajita": "Cajita",
+      "de": "de",
+      "bendicion": "Bendición",
+      "lema": "Alimentando cuerpos, compartiendo esperanza",
+      "acceso": "Acceso más rápido · Fast entry",
+      "calle": "4250 El Cajon Boulevard",
+      "ciudad": "San Diego, California",
+      "juntos": "Juntos llevamos esperanza ♥",
+      "cita": "Cita / Appointment",
+      "paraLas": "para las",
+      "aproximada": "Hora aproximada · haga fila al llegar",
+      "sitio": "citas.casadealabanzasd.com"
+    }
   }
 }

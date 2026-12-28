@@ -44,6 +44,11 @@ encontrar rota el día de la entrega.
 - **Pases permanentes** (21 sep 2026): pantalla pública `/pase/:id`, panel
   `/admin/pases` para darlos, renovarlos y revocarlos, y sus cajas contadas
   aparte en el resumen del día y en los reportes
+- **Tarjetas impresas con QR** (23 dic 2026, sección 66): `/admin/tarjetas`
+  (solo admin) imprime en blanco FASTPASS o de cita con hora, 8 por hoja
+  carta; el admin la asigna al escanearla con solo el nombre y queda como su
+  pase. Falta: correr `2026-12-23-tarjetas.sql` en producción y que el pastor
+  vea una hoja impresa
 - Capa de datos en `src/datos/` con pruebas de Vitest al lado de cada archivo
 - **Ficha completa de la persona**: el botón "Ver" del panel abre el domicilio
   exacto, el contacto y las citas anteriores (`detalle_de_persona`,
