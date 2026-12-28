@@ -1,11 +1,12 @@
 import { enlaceSms, enlaceWhatsApp, fechaLarga } from './incidencias'
 
 /**
- * Invitar por WhatsApp a sacar cita a quienes entraron sin cita un dia.
+ * Invitar a sacar cita a quienes entraron sin cita un dia, por mensaje de
+ * texto (mucha gente no tiene WhatsApp) o por WhatsApp.
  *
  * Aprobado por el Pastor David el 4 de octubre de 2026. Se manda desde el
- * telefono de quien lo hace, UNO POR UNO: la pagina abre WhatsApp con el
- * numero y el mensaje ya escritos y la persona toca Enviar. Desde una pagina
+ * telefono de quien lo hace, UNO POR UNO: la pagina abre los mensajes o
+ * WhatsApp con el numero y el texto ya escritos y la persona toca Enviar. Desde una pagina
  * no se puede mandar solo, y no se intenta: mandar en automatico desde un
  * numero personal va contra las reglas de WhatsApp y le bloquean el numero.
  * Lo que evita que lo tomen como spam es que lleve su nombre, diga de donde

@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabase'
 import {
   CODIGOS,
   anularEntradaSinCita,
+  corregirTelefonoSinCita,
   cancelarCitaPanel,
   cambiosRestantes,
   cancelarMiCita,
@@ -219,6 +220,23 @@ describe('la misma persona anotada dos veces hoy', () => {
     supabase.rpc.mockResolvedValue({ data: [{ codigo: 'SC-0501', total: 5 }], error: null })
     await registrarEntradaSinCita('Ana')
     expect(supabase.rpc).toHaveBeenCalledWith('registrar_entrada_sin_cita', { p_nombre: 'Ana' })
+  })
+})
+
+describe('corregirTelefonoSinCita', () => {
+  it('manda el comprobante y el teléfono, y devuelve el que quedó guardado', async () => {
+    supabase.rpc.mockResolvedValue({ data: '+16195550102', error: null })
+    await expect(corregirTelefonoSinCita('SC-0427', '+16195550102')).resolves.toBe('+16195550102')
+    expect(supabase.rpc).toHaveBeenCalledWith('corregir_telefono_sin_cita', {
+      p_codigo: 'SC-0427',
+      p_telefono: '+16195550102',
+      p_fecha: null,
+    })
+  })
+
+  it.each(['TELEFONO_INVALIDO', 'ENTRADA_NO_EXISTE', 'ENTRADA_YA_ANULADA'])('la base dice %s', async (codigo) => {
+    supabase.rpc.mockResolvedValue({ data: null, error: { message: `P0001: ${codigo}` } })
+    await expect(corregirTelefonoSinCita('SC-0427', '+1')).rejects.toThrow(codigo)
   })
 })
 

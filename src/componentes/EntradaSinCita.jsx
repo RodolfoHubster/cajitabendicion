@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FaWhatsapp } from 'react-icons/fa6'
-import { LuCircleCheck, LuPlus } from 'react-icons/lu'
+import { LuPlus } from 'react-icons/lu'
 import Campo from './Campo'
 import CampoTelefono from './CampoTelefono'
+import InvitacionSinCita from './InvitacionSinCita'
 import { mensajeNombre, mensajeTelefono } from './mensajesValidacion'
 import { anularEntradaSinCita, registrarEntradaSinCita } from '../datos/citas'
-import { enlaceInvitacion, envioDe, marcarInvitada } from '../datos/invitarSinCita'
-import { hoyLocal } from '../datos/panel'
+import { envioDe } from '../datos/invitarSinCita'
 import { normalizarTelefono } from '../datos/telefono'
 import { formatearNombre, validarNombre } from '../datos/validaciones'
 
@@ -19,11 +18,11 @@ import { formatearNombre, validarNombre } from '../datos/validaciones'
  * 2026), y da un codigo de comprobante (SC-1234). Si fue un error, se anula:
  * deja de contar pero queda registrado.
  *
- * Con telefono, el comprobante ofrece mandarle por WhatsApp la invitacion
- * a sacar cita la proxima vez (aprobado por el pastor, 4 de octubre de
- * 2026). Se le pregunta en persona: si no quiere, no se toca. La persona que
- * anota la manda desde su telefono; queda marcada para no mandarla dos veces
- * (datos/invitarSinCita.js).
+ * Con telefono, el comprobante ofrece mandarle la invitacion a sacar cita
+ * la proxima vez (aprobado por el pastor, 4 de octubre de 2026), por mensaje
+ * de texto o por WhatsApp (InvitacionSinCita.jsx). Se le pregunta en
+ * persona: si no quiere, no se toca. La persona que anota la manda desde su
+ * telefono; queda marcada para no mandarla dos veces (datos/invitarSinCita.js).
  */
 export default function EntradaSinCita({ alCambiar, className = '' }) {
   const { t, i18n } = useTranslation()
@@ -72,7 +71,7 @@ export default function EntradaSinCita({ alCambiar, className = '' }) {
 
     try {
       const { codigo, total } = await registrarEntradaSinCita(nombreListo, { confirmarRepetido, telefono: telefonoListo })
-      setComprobante({ codigo, nombre: nombreListo, telefono: telefonoListo, total, anulada: false, invitado: false })
+      setComprobante({ codigo, nombre: nombreListo, telefono: telefonoListo, total, anulada: false })
       setPreguntando(false)
       limpiar()
       alCambiar?.()
@@ -90,13 +89,6 @@ export default function EntradaSinCita({ alCambiar, className = '' }) {
     } finally {
       setOcupado(false)
     }
-  }
-
-  //  Se abrio WhatsApp con la invitacion: queda marcada (la tabla lo muestra).
-  function invitado() {
-    marcarInvitada(hoyLocal(), envioDe(comprobante).clave)
-    setComprobante((actual) => ({ ...actual, invitado: true }))
-    alCambiar?.()
   }
 
   async function anular() {
@@ -205,29 +197,14 @@ export default function EntradaSinCita({ alCambiar, className = '' }) {
 
           {/* La invitacion a sacar cita, en el momento: se le pregunta en persona. */}
           {envioDe(comprobante) ? (
-            <div className="mt-3 rounded-xl bg-principal/5 p-3 text-left">
-              {comprobante.invitado ? (
-                <p className="flex items-center gap-2 text-base font-semibold text-puede-pasar" role="status">
-                  <LuCircleCheck aria-hidden="true" className="h-5 w-5 shrink-0" />
-                  <span className="min-w-0">{t('sinCita.invitar.abierto')}</span>
-                </p>
-              ) : (
-                <>
-                  <p className="text-base font-semibold text-principal">{t('sinCita.invitar.pregunta')}</p>
-                  <a
-                    className="mt-2 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[#1F7A47] px-4 text-base font-bold text-white transition hover:brightness-110"
-                    href={enlaceInvitacion(envioDe(comprobante), hoyLocal(), globalThis.location?.origin ?? '')}
-                    onClick={invitado}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                  >
-                    <FaWhatsapp aria-hidden="true" className="h-6 w-6" />
-                    <span className="min-w-0">{t('sinCita.invitar.boton')}</span>
-                  </a>
-                  <p className="mt-1 text-chica text-principal/70">{t('sinCita.invitar.siNoQuiere')}</p>
-                </>
-              )}
-            </div>
+            <InvitacionSinCita
+              alCambiar={alCambiar}
+              alCorregir={(corregido) => setComprobante((actual) => ({ ...actual, telefono: corregido }))}
+              codigo={comprobante.codigo}
+              key={comprobante.codigo}
+              nombre={comprobante.nombre}
+              telefono={comprobante.telefono}
+            />
           ) : (
             <p className="mt-3 text-chica text-principal/70">{t('sinCita.invitar.sinTelefono')}</p>
           )}

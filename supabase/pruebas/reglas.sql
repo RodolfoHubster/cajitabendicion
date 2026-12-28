@@ -1427,6 +1427,34 @@ begin
      where s.fecha = v_hoy and s.telefono = '+16195550601' and s.anulada_en is null;
     perform pg_temp.comprobar('Sin cita con teléfono: quedan las dos, cada una su caja', v_numero2 = 2, v_numero2::text);
 
+    -- ---------- Corregir el teléfono de una entrada sin cita (sección 67) ----------
+    select count(*) into v_numero from entradas_sin_cita s where s.fecha = v_hoy and s.anulada_en is null;
+    perform pg_temp.comprobar('Sin cita, corregir teléfono: se guarda el nuevo, sin espacios',
+      corregir_telefono_sin_cita(lower(v_texto), ' +1 619 555 0603 ') = '+16195550603');
+    select count(*) into v_numero2 from entradas_sin_cita s
+     where s.fecha = v_hoy and s.codigo = v_texto and s.telefono = '+16195550603'
+       and s.nombre = 'Prueba Telefono' and s.anulada_en is null;
+    perform pg_temp.comprobar('Sin cita, corregir teléfono: es la misma entrada, con su comprobante y su nombre',
+      v_numero2 = 1, v_numero2::text);
+    select count(*) into v_numero2 from entradas_sin_cita s where s.fecha = v_hoy and s.anulada_en is null;
+    perform pg_temp.comprobar('Sin cita, corregir teléfono: no cuenta una caja de más', v_numero2 = v_numero,
+      format('%s -> %s', v_numero, v_numero2));
+    perform pg_temp.esperar_error('Sin cita, corregir teléfono: sin la lada (+) no se acepta',
+      format('select corregir_telefono_sin_cita(%L, ''6195550604'')', v_texto), 'TELEFONO_INVALIDO');
+    perform pg_temp.esperar_error('Sin cita, corregir teléfono: vacío no se acepta',
+      format('select corregir_telefono_sin_cita(%L, null)', v_texto), 'TELEFONO_INVALIDO');
+    perform pg_temp.esperar_error('Sin cita, corregir teléfono: un comprobante que no existe',
+      'select corregir_telefono_sin_cita(''SC-XXXX'', ''+16195550604'')', 'ENTRADA_NO_EXISTE');
+    perform anular_entrada_sin_cita(v_texto);
+    perform pg_temp.esperar_error('Sin cita, corregir teléfono: una anulada no se toca',
+      format('select corregir_telefono_sin_cita(%L, ''+16195550604'')', v_texto), 'ENTRADA_YA_ANULADA');
+    update personal set rol = 'voluntario' where usuario_id = v_admin;
+    perform pg_temp.esperar_error('Sin cita, corregir teléfono: sin la palomita de anotar, no',
+      format('select corregir_telefono_sin_cita(%L, ''+16195550604'')', v_texto), 'SIN_PERMISO');
+    update personal set rol = 'admin' where usuario_id = v_admin;
+    perform pg_temp.comprobar('Sin cita, corregir teléfono: nunca al alcance del público',
+      not has_function_privilege('anon', 'corregir_telefono_sin_cita(text, text, date)', 'execute'));
+
     -- ---------- Excepción: segunda cita en la semana ----------
     insert into personas (codigo_corto, nombre, nombres, apellidos, telefono)
     values ('CB-PRB8', 'Prueba Excepcion', 'Prueba', 'Excepcion', '+16195550008') returning id into v_persona;

@@ -142,6 +142,14 @@ export async function anularEntradaSinCita(codigo, fecha = null) {
   return (await llamar('anular_entrada_sin_cita', { p_codigo: codigo, p_fecha: fecha })) ?? 0
 }
 
+/**
+ * Corrige el telefono de una entrada sin cita (hoy, si no se dice la fecha).
+ * El comprobante no cambia y sigue contando. Devuelve el telefono guardado.
+ */
+export async function corregirTelefonoSinCita(codigo, telefono, fecha = null) {
+  return llamar('corregir_telefono_sin_cita', { p_codigo: codigo, p_telefono: telefono, p_fecha: fecha })
+}
+
 /** Quien entro sin cita ese dia, quien lo anoto y a que hora. */
 export async function entradasSinCitaDelDia(fecha) {
   return (await llamar('entradas_sin_cita_del_dia', { p_fecha: fecha ?? null })) ?? []

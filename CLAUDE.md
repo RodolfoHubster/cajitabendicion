@@ -283,10 +283,13 @@ que el pastor diga el canal y quién paga.
 
 **Invitar a sacar cita a quien entró sin cita: aprobado** por el pastor el 4
 de octubre de 2026. Se invita **en el momento** (el comprobante de "Entró sin cita"
-ofrece "Mandar invitación por WhatsApp": se le pregunta en persona), desde cada
-renglón de la lista, o a todos con "Invitar por WhatsApp a sacar cita". Queda
-marcado "Invitado" para no mandarlo dos veces (en ese teléfono). Se manda **uno por uno** desde el teléfono de quien
-lo hace (la página abre WhatsApp con el mensaje listo y la persona toca
+ofrece mandarla: se le pregunta en persona), desde cada renglón de la lista, o a
+todos con "Invitar a sacar cita". **Por mensaje de texto o por WhatsApp** (27 de
+diciembre: mucha gente, sobre todo mayor, no tiene WhatsApp). Queda marcado
+"Invitado" para no mandarlo dos veces (en ese teléfono), y nunca es un callejón:
+se puede abrir otra vez, corregir el teléfono (sección 67) o deshacer la marca.
+Se manda **uno por uno** desde el teléfono de quien lo hace (la página abre los
+mensajes o WhatsApp con el texto listo y la persona toca
 Enviar), en español e inglés, con su nombre y cómo dejar de recibirlos. **No**
 se manda en automático ni "despacio para que no lo detecten": desde un número
 personal va contra las reglas de WhatsApp y bloquean el número. El envío

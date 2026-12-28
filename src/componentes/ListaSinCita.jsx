@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FaWhatsapp } from 'react-icons/fa6'
-import { LuCircleCheck } from 'react-icons/lu'
+import { LuCircleCheck, LuMessageSquareText } from 'react-icons/lu'
 import Campo from './Campo'
 import Paginacion from './Paginacion'
 import PanelFiltros from './PanelFiltros'
@@ -11,7 +11,14 @@ import VentanaInvitar from './VentanaInvitar'
 import { anularEntradaSinCita, entradasSinCitaDelDia } from '../datos/citas'
 import { horaSanDiego } from '../datos/disponibilidad'
 import { filtrarPorFila } from '../datos/filas'
-import { enlaceInvitacion, envioDe, leerInvitadas, marcarInvitada, prepararInvitaciones } from '../datos/invitarSinCita'
+import {
+  enlaceInvitacion,
+  enlaceInvitacionSms,
+  envioDe,
+  leerInvitadas,
+  marcarInvitada,
+  prepararInvitaciones,
+} from '../datos/invitarSinCita'
 import { EsqueletoLista } from './Esqueleto'
 import {
   FILTROS_SIN_CITA,
@@ -40,7 +47,7 @@ export default function ListaSinCita({ fecha, recarga, alCambiar, vistaFila = 'j
   const [anulando, setAnulando] = useState(null)
   const [ocupado, setOcupado] = useState(false)
   const [errorAnular, setErrorAnular] = useState(null)
-  // Invitar por WhatsApp a sacar cita, uno por uno (aprobado el 4 oct 2026).
+  // Invitar a sacar cita, uno por uno (aprobado el 4 oct 2026).
   const [invitando, setInvitando] = useState(false)
   // Para volver a leer quien ya fue invitado despues de invitar a alguien.
   const [, setVersionInvitadas] = useState(0)
@@ -78,8 +85,8 @@ export default function ListaSinCita({ fecha, recarga, alCambiar, vistaFila = 'j
   const invitadas = leerInvitadas(fecha)
   const sitio = globalThis.location?.origin ?? ''
 
-  function invitarUna(envio) {
-    marcarInvitada(fecha, envio.clave)
+  function invitarUna(envio, enviada = true) {
+    marcarInvitada(fecha, envio.clave, enviada)
     setVersionInvitadas((n) => n + 1)
   }
 
@@ -119,11 +126,11 @@ export default function ListaSinCita({ fecha, recarga, alCambiar, vistaFila = 'j
 
         {aInvitar > 0 && (
           <button
-            className="mb-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#1F7A47] px-4 text-base font-bold text-principal transition hover:bg-[#1F7A47]/10 sm:w-auto"
+            className="mb-4 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-xl border-2 border-principal px-4 text-base font-bold text-principal transition hover:bg-principal/5 sm:w-auto"
             onClick={() => setInvitando(true)}
             type="button"
           >
-            <FaWhatsapp aria-hidden="true" className="h-6 w-6 text-[#1F7A47]" />
+            <LuMessageSquareText aria-hidden="true" className="h-6 w-6" />
             <span className="min-w-0">{t('invitar.boton', { count: aInvitar })}</span>
           </button>
         )}
@@ -256,6 +263,15 @@ export default function ListaSinCita({ fecha, recarga, alCambiar, vistaFila = 'j
                                       return (
                                         <>
                                           <a
+                                            aria-label={t('sinCita.invitar.renglonSms', { nombre: fila.nombre ?? fila.codigo })}
+                                            className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-principal transition hover:bg-principal/10"
+                                            href={enlaceInvitacionSms(envio, fecha, sitio)}
+                                            onClick={() => invitarUna(envio)}
+                                            title={t('sinCita.invitar.renglonSms', { nombre: fila.nombre ?? fila.codigo })}
+                                          >
+                                            <LuMessageSquareText aria-hidden="true" className="h-6 w-6" />
+                                          </a>
+                                          <a
                                             aria-label={t('sinCita.invitar.renglon', { nombre: fila.nombre ?? fila.codigo })}
                                             className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[#1F7A47] transition hover:bg-principal/10"
                                             href={enlaceInvitacion(envio, fecha, sitio)}
@@ -267,10 +283,19 @@ export default function ListaSinCita({ fecha, recarga, alCambiar, vistaFila = 'j
                                             <FaWhatsapp aria-hidden="true" className="h-6 w-6" />
                                           </a>
                                           {ya && (
-                                            <span className="inline-flex items-center gap-1 rounded-lg bg-puede-pasar/15 px-2 text-chica font-semibold text-puede-pasar">
-                                              <LuCircleCheck aria-hidden="true" className="h-4 w-4" />
-                                              <span className="min-w-0">{t('sinCita.invitar.invitado')}</span>
-                                            </span>
+                                            <>
+                                              <span className="inline-flex items-center gap-1 rounded-lg bg-puede-pasar/15 px-2 text-chica font-semibold text-puede-pasar">
+                                                <LuCircleCheck aria-hidden="true" className="h-4 w-4" />
+                                                <span className="min-w-0">{t('sinCita.invitar.invitado')}</span>
+                                              </span>
+                                              <button
+                                                className="min-h-11 text-chica font-semibold text-principal underline underline-offset-4"
+                                                onClick={() => invitarUna(envio, false)}
+                                                type="button"
+                                              >
+                                                {t('sinCita.invitar.deshacer')}
+                                              </button>
+                                            </>
                                           )}
                                         </>
                                       )

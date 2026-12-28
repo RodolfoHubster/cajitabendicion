@@ -450,6 +450,8 @@ con el código exacto).
 el teléfono es opcional (+lada y número). Avisa `NOMBRE_YA_ANOTADO_HOY:SC-…`
 o `TELEFONO_YA_ANOTADO_HOY:SC-…`; con `confirmar_repetido` pasa.
 `entradas_sin_cita_del_dia` devuelve el teléfono.
+`corregir_telefono_sin_cita(codigo, telefono, fecha)` (sección 67) lo corrige
+sin anular la entrada: mismo comprobante, misma cuenta.
 
 ## Ver el QR desde el panel (sección 34)
 
