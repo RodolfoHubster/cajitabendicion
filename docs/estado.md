@@ -44,6 +44,11 @@ encontrar rota el día de la entrega.
 - **Pases permanentes** (21 sep 2026): pantalla pública `/pase/:id`, panel
   `/admin/pases` para darlos, renovarlos y revocarlos, y sus cajas contadas
   aparte en el resumen del día y en los reportes
+- **Etiqueta de Google Ads** (28 dic 2026, `AW-18647690274`): solo en Inicio,
+  Calendario, Fila en vivo y Preguntas, y solo en la página oficial fuera del
+  modo de ejemplo. Falta que la iglesia agregue un párrafo al aviso de
+  privacidad (Textos y reglas → Privacidad) y que el pastor la verifique en
+  Google Ads.
 - Capa de datos en `src/datos/` con pruebas de Vitest al lado de cada archivo
 - **Ficha completa de la persona**: el botón "Ver" del panel abre el domicilio
   exacto, el contacto y las citas anteriores (`detalle_de_persona`,
